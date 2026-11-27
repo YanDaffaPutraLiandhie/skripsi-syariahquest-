@@ -49,46 +49,51 @@ export async function POST(request: NextRequest) {
     }
 
     // 2. Fallback Langsung Menggunakan Gemini AI
-    const materiList: string[] = [];
-    const detailRekomendasi = [];
+    //    Semua soal digabung menjadi SATU materi utuh (tanpa sub-bab), supaya
+    //    mahasiswa membaca satu bahan remedial yang mengalir, bukan bertumpuk.
+    const daftarSoal = soal.map((q, i) => `${i + 1}. ${q}`).join("\n");
+    const detailRekomendasi = soal.map((pertanyaan) => ({
+      soal: pertanyaan,
+      sumber: "gemini_native_ai" as const,
+      kemiripan: 0,
+      judul: `Remedial: ${pertanyaan.slice(0, 45)}...`,
+      topik: "Ekstensi AI",
+    }));
 
-    for (const pertanyaan of soal) {
-      const prompt = `Anda adalah dosen dan ahli Fikih Muamalah / Ekonomi Syariah.
+    const prompt = `Anda adalah dosen dan ahli Fikih Muamalah / Ekonomi Syariah.
 Seorang mahasiswa salah menjawab pertanyaan kuis berikut:
-"${pertanyaan}"
+${daftarSoal}
 
-Buatkan modul remedial singkat yang jelas, akademis, dan mudah dipahami:
-1. Konsep dasar dan definisi yang benar.
-2. Dalil syariat / kaidah fikih yang relevan.
-3. Contoh kasus nyata atau kesimpulan aplikatif.
-Format jawaban dalam Markdown terstruktur dengan judul topik.`;
+Susun SATU materi remedial yang utuh dan mengalir untuk semua pertanyaan di atas.
 
-      try {
-        const aiText = await panggilGemini(prompt, {
-          system: "Kamu adalah tutor akademik syariah yang ramah, mendidik, dan berbasis prinsip Islam moderat.",
-          temperature: 0.4,
-        });
+Aturan penulisan (penting):
+- Jangan membuat sub-bab, judul bertingkat, atau bagian per pertanyaan. Tulis sebagai satu bahan bacaan yang menyambung.
+- Jangan memakai heading markdown (#, ##, ###) dan jangan memakai pemisah garis (---).
+- Gunakan paragraf mengalir. Boleh memakai penomoran 1., 2., 3. atau tanda "-" untuk daftar singkat di dalam paragraf.
+- Bahas berurutan: pengertian/konsep yang benar → dalil atau kaidah fikih yang relevan → penerapan pada kasus nyata.
+- Bahasa Indonesia yang jelas, akademis, ramah, dan mudah dipahami mahasiswa.
+- Panjang wajar: sekitar 350-600 kata.`;
 
-        materiList.push(aiText);
-        detailRekomendasi.push({
-          soal: pertanyaan,
-          sumber: "gemini_native_ai",
-          kemiripan: 0,
-          judul: `Remedial: ${pertanyaan.slice(0, 45)}...`,
-          topik: "Ekstensi AI",
-        });
-      } catch (geminiError) {
-        console.error("Gemini call error:", geminiError);
-        materiList.push(
-          `### Remedial Khusus\nUntuk soal: *"${pertanyaan}"*\n\n` +
-          `Pastikan Anda mengkaji kembali ketentuan rukun, syarat, dan kaidah fikih terkait topik ini di modul utama.`
-        );
-      }
+    let isiPembelajaran: string;
+    try {
+      isiPembelajaran = await panggilGemini(prompt, {
+        system:
+          "Kamu adalah tutor akademik syariah yang ramah, mendidik, dan berbasis prinsip Islam moderat. Selalu menulis satu materi utuh tanpa sub-bab.",
+        temperature: 0.4,
+      });
+    } catch (geminiError) {
+      console.error("Gemini call error:", geminiError);
+      isiPembelajaran = soal
+        .map(
+          (pertanyaan) =>
+            `Pastikan Anda mengkaji kembali ketentuan rukun, syarat, dan kaidah fikih terkait pertanyaan berikut.\n\n"${pertanyaan}"\n\nTinjau kembali materi modul utama untuk memastikan pemahaman Anda sudah utuh sebelum mengerjakan kuis ulang.`,
+        )
+        .join("\n\n");
     }
 
     return NextResponse.json({
-      judul_halaman: "MODUL REMEDIAL HYBRID MAHASISWA",
-      isi_pembelajaran: materiList.join("\n\n---\n\n"),
+      judul_halaman: "Materi Remedial Terpadu",
+      isi_pembelajaran: isiPembelajaran,
       topik_terkait: ["Fikih Syariah", "Ekstensi AI"],
       detail_rekomendasi: detailRekomendasi,
       engine: "nextjs_gemini_fallback",

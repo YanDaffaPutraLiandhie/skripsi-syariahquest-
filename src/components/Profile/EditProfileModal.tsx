@@ -54,32 +54,31 @@ export default function EditProfileModal({ mahasiswaId, initialName, initialDesc
 
   // Kita bungkus semua UI Modal-nya ke dalam variabel
   const modalContent = (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in-up">
-      <div className="bg-white w-full max-w-2xl rounded-[30px] p-6 lg:p-8 shadow-2xl relative flex flex-col max-h-[90vh]">
-        
-        <button onClick={onClose} className="absolute top-5 right-5 w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full text-gray-500 hover:bg-red-100 hover:text-red-500 transition-colors font-bold z-10">
+    <div className="animate-fade-in-up fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-[30px] border border-purple-500/40 bg-gradient-to-b from-[#221641] to-[#160f2d] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.7)] lg:p-8">
+
+        <button onClick={onClose} className="absolute right-5 top-5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-purple-500/40 bg-[#1b1238] font-bold text-purple-300 transition-colors hover:border-rose-500/50 hover:bg-rose-500/20 hover:text-rose-300">
           ✕
         </button>
 
-        <h3 className="text-2xl font-bold text-[#5B5288] mb-6 text-center">Edit Profil</h3>
+        <h3 className="mb-6 text-center text-2xl font-black text-white">Edit Profil</h3>
 
-        <div className="overflow-y-auto no-scrollbar px-2 space-y-6">
-          
+        <div className="no-scrollbar space-y-6 overflow-y-auto px-2">
+
           {/* SECTION: UBAH AVATAR */}
           <div>
-            <label className="block text-sm font-bold text-gray-500 mb-3">Pilih Avatar</label>
-            <div className="grid grid-cols-4 md:grid-cols-5 gap-3">
+            <label className="mb-3 block text-sm font-bold text-purple-300/80">Pilih Avatar</label>
+            <div className="grid grid-cols-4 gap-3 md:grid-cols-5">
               {avatars.map((url, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedAvatar(url)}
-                  className={`relative aspect-square rounded-full border-4 transition-all duration-300 overflow-hidden bg-gray-50 flex items-center justify-center ${
-                    selectedAvatar === url 
-                      ? "border-[#39C936] shadow-[0_0_10px_rgba(57,201,54,0.4)] scale-105" 
-                      : "border-transparent hover:border-[#5B5288]/30"
-                  }`}
+                  className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-full border-4 bg-[#2b1f4d] transition-all duration-300 ${selectedAvatar === url
+                    ? "scale-105 border-[#39C936] shadow-[0_0_12px_rgba(57,201,54,0.55)]"
+                    : "border-transparent hover:border-[#ffc94a]/40"
+                    }`}
                 >
-                  <img src={url} alt={`Avatar ${index + 1}`} className="w-full h-full object-contain p-1" />
+                  <img src={url} alt={`Avatar ${index + 1}`} className="h-full w-full object-contain p-1" />
                 </button>
               ))}
             </div>
@@ -88,22 +87,22 @@ export default function EditProfileModal({ mahasiswaId, initialName, initialDesc
           {/* SECTION: INFORMASI DASAR */}
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-bold text-gray-500 mb-1">Nama Tampilan</label>
-              <input 
-                type="text" 
-                value={nama} 
+              <label className="mb-1 block text-sm font-bold text-purple-300/80">Nama Tampilan</label>
+              <input
+                type="text"
+                value={nama}
                 onChange={(e) => setNama(e.target.value)}
-                className="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3 text-[#5B5288] font-bold focus:outline-none focus:border-[#5B5288] transition-colors"
+                className="w-full rounded-xl border-2 border-purple-500/30 bg-[#150f2a] px-4 py-3 font-bold text-white transition-colors placeholder:text-purple-400/60 focus:border-[#ffc94a]/60 focus:outline-none"
                 placeholder="Masukkan nama kamu..."
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-gray-500 mb-1">Deskripsi / Jurusan</label>
-              <input 
-                type="text" 
-                value={deskripsi} 
+              <label className="mb-1 block text-sm font-bold text-purple-300/80">Deskripsi / Jurusan</label>
+              <input
+                type="text"
+                value={deskripsi}
                 onChange={(e) => setDeskripsi(e.target.value)}
-                className="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-4 py-3 text-[#5B5288] font-bold focus:outline-none focus:border-[#5B5288] transition-colors"
+                className="w-full rounded-xl border-2 border-purple-500/30 bg-[#150f2a] px-4 py-3 font-bold text-white transition-colors placeholder:text-purple-400/60 focus:border-[#ffc94a]/60 focus:outline-none"
                 placeholder="Contoh: Sistem Informasi Bisnis..."
               />
             </div>
@@ -114,13 +113,14 @@ export default function EditProfileModal({ mahasiswaId, initialName, initialDesc
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className={`w-full py-4 rounded-xl text-lg font-bold transition-all shadow-md mt-6 ${
-            isSaving ? "bg-gray-200 text-gray-400 cursor-not-allowed" : "bg-[#5B5288] text-white hover:bg-[#4a4270] active:scale-95"
-          }`}
+          className={`mt-6 w-full rounded-xl py-4 text-lg font-black shadow-md transition-all ${isSaving
+            ? "cursor-not-allowed bg-purple-950/60 text-purple-500"
+            : "bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] hover:brightness-110 active:scale-95"
+            }`}
         >
           {isSaving ? "Menyimpan... ⏳" : "Simpan Perubahan"}
         </button>
-        
+
       </div>
     </div>
   );

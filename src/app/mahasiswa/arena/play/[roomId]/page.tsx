@@ -691,17 +691,17 @@ export default function BoardGameArena({
 
   if (isRoomLoading || isBoardLoading) {
     return (
-      <div className="h-screen bg-[#F8F9FB] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 text-[#5B5288] animate-spin" />
-        <p className="text-[#5B5288] font-semibold">Memuat arena...</p>
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-[#110b24]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#ffc94a]" />
+        <p className="font-semibold text-purple-200">Memuat arena...</p>
       </div>
     );
   }
 
   if (!room || boardError || !boardData) {
     return (
-      <div className="h-screen bg-[#F8F9FB] flex flex-col items-center justify-center gap-3 text-center px-6">
-        <p className="text-red-500 font-bold text-lg">
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-[#110b24] px-6 text-center">
+        <p className="text-lg font-bold text-rose-400">
           {boardError ?? "Ruangan tidak ditemukan."}
         </p>
       </div>
@@ -725,7 +725,14 @@ export default function BoardGameArena({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] flex flex-col overflow-x-hidden relative lg:h-screen lg:overflow-hidden">
+    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#110b24] lg:h-screen lg:overflow-hidden">
+      {/* Ambient cahaya arena */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-purple-600/20 blur-3xl" />
+        <div className="absolute right-[-6rem] top-1/3 h-80 w-80 rounded-full bg-[#ffc94a]/10 blur-3xl" />
+        <div className="absolute bottom-[-6rem] left-1/3 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl" />
+      </div>
+
       {room.status === "finished" && (
         <GameOverModal
           isWinner={currentUserId === room.winner_user_id}
@@ -734,22 +741,24 @@ export default function BoardGameArena({
       )}
 
       {toastMsg && (
-        <div className="fixed top-8 left-1/2 transform -translate-x-1/2 z-[9999] bg-white px-6 py-3 rounded-2xl shadow-2xl border-2 border-[#5B5288] animate-fade-in-down flex items-center justify-center text-center">
-          <span className="text-[#5B5288] font-bold text-lg">
+        <div className="animate-fade-in-down fixed left-1/2 top-8 z-[9999] flex -translate-x-1/2 items-center justify-center rounded-2xl border-2 border-[#ffc94a]/60 bg-[#221641]/95 px-6 py-3 text-center shadow-[0_0_40px_rgba(255,201,74,0.35)] backdrop-blur-md">
+          <span className="text-lg font-black text-[#ffc94a]">
             {toastMsg}
           </span>
         </div>
       )}
 
       {/* HEADER NAVIGASI */}
-      <div className="w-full flex flex-wrap justify-between items-center gap-3 p-4 sm:p-6 lg:p-8 shrink-0 z-10 relative">
-        <h1 className="min-w-0 flex-1 text-lg sm:text-2xl lg:text-3xl font-extrabold leading-tight text-[#5B5288]">
-          Arena permainan — {boardData.nama_game}
+      <div className="relative z-10 flex w-full shrink-0 flex-wrap items-center justify-between gap-3 p-4 sm:p-6 lg:p-8">
+        <h1 className="min-w-0 flex-1 text-lg font-extrabold leading-tight text-white sm:text-2xl lg:text-3xl">
+          <span className="text-[#ffc94a]">Arena</span> — {boardData.nama_game}
         </h1>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-4 lg:gap-6">
           <span
-            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl font-bold text-xs sm:text-sm ${isMyTurn ? "bg-[#39C936] text-white" : "bg-gray-100 text-gray-400"
+            className={`rounded-xl px-3 py-1.5 text-xs font-black sm:px-4 sm:py-2 sm:text-sm ${isMyTurn
+              ? "bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-[0_0_18px_rgba(16,185,129,0.45)]"
+              : "border border-purple-500/30 bg-[#181133]/80 text-purple-300"
               }`}
           >
             {isMyTurn ? "Giliranmu!" : "Menunggu..."}
@@ -758,27 +767,27 @@ export default function BoardGameArena({
           {canSkipTurn && !isMyTurn && (
             <button
               onClick={handleSkipTurn}
-              className="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-red-100 text-red-500 hover:bg-red-200 transition-colors"
+              className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-black text-rose-300 transition-colors hover:bg-rose-500/25 sm:text-sm"
             >
               Lewati ⏭️
             </button>
           )}
 
-          <div className="flex gap-4 items-center">
+          <div className="flex items-center gap-4">
             <button
               onClick={() => setShowSettings(true)}
               aria-label="Buka pengaturan"
-              className="p-1.5 sm:p-2 text-gray-400 hover:text-[#5B5288] transition-colors"
+              className="p-1.5 text-purple-300 transition-colors hover:text-[#ffc94a] sm:p-2"
             >
-              <Settings className="w-5 h-5 sm:w-6 sm:h-6" />
+              <Settings className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
 
             <button
               onClick={() => setShowGuide(true)}
               aria-label="Buka panduan"
-              className="p-1.5 sm:p-2 text-gray-400 hover:text-[#5B5288] transition-colors"
+              className="p-1.5 text-purple-300 transition-colors hover:text-[#ffc94a] sm:p-2"
             >
-              <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
+              <HelpCircle className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
 
             <MiniProfile />
@@ -787,7 +796,7 @@ export default function BoardGameArena({
       </div>
 
       {/* AREA GAME */}
-      <div className="flex-1 relative w-full flex flex-col items-center justify-start lg:justify-center p-3 sm:p-4 lg:p-8 z-10 overflow-visible lg:overflow-hidden">
+      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-start overflow-visible p-3 sm:p-4 lg:justify-center lg:overflow-hidden lg:p-8">
         {/* BOARD */}
         <div className="w-full max-w-[calc(100vw-1.5rem)] sm:max-w-3xl lg:max-w-4xl xl:max-w-5xl z-10 flex justify-center mb-3 lg:mb-0 shrink-0">
           <GameBoardCanvas

@@ -34,6 +34,7 @@ import { getModuleAccess, type AdaptiveModule, type AdaptiveProgress } from "@/l
 import { applyDeadlineScore, formatDeadline, isPastDeadline } from "@/lib/deadline";
 import { getModulState, submitAttemptModul, type ModulState } from "@/lib/remedial";
 import { getSubTopikModul, type SubTopik } from "@/lib/subTopik";
+import { getModulXpReward } from "@/lib/game/playerLevel";
 
 type DetailModulDB = {
   id_modul: number;
@@ -43,6 +44,7 @@ type DetailModulDB = {
   dokumen_pendukung: string | null;
   id_level: number;
   parameter_nilai: number | null;
+  jumlah_soal_kuis: number | null;
   deadline: string | null;
 };
 
@@ -85,12 +87,16 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
   const [activeTab, setActiveTab] = useState<"materi" | "kuis" | "remedial">("materi");
   const [isVnMode, setIsVnMode] = useState(true);
   const [isQuizFullscreen, setIsQuizFullscreen] = useState(false);
-  const [selectedSubTopikId, setSelectedSubTopikId] = useState<number | null>(null);
   const [quizScore, setQuizScore] = useState<number | null>(null);
   const [isUnlocked, setIsUnlocked] = useState(true);
   const [accessReason, setAccessReason] = useState("");
   const [resultNotice, setResultNotice] = useState<ResultNotice | null>(null);
   const [modulState, setModulState] = useState<ModulState | null>(null);
+  const [remedialAccessed, setRemedialAccessed] = useState(false);
+  const remedialAccessKey =
+    profile?.idMahasiswa && modulState?.status === "remedial"
+      ? `syariahquest:remedial-accessed:${profile.idMahasiswa}:${id}:${modulState.lastAttemptKe}`
+      : null;
 
   const exitQuizFullscreen = useCallback(() => {
     if (typeof document !== "undefined" && document.fullscreenElement) {
@@ -127,6 +133,26 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
   useEffect(() => {
     fetchModulState();
   }, [fetchModulState]);
+
+  useEffect(() => {
+    if (!remedialAccessKey) {
+      setRemedialAccessed(false);
+      return;
+    }
+
+    try {
+      const alreadyAccessed = window.sessionStorage.getItem(remedialAccessKey) === "true";
+      if (activeTab === "remedial") {
+        window.sessionStorage.setItem(remedialAccessKey, "true");
+        setRemedialAccessed(true);
+      } else {
+        setRemedialAccessed(alreadyAccessed);
+      }
+    } catch (error) {
+      console.error("Gagal menyimpan status akses remedial:", error);
+      setRemedialAccessed(activeTab === "remedial");
+    }
+  }, [activeTab, remedialAccessKey]);
 
   // Keep the immersive visual-novel quiz fixed to the viewport and prevent
   // the module page behind it from scrolling.
@@ -297,24 +323,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
         if (error) console.error("Gagal memperbarui status kuis:", error);
       }
 
-      setResultNotice({
-        type: "warning",
-        text: `Nilaimu belum mencapai batas minimal ${minScore}%. Pelajari materi remedial yang telah disiapkan sebelum mengulang kuis.`,
-      });
-    } else {
-      if (profile?.idMahasiswa) {
-        const { error } = await supabase
-          .from("progress_modul")
-          .update(
-            result.wasCapped
-              ? { selesai: true, nilai: result.finalScore }
-              : { selesai: true },
-          )
-          .eq("id_mahasiswa", profile.idMahasiswa)
-          .eq("id_modul", course.id_modul);
-
-        if (error) console.error("Gagal memperbarui progres modul:", error);
-      }
+      
 
       setResultNotice(
         result.wasCapped
@@ -348,7 +357,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
           name: "Mudah",
           stars: 1,
           colorBadge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-          xp: 20,
+          xp: getModulXpReward(1),
         };
       case 2:
         return {
@@ -356,7 +365,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
           name: "Sedang",
           stars: 2,
           colorBadge: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-          xp: 50,
+          xp: getModulXpReward(2),
         };
       case 3:
         return {
@@ -364,7 +373,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
           name: "Sulit",
           stars: 3,
           colorBadge: "bg-rose-500/20 text-rose-300 border-rose-500/40",
-          xp: 100,
+          xp: getModulXpReward(3),
         };
       default:
         return {
@@ -372,7 +381,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
           name: "Umum",
           stars: 1,
           colorBadge: "bg-purple-500/20 text-purple-300 border-purple-500/40",
-          xp: 30,
+          xp: getModulXpReward(null),
         };
     }
   };
@@ -381,14 +390,14 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
     return (
       <div className="flex min-h-[500px] flex-col items-center justify-center gap-4 text-center">
         <div className="relative">
-          <div className="h-16 w-16 animate-spin rounded-full border-4 border-[#5B5288]/20 border-t-[#FBBF24]" />
-          <Sparkles className="absolute inset-0 m-auto h-6 w-6 animate-pulse text-[#FBBF24]" />
+          <div className="h-16 w-16 animate-spin rounded-full border-4 border-purple-500/20 border-t-[#ffc94a]" />
+          <Sparkles className="absolute inset-0 m-auto h-6 w-6 animate-pulse text-[#ffc94a]" />
         </div>
         <div className="space-y-1">
-          <p className="text-base font-black tracking-wide text-[#3D2C6D]">
+          <p className="text-base font-black tracking-wide text-white">
             MEMUAT MATERI PEMBELAJARAN...
           </p>
-          <p className="text-xs font-semibold text-gray-400">
+          <p className="text-xs font-semibold text-purple-300/70">
             Menyiapkan materi modul dan kuis evaluasi
           </p>
         </div>
@@ -398,17 +407,17 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
 
   if (!course) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-gray-300 bg-white p-12 text-center shadow-sm">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 shadow-inner">
+      <div className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-purple-500/30 bg-[#181133]/60 p-12 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-300 shadow-inner">
           <AlertCircle className="h-8 w-8" />
         </div>
         <div className="space-y-1">
-          <h2 className="text-xl font-black text-[#3D2C6D]">Modul Tidak Ditemukan</h2>
-          <p className="text-sm text-gray-500">Materi ini mungkin belum tersedia atau telah dipindahkan.</p>
+          <h2 className="text-xl font-black text-white">Modul Tidak Ditemukan</h2>
+          <p className="text-sm text-purple-200/70">Materi ini mungkin belum tersedia atau telah dipindahkan.</p>
         </div>
         <button
           onClick={() => router.push("/mahasiswa/modul")}
-          className="flex items-center gap-2 rounded-xl bg-[#5B5288] px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#4A4172]"
+          className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-5 py-2.5 text-sm font-black text-[#251a3d] shadow-md transition hover:brightness-110"
         >
           <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Modul
         </button>
@@ -418,23 +427,23 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
 
   if (!isUnlocked) {
     return (
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-3xl border border-amber-200 bg-gradient-to-b from-white to-amber-50/50 p-10 text-center shadow-lg">
-        <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-100/80 text-4xl shadow-inner border border-amber-300/60">
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-4 rounded-3xl border border-amber-500/40 bg-gradient-to-b from-[#2a1f0f] via-[#1f153a] to-[#160f2d] p-10 text-center shadow-[0_20px_50px_rgba(8,4,18,0.6)]">
+        <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl border border-amber-400/40 bg-amber-500/15 text-4xl shadow-inner">
           🔒
           <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-xs font-black text-white">
             !
           </span>
         </div>
         <div className="space-y-1.5">
-          <span className="inline-block rounded-full bg-amber-100 px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-amber-800">
+          <span className="inline-block rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-amber-300">
             Akses Terkunci
           </span>
-          <h1 className="text-2xl font-black text-[#3D2C6D]">Modul Belum Terbuka</h1>
-          <p className="text-sm text-gray-600 leading-relaxed">{accessReason}</p>
+          <h1 className="text-2xl font-black text-white">Modul Belum Terbuka</h1>
+          <p className="text-sm leading-relaxed text-purple-200/80">{accessReason}</p>
         </div>
         <button
           onClick={() => router.push("/mahasiswa/modul")}
-          className="mt-2 flex items-center gap-2 rounded-xl bg-[#5B5288] px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-[#4A4172]"
+          className="mt-2 flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-6 py-3 text-sm font-black text-[#251a3d] shadow-md transition hover:brightness-110"
         >
           <ArrowLeft className="h-4 w-4" /> Kembali ke Daftar Modul
         </button>
@@ -454,6 +463,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
   // Perhitungan progres pembelajaran modul
   const isPassed = quizScore !== null && quizScore >= minScore;
   const isRemedialNeeded = modulState?.status === "remedial";
+  const isRemedialLocked = isRemedialNeeded && remedialAccessed;
   const isRemedialDone =
     modulState?.status === "retake" ||
     Boolean(modulState?.remedial.length && modulState.remedial.every((r) => r.selesai));
@@ -477,16 +487,28 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
       idModul={course.id_modul}
       namaModul={course.nama_modul}
       parameterNilai={minScore}
+      jumlahSoalKuis={course.jumlah_soal_kuis ?? undefined}
       onAdaptiveProgressUpdated={fetchModulState}
       onFinish={async (_lulus, nilai) => {
-        exitQuizFullscreen();
-        await handleSubmitAttempt(nilai);
+        // Jangan keluar dari fullscreen di sini. Memanggil exitQuizFullscreen()
+        // akan mengubah isQuizFullscreen -> false, sehingga visualNovelShell
+        // berpindah dari createPortal ke render inline dan komponen
+        // VisualNovelGame di-remount (state reset ke intro/awal).
+        // Biarkan layar hasil (dialogStage "selesai") tetap tampil agar user
+        // bisa memilih "Ulang Permainan" atau "Buka Remedial".
+        const reward = await handleSubmitAttempt(nilai);
+        return {
+          xp: reward?.xp ?? 0,
+          eloDelta: reward?.eloDelta,
+          eloAfter: reward?.eloAfter,
+        };
       }}
-      onBackToMateri={() => {
+      onOpenRemedial={() => {
         exitQuizFullscreen();
-        setActiveTab("materi");
+        setActiveTab("remedial");
       }}
       modulState={modulState}
+      remedialLocked={isRemedialLocked}
       embeddedFullscreen={isQuizFullscreen}
       onExitFullscreen={exitQuizFullscreen}
     />
@@ -514,7 +536,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
         {/* Tombol Kembali */}
         <button
           onClick={() => router.push("/mahasiswa/modul")}
-          className="group mb-4 inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#5B5288] transition hover:text-[#3D2C6D]"
+          className="group mb-4 inline-flex items-center gap-2 text-xs font-bold text-purple-300 transition hover:text-[#ffc94a] sm:text-sm"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
           <span>Kembali ke Daftar Modul</span>
@@ -590,7 +612,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
           </div>
 
           {/* Jalur Progres Modul */}
-          <div className="relative z-10 rounded-2xl border border-white/10 bg-black/30 p-4 backdrop-blur-md">
+          <div className="relative z-10 border-t border-white/10 pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
               <span className="font-bold text-purple-200 flex items-center gap-1.5">
                 <Target className="h-3.5 w-3.5 text-amber-400" />
@@ -670,23 +692,23 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
         ===================================================== */}
         {course.deadline && (
           <div
-            className={`mb-6 flex items-start gap-3 rounded-2xl p-4 text-xs sm:text-sm font-bold ring-1 transition-all ${deadlineLate
-              ? "bg-amber-50 text-amber-900 ring-amber-300"
-              : "bg-sky-50 text-sky-900 ring-sky-300"
+            className={`mb-6 flex items-start gap-3 rounded-2xl p-4 text-xs font-bold ring-1 transition-all sm:text-sm ${deadlineLate
+              ? "bg-amber-500/10 text-amber-200 ring-amber-500/40"
+              : "bg-sky-500/10 text-sky-200 ring-sky-500/30"
               }`}
           >
-            <Clock className={`h-5 w-5 shrink-0 mt-0.5 ${deadlineLate ? "text-amber-600" : "text-sky-600"}`} />
+            <Clock className={`mt-0.5 h-5 w-5 shrink-0 ${deadlineLate ? "text-amber-400" : "text-sky-400"}`} />
             <div>
               {deadlineLate ? (
                 <>
-                  <span className="font-black text-amber-950">
+                  <span className="font-black text-amber-100">
                     Batas Pengerjaan Lewat: {formatDeadline(course.deadline)}.
                   </span>{" "}
                   Nilai kuis jika mencapai {minScore}% ke atas akan dicatat sebagai {minScore}%.
                 </>
               ) : (
                 <>
-                  <span className="font-black text-sky-950">
+                  <span className="font-black text-sky-100">
                     Batas Pengerjaan: {formatDeadline(course.deadline)}.
                   </span>{" "}
                   Selesaikan kuis tepat waktu agar nilaimu tercatat penuh sesuai pencapaian.
@@ -701,16 +723,16 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
         ===================================================== */}
         {resultNotice && (
           <div
-            className={`mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl p-4 text-sm font-bold ring-1 ${resultNotice.type === "warning"
-              ? "bg-rose-50 text-rose-800 ring-rose-200"
-              : "bg-emerald-50 text-emerald-800 ring-emerald-200"
+            className={`mb-6 flex flex-col gap-3 rounded-2xl p-4 text-sm font-bold ring-1 sm:flex-row sm:items-center sm:justify-between ${resultNotice.type === "warning"
+              ? "bg-rose-500/10 text-rose-200 ring-rose-500/40"
+              : "bg-emerald-500/10 text-emerald-200 ring-emerald-500/40"
               }`}
           >
             <div className="flex items-center gap-2.5">
               {resultNotice.type === "warning" ? (
-                <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+                <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />
               ) : (
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
               )}
               <span>{resultNotice.text}</span>
             </div>
@@ -726,90 +748,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
             )}
           </div>
         )}
-
-        {/* =====================================================
-            TABS NAVIGASI UTAMA
-        ===================================================== */}
-        <div className="mb-6 grid grid-cols-3 gap-2 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm">
-          <button
-            type="button"
-            onClick={() => {
-              exitQuizFullscreen();
-              setActiveTab("materi");
-            }}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-xs sm:text-sm font-black transition-all ${activeTab === "materi"
-              ? "bg-gradient-to-r from-[#4A3F7A] to-[#3D2C6D] text-white shadow-md shadow-[#3D2C6D]/20"
-              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-          >
-            <BookOpen className="h-4 w-4 shrink-0" />
-            <span className="truncate">Materi Pembelajaran</span>
-          </button>
-
-
-          <button
-            type="button"
-            onClick={() => {
-              if (isRemedialNeeded) {
-                exitQuizFullscreen();
-                setActiveTab("remedial");
-                return;
-              }
-
-              openVisualNovelQuiz();
-            }}
-            className={`flex items-center justify-center gap-2 rounded-xl py-3 text-xs sm:text-sm font-black transition-all ${activeTab === "kuis"
-              ? "bg-gradient-to-r from-[#4A3F7A] to-[#3D2C6D] text-white shadow-md shadow-[#3D2C6D]/20"
-              : isRemedialNeeded
-                ? "cursor-not-allowed text-gray-400 opacity-70"
-                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-          >
-            {isRemedialNeeded ? (
-              <span className="shrink-0 text-sm" aria-label="Terkunci">
-                🔒
-              </span>
-            ) : (
-              <Target className="h-4 w-4 shrink-0" />
-            )}
-
-            <span className="truncate">Kuis Evaluasi</span>
-
-            {quizScore !== null && (
-              <span
-                className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-black ${quizScore >= minScore
-                  ? "bg-emerald-500 text-white"
-                  : "bg-rose-500 text-white"
-                  }`}
-              >
-                {quizScore}%
-              </span>
-            )}
-          </button>
-
-
-          <button
-            type="button"
-            onClick={() => {
-              exitQuizFullscreen();
-              setActiveTab("remedial");
-            }}
-            className={`relative flex items-center justify-center gap-2 rounded-xl py-3 text-xs sm:text-sm font-black transition-all ${activeTab === "remedial"
-              ? "bg-gradient-to-r from-[#4A3F7A] to-[#3D2C6D] text-white shadow-md shadow-[#3D2C6D]/20"
-              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-              }`}
-          >
-            <Brain className="h-4 w-4 shrink-0" />
-            <span className="truncate">Remedial</span>
-            {modulState?.status === "remedial" && (
-              <span className="flex h-2.5 w-2.5 items-center justify-center">
-                <span className="absolute inline-flex h-3 w-3 animate-ping rounded-full bg-rose-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
-              </span>
-            )}
-          </button>
-        </div>
-
+     
         {/* =====================================================
             KONTEN TAB
         ===================================================== */}
@@ -862,7 +801,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
 
             {/* Konten Kuis: Visual Novel Game vs Form Quiz */}
             {/* GATE: kuis/VN terkunci saat status "remedial" (belum selesai remedial) */}
-            {modulState && modulState.status === "remedial" && !modulState.canRetake ? (
+            {modulState && isRemedialLocked && !modulState.canRetake ? (
               <div className="flex min-h-[620px] w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-purple-500/40 bg-[#161233] p-6 text-center shadow-sm sm:p-8">
                 <Lock className="mb-4 h-16 w-16 animate-pulse text-rose-400" />
                 <h3 className="mb-1 text-xl font-black text-white">Kuis Terkunci</h3>
@@ -909,52 +848,50 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                   state={modulState}
                   onChanged={fetchModulState}
                   onRetake={openVisualNovelQuiz}
-                  selectedSubTopikId={selectedSubTopikId}
-                  onSelectSubTopik={setSelectedSubTopikId}
                 />
               ) : modulState.status === "lulus" ? (
-                <div className="rounded-3xl border border-emerald-300 bg-gradient-to-b from-white to-emerald-50/60 p-8 text-center shadow-lg">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 shadow-sm border border-emerald-200">
-                    <Trophy className="h-8 w-8 text-emerald-600 animate-bounce" />
+                <div className="rounded-3xl border border-emerald-500/40 bg-gradient-to-b from-[#123027] via-[#142b2a] to-[#160f2d] p-8 text-center shadow-[0_10px_30px_rgba(8,4,18,0.5)]">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 shadow-sm">
+                    <Trophy className="h-8 w-8 animate-bounce text-emerald-300" />
                   </div>
-                  <h3 className="text-2xl font-black text-emerald-950">
+                  <h3 className="text-2xl font-black text-white">
                     Selamat, Modul Berhasil Dituntaskan! 🎉
                   </h3>
-                  <p className="mx-auto mt-2 max-w-md text-sm font-medium text-emerald-800 leading-relaxed">
+                  <p className="mx-auto mt-2 max-w-md text-sm font-medium leading-relaxed text-emerald-100/80">
                     Nilai tertinggimu adalah <strong>{modulState.bestScore}%</strong> (standar kelulusan: {minScore}%). Kamu tidak memerlukan materi remedial untuk modul ini.
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => setActiveTab("materi")}
-                      className="rounded-xl border border-emerald-300 bg-white px-5 py-2.5 text-sm font-bold text-emerald-900 shadow-sm hover:bg-emerald-50"
+                      className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-5 py-2.5 text-sm font-bold text-emerald-200 shadow-sm transition hover:bg-emerald-500/25"
                     >
                       Pelajari Ulang Materi
                     </button>
                     <button
                       type="button"
                       onClick={openVisualNovelQuiz}
-                      className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-emerald-700"
+                      className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-5 py-2.5 text-sm font-black text-white shadow-md transition hover:brightness-110"
                     >
                       Ulangi Kuis Evaluasi
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="rounded-3xl border border-purple-200 bg-gradient-to-b from-white to-purple-50/40 p-8 text-center shadow-sm">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5B5288]/15 text-[#5B5288] shadow-sm">
+                <div className="rounded-3xl border border-purple-500/30 bg-gradient-to-b from-[#1f153a] to-[#160f2d] p-8 text-center shadow-[0_10px_30px_rgba(8,4,18,0.5)]">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/15 text-[#ffc94a] shadow-sm">
                     <Brain className="h-8 w-8" />
                   </div>
-                  <h3 className="text-xl font-black text-[#3D2C6D]">
+                  <h3 className="text-xl font-black text-white">
                     Pembelajaran Remedial
                   </h3>
-                  <p className="mx-auto mt-2 max-w-md text-sm text-gray-600 leading-relaxed">
+                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-purple-200/80">
                     Materi remedial akan otomatis disiapkan khusus untukmu jika nilai kuis evaluasi belum mencapai batas minimal kelulusan ({minScore}%).
                   </p>
                   <button
                     type="button"
                     onClick={openVisualNovelQuiz}
-                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#5B5288] px-6 py-3 text-sm font-black text-white shadow-md transition hover:bg-[#4A4172]"
+                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-6 py-3 text-sm font-black text-[#251a3d] shadow-md transition hover:brightness-110"
                   >
                     <Target className="h-4 w-4" />
                     Mulai Kuis Evaluasi
@@ -962,7 +899,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                 </div>
               )
             ) : (
-              <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-sm font-bold text-gray-500">
+              <div className="rounded-2xl border border-purple-500/25 bg-[#181133]/80 p-8 text-center text-sm font-bold text-purple-300">
                 Memuat data remedial... ⏳
               </div>
             )}
@@ -973,14 +910,14 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
             {/* SUB-SECTION 1: VIDEO */}
             <div
               id="section-video"
-              className="relative overflow-hidden rounded-3xl border-2 border-[#5B5288]/20 bg-black shadow-xl"
+              className="relative overflow-hidden rounded-3xl border-2 border-purple-500/30 bg-black shadow-[0_10px_30px_rgba(8,4,18,0.55)]"
             >
-              <div className="flex items-center justify-between border-b border-white/10 bg-[#1D1730] px-4 py-2.5 text-xs font-bold text-purple-200">
+              <div className="flex items-center justify-between border-b border-purple-500/25 bg-[#1D1730] px-4 py-2.5 text-xs font-bold text-purple-200">
                 <span className="flex items-center gap-2">
-                  <Play className="h-3.5 w-3.5 fill-purple-300 text-purple-300" />
+                  <Play className="h-3.5 w-3.5 fill-[#ffc94a] text-[#ffc94a]" />
                   Video Penjelasan Modul
                 </span>
-                <span className="text-[10px] text-gray-400 font-mono">
+                <span className="font-mono text-[10px] text-purple-400">
                   {course.video_url ? "VIDEO TERSEDIA" : "BELUM TERSEDIA"}
                 </span>
               </div>
@@ -994,7 +931,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                   allowFullScreen
                 />
               ) : (
-                <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-gray-950 text-gray-400">
+                <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 bg-[#0f0a1f] text-purple-400">
                   <Play className="h-10 w-10 opacity-40" />
                   <p className="text-xs font-semibold">Video materi belum ditambahkan oleh dosen.</p>
                 </div>
@@ -1015,16 +952,16 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
             {course.dokumen_pendukung && (
               <div
                 id="section-dokumen"
-                className="rounded-3xl border border-[#5B5288]/20 bg-white p-6 shadow-sm md:p-8"
+                className="border-y border-purple-500/25 py-6 md:py-8"
               >
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/15 text-amber-300">
                       <FileText className="h-5 w-5" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black text-[#3D2C6D]">Dokumen Pendukung</h2>
-                      <p className="text-xs font-medium text-gray-500">
+                      <h2 className="text-xl font-black text-white">Dokumen Pendukung</h2>
+                      <p className="text-xs font-medium text-purple-300/70">
                         Dokumen materi resmi kurikulum pembelajaran
                       </p>
                     </div>
@@ -1034,10 +971,10 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                     href={course.dokumen_pendukung}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#5B5288] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#4A4172]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2.5 text-xs font-black text-[#251a3d] shadow-sm transition hover:brightness-110"
                   >
                     <span>Buka / Unduh Dokumen</span>
-                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                    <Sparkles className="h-3.5 w-3.5" />
                   </a>
                 </div>
 
@@ -1045,10 +982,10 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                   <iframe
                     src={course.dokumen_pendukung}
                     title={`Dokumen ${course.nama_modul}`}
-                    className="h-[540px] w-full rounded-2xl border border-gray-200 shadow-inner"
+                    className="h-[540px] w-full rounded-2xl border border-purple-500/30 shadow-inner"
                   />
                 ) : (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-purple-200/80">
                     Dokumen ini telah tersedia untuk dibaca atau diunduh langsung melalui tombol di atas.
                   </p>
                 )}
@@ -1062,16 +999,16 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
           SIDEBAR KANAN (DAFTAR ISI DENGAN SUB-ITEM)
       ===================================================== */}
       <aside className="w-full shrink-0 lg:sticky lg:top-24 lg:w-80 lg:self-start">
-        <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-lg shadow-[#3D2C6D]/5">
+        <div className="border-l border-purple-500/20 pl-4">
           {/* Header Daftar Isi */}
-          <div className="mb-4 flex items-center justify-between border-b pb-3">
+          <div className="mb-4 flex items-center justify-between border-b border-purple-500/20 pb-3">
             <div className="flex items-center gap-2">
-              <Compass className="h-5 w-5 text-[#5B5288]" />
-              <h3 className="text-base font-black uppercase tracking-wide text-[#3D2C6D]">
+              <Compass className="h-5 w-5 text-[#ffc94a]" />
+              <h3 className="text-base font-black uppercase tracking-wide text-white">
                 Daftar Isi Modul
               </h3>
             </div>
-            <span className="rounded-full bg-purple-100/70 px-2.5 py-0.5 text-[11px] font-black text-[#5B5288]">
+            <span className="rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/15 px-2.5 py-0.5 text-[11px] font-black text-[#ffc94a]">
               {progressPercent}% Selesai
             </span>
           </div>
@@ -1080,7 +1017,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
             {/* ===================================================
                 BAGIAN 1: MATERI UTAMA + SUB-ITEMS
             =================================================== */}
-            <div className="rounded-2xl border border-gray-100 bg-[#FAF9FD] overflow-hidden">
+            <div className="overflow-hidden rounded-2xl border border-purple-500/25 bg-[#150f2a]">
               <button
                 type="button"
                 onClick={() => {
@@ -1088,23 +1025,23 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                   toggleSection("materi");
                 }}
                 className={`flex w-full items-center justify-between p-3 text-left transition ${activeTab === "materi"
-                  ? "bg-[#5B5288] text-white"
-                  : "hover:bg-purple-50 text-gray-800"
+                  ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white"
+                  : "text-purple-100 hover:bg-purple-500/10"
                   }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${activeTab === "materi" ? "bg-white/20 text-white" : "bg-purple-100 text-[#5B5288]"
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${activeTab === "materi" ? "bg-white/20 text-white" : "bg-purple-500/20 text-[#ffc94a]"
                       }`}
                   >
                     <BookOpen className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-black uppercase tracking-wider truncate">
+                    <p className="truncate text-xs font-black uppercase tracking-wider">
                       Bagian 1: Materi Utama
                     </p>
                     <p
-                      className={`text-[11px] truncate ${activeTab === "materi" ? "text-purple-200" : "text-gray-500"
+                      className={`truncate text-[11px] ${activeTab === "materi" ? "text-purple-200" : "text-purple-300/70"
                         }`}
                     >
                       Video & Penjelasan
@@ -1120,18 +1057,18 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
 
               {/* Sub-Items Bagian 1 */}
               {expandedSections.materi && (
-                <div className="border-t border-purple-100/60 p-2 space-y-1 bg-white">
+                <div className="space-y-1 border-t border-purple-500/20 bg-[#1b1238]/60 p-2">
                   {/* Sub 1.1: Video Pembelajaran */}
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-video")}
-                    className="group flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-gray-700 transition hover:bg-purple-50 hover:text-[#5B5288]"
+                    className="group flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-purple-200 transition hover:bg-purple-500/15 hover:text-white"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Play className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Play className="h-3.5 w-3.5 shrink-0 text-purple-400" />
                       <span className="truncate">1.1 Video Pembelajaran</span>
                     </div>
-                    <span className="text-[10px] text-gray-400 font-normal">
+                    <span className="text-[10px] font-normal text-purple-400">
                       {course.video_url ? "Tersedia" : "-"}
                     </span>
                   </button>
@@ -1140,28 +1077,28 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                   <button
                     type="button"
                     onClick={() => scrollToSection("section-teks")}
-                    className="group flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-gray-700 transition hover:bg-purple-50 hover:text-[#5B5288]"
+                    className="group flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-purple-200 transition hover:bg-purple-500/15 hover:text-white"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <FileText className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <FileText className="h-3.5 w-3.5 shrink-0 text-purple-400" />
                       <span className="truncate">1.2 Penjelasan Materi</span>
                     </div>
-                    <span className="text-[10px] text-gray-400 font-normal">
+                    <span className="text-[10px] font-normal text-purple-400">
                       {paragraphs.length} Paragraf
                     </span>
                   </button>
 
                   {/* Rincian Pokok Bahasan */}
                   {subTopikList.length > 0 && (
-                    <div className="my-1 border-l-2 border-purple-200 ml-4 pl-2 space-y-1">
+                    <div className="my-1 ml-4 space-y-1 border-l-2 border-purple-500/30 pl-2">
                       {subTopikList.map((st, idx) => (
                         <button
                           key={st.id_sub_topik}
                           type="button"
                           onClick={() => scrollToSection("section-teks")}
-                          className="flex w-full items-center gap-1.5 text-[11px] font-medium text-gray-600 hover:text-[#5B5288] text-left"
+                          className="flex w-full items-center gap-1.5 text-left text-[11px] font-medium text-purple-300/80 hover:text-[#ffc94a]"
                         >
-                          <span className="text-[9px] text-[#5B5288] font-bold">
+                          <span className="text-[9px] font-bold text-[#ffc94a]">
                             {idx + 1}.
                           </span>
                           <span className="truncate">{st.judul}</span>
@@ -1175,13 +1112,13 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                     <button
                       type="button"
                       onClick={() => scrollToSection("section-dokumen")}
-                      className="group flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-gray-700 transition hover:bg-purple-50 hover:text-[#5B5288]"
+                      className="group flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-purple-200 transition hover:bg-purple-500/15 hover:text-white"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <FileText className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+                      <div className="flex min-w-0 items-center gap-2">
+                        <FileText className="h-3.5 w-3.5 shrink-0 text-purple-400" />
                         <span className="truncate">1.3 Dokumen Pendukung</span>
                       </div>
-                      <span className="text-[10px] text-emerald-600 font-bold">PDF</span>
+                      <span className="text-[10px] font-bold text-emerald-300">PDF</span>
                     </button>
                   )}
                 </div>
@@ -1190,7 +1127,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
             {/* ===================================================
                 BAGIAN 2: PEMBELAJARAN REMEDIAL + SUB-ITEMS
             =================================================== */}
-            <div className="rounded-2xl border border-gray-100 bg-[#FAF9FD] overflow-hidden">
+            <div className="overflow-hidden rounded-2xl border border-purple-500/25 bg-[#150f2a]">
               <button
                 type="button"
                 onClick={() => {
@@ -1198,34 +1135,34 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                   toggleSection("remedial");
                 }}
                 className={`flex w-full items-center justify-between p-3 text-left transition ${activeTab === "remedial"
-                  ? "bg-[#5B5288] text-white"
-                  : "hover:bg-purple-50 text-gray-800"
+                  ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white"
+                  : "text-purple-100 hover:bg-purple-500/10"
                   }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${modulState?.status === "remedial"
-                      ? "bg-rose-500 text-white animate-pulse"
+                      ? "animate-pulse bg-rose-500 text-white"
                       : activeTab === "remedial"
                         ? "bg-white/20 text-white"
-                        : "bg-purple-100 text-[#5B5288]"
+                        : "bg-purple-500/20 text-[#ffc94a]"
                       }`}
                   >
                     <Brain className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <p className="text-xs font-black uppercase tracking-wider truncate">
+                      <p className="truncate text-xs font-black uppercase tracking-wider">
                         Bagian 2: Remedial
                       </p>
                       {modulState?.status === "remedial" && (
-                        <span className="rounded-full bg-rose-500 px-1.5 py-0.2 text-[9px] font-black text-white">
+                        <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-black text-white">
                           Wajib
                         </span>
                       )}
                     </div>
                     <p
-                      className={`text-[11px] truncate ${activeTab === "remedial" ? "text-purple-200" : "text-gray-500"
+                      className={`truncate text-[11px] ${activeTab === "remedial" ? "text-purple-200" : "text-purple-300/70"
                         }`}
                     >
                       {modulState?.status === "lulus"
@@ -1245,17 +1182,17 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
 
               {/* Sub-Items Bagian 3 */}
               {expandedSections.remedial && (
-                <div className="border-t border-purple-100/60 p-2 space-y-1 bg-white">
+                <div className="space-y-1 border-t border-purple-500/20 bg-[#1b1238]/60 p-2">
                   <button
                     type="button"
                     onClick={() => setActiveTab("remedial")}
-                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-gray-700 transition hover:bg-purple-50 hover:text-[#5B5288]"
+                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-purple-200 transition hover:bg-purple-500/15 hover:text-white"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Sparkles className="h-3.5 w-3.5 text-purple-600 shrink-0" />
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-purple-400" />
                       <span className="truncate">3.1 Materi Penguatan</span>
                     </div>
-                    <span className="text-[10px] text-purple-700 font-bold">
+                    <span className="text-[10px] font-bold text-purple-300">
                       {modulState?.status === "remedial"
                         ? "Aktif"
                         : modulState?.status === "lulus"
@@ -1266,54 +1203,44 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
 
                   {/* Sub-topik yang Perlu Diperbaiki */}
                   {modulState?.subTopikLemah && modulState.subTopikLemah.length > 0 ? (
-                    <div className="my-1 border-l-2 border-rose-200 ml-4 pl-2 space-y-1.5">
-                      <p className="text-[10px] font-bold text-rose-700 uppercase">
+                    <div className="my-1 ml-4 space-y-1.5 border-l-2 border-rose-500/40 pl-2">
+                      <p className="text-[10px] font-bold uppercase text-rose-300">
                         Sub-topik yang Perlu Diperbaiki:
                       </p>
                       {modulState.subTopikLemah.map((st) => (
-                        <button
+                        <div
                           key={st.id_sub_topik}
-                          type="button"
-                          onClick={() => {
-                            setActiveTab("remedial");
-                            setSelectedSubTopikId(st.id_sub_topik);
-                          }}
-                          className="flex w-full items-center justify-between rounded-lg p-1.5 text-[11px] font-bold text-gray-700 hover:bg-rose-50 text-left transition"
+                          className="flex w-full items-center justify-between rounded-lg p-1.5 text-left text-[11px] font-bold text-purple-200"
                         >
-                          <span className="truncate max-w-[130px]">{st.judul}</span>
-                          <span className="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-700 font-black">
+                          <span className="max-w-[130px] truncate">{st.judul}</span>
+                          <span className="rounded-full bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-black text-rose-300">
                             {st.benar}/{st.total}
                           </span>
-                        </button>
+                        </div>
                       ))}
                     </div>
                   ) : subTopikList.length > 0 ? (
-                    <div className="my-1 border-l-2 border-purple-200 ml-4 pl-2 space-y-1">
-                      <p className="text-[10px] font-bold text-gray-500">Materi Tersedia:</p>
+                    <div className="my-1 ml-4 space-y-1 border-l-2 border-purple-500/30 pl-2">
+                      <p className="text-[10px] font-bold text-purple-400">Materi Tersedia:</p>
                       {subTopikList.map((st) => (
-                        <button
+                        <div
                           key={st.id_sub_topik}
-                          type="button"
-                          onClick={() => {
-                            setActiveTab("remedial");
-                            setSelectedSubTopikId(st.id_sub_topik);
-                          }}
-                          className="flex w-full items-center gap-1.5 text-[11px] font-medium text-gray-600 hover:text-[#5B5288] text-left truncate"
+                          className="flex w-full items-center gap-1.5 truncate text-left text-[11px] font-medium text-purple-300/80"
                         >
-                          <span className="text-purple-600">•</span>
+                          <span className="text-purple-400">•</span>
                           <span className="truncate">{st.judul}</span>
-                        </button>
+                        </div>
                       ))}
                     </div>
                   ) : null}
 
                   {/* Penjelasan Pendukung */}
-                  <div className="rounded-xl bg-[#FAF9FD] p-2 text-[11px] text-gray-500">
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-[#5B5288]">
+                  <div className="rounded-xl border border-purple-500/20 bg-[#150f2a] p-2 text-[11px] text-purple-300/80">
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-[#ffc94a]">
                       <Brain className="h-3 w-3" />
                       Materi Adaptif Cerdas
                     </span>
-                    <p className="mt-0.5 text-[10px] text-gray-400">
+                    <p className="mt-0.5 text-[10px] text-purple-400">
                       Rekomendasi disesuaikan dari hasil evaluasi kuis terakhir.
                     </p>
                   </div>
@@ -1324,11 +1251,11 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                 BAGIAN 3: KUIS EVALUASI + SUB-ITEMS
             =================================================== */}
 
-            <div className="rounded-2xl border border-gray-100 bg-[#FAF9FD] overflow-hidden">
+            <div className="overflow-hidden rounded-2xl border border-purple-500/25 bg-[#150f2a]">
               <button
                 type="button"
                 onClick={() => {
-                  if (isRemedialNeeded) {
+                  if (isRemedialLocked) {
                     setActiveTab("remedial");
                     return;
                   }
@@ -1336,29 +1263,29 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                    openVisualNovelQuiz();
                   toggleSection("kuis");
                 }}
-                className={`flex w-full items-center justify-between p-3 text-left transition ${isRemedialNeeded
-                  ? "cursor-not-allowed bg-gray-100 text-gray-400"
+                className={`flex w-full items-center justify-between p-3 text-left transition ${isRemedialLocked
+                  ? "cursor-not-allowed bg-[#120b26] text-purple-500/60"
                   : activeTab === "kuis"
-                    ? "bg-[#5B5288] text-white"
-                    : "hover:bg-purple-50 text-gray-800"
+                    ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white"
+                    : "text-purple-100 hover:bg-purple-500/10"
                   }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isRemedialNeeded
-                    ? "bg-gray-200 text-gray-500"
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isRemedialLocked
+                    ? "bg-purple-900/60 text-purple-500"
                     : activeTab === "kuis"
                       ? "bg-white/20 text-white"
-                      : "bg-amber-100 text-amber-700"
+                      : "bg-amber-500/20 text-amber-300"
                     }`}>
-                    {isRemedialNeeded ? "🔒" : <Target className="h-4 w-4" />}
+                    {isRemedialLocked ? "🔒" : <Target className="h-4 w-4" />}
                   </span>
 
                   <div className="min-w-0">
-                    <p className="text-xs font-black uppercase tracking-wider truncate">
+                    <p className="truncate text-xs font-black uppercase tracking-wider">
                       Bagian 3: Kuis Evaluasi
                     </p>
-                    <p className="text-[11px] truncate">
-                      {isRemedialNeeded
+                    <p className="truncate text-[11px]">
+                      {isRemedialLocked
                         ? "Selesaikan remedial terlebih dahulu"
                         : quizScore !== null
                           ? `Nilai: ${quizScore}%`
@@ -1367,7 +1294,7 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                   </div>
                 </div>
 
-                {!isRemedialNeeded && (
+                {!isRemedialLocked && (
                   expandedSections.kuis ? (
                     <ChevronDown className="h-4 w-4 shrink-0 opacity-70" />
                   ) : (
@@ -1376,54 +1303,54 @@ export default function ModulDetailPage({ params }: { params: Promise<{ id: stri
                 )}
               </button>
 
-              {isRemedialNeeded ? (
-                <div className="border-t border-gray-200 bg-gray-50 p-4 text-center">
+              {isRemedialLocked ? (
+                <div className="border-t border-purple-500/20 bg-[#120b26] p-4 text-center">
                   <div className="mb-2 text-2xl">🔒</div>
-                  <p className="text-xs font-bold text-gray-600">
+                  <p className="text-xs font-bold text-purple-200">
                     Kuis terkunci
                   </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
+                  <p className="mt-1 text-[11px] leading-relaxed text-purple-400">
                     Selesaikan seluruh materi remedial terlebih dahulu untuk membuka kembali kuis evaluasi.
                   </p>
                   <button
                     type="button"
                     onClick={() => setActiveTab("remedial")}
-                    className="mt-3 rounded-lg bg-[#5B5288] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#4A4172]"
+                    className="mt-3 rounded-lg bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-3 py-2 text-[11px] font-black text-[#251a3d] transition hover:brightness-110"
                   >
                     Buka Materi Remedial
                   </button>
                 </div>
               ) : (
                 expandedSections.kuis && (
-                  <div className="border-t border-purple-100/60 p-2 space-y-1 bg-white">
+                  <div className="space-y-1 border-t border-purple-500/20 bg-[#1b1238]/60 p-2">
                     <button
                       type="button"
                        onClick={openVisualNovelQuiz}
-                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-gray-700 transition hover:bg-purple-50 hover:text-[#5B5288]"
+                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-purple-200 transition hover:bg-purple-500/15 hover:text-white"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Target className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Target className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                         <span className="truncate">2.1 Kerjakan Kuis</span>
                       </div>
-                      <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                      <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                         Evaluasi
                       </span>
                     </button>
 
-                    <div className="flex items-center justify-between px-2.5 py-1.5 text-xs text-gray-600">
+                    <div className="flex items-center justify-between px-2.5 py-1.5 text-xs text-purple-300/80">
                       <span>2.2 Batas Kelulusan</span>
-                      <span className="font-black text-[#5B5288]">{minScore}%</span>
+                      <span className="font-black text-white">{minScore}%</span>
                     </div>
 
-                    <div className="flex items-center justify-between px-2.5 py-1.5 text-xs text-gray-600">
+                    <div className="flex items-center justify-between px-2.5 py-1.5 text-xs text-purple-300/80">
                       <span>2.3 Perolehan XP</span>
-                      <span className="font-black text-amber-600">+{diff.xp} XP</span>
+                      <span className="font-black text-[#ffc94a]">+{diff.xp} XP</span>
                     </div>
 
                     {quizScore !== null && (
-                      <div className="flex items-center justify-between px-2.5 py-1.5 text-xs text-gray-600">
+                      <div className="flex items-center justify-between px-2.5 py-1.5 text-xs text-purple-300/80">
                         <span>2.4 Nilai Terbaik</span>
-                        <span className={`font-black ${quizScore >= minScore ? "text-emerald-600" : "text-rose-600"
+                        <span className={`font-black ${quizScore >= minScore ? "text-emerald-300" : "text-rose-300"
                           }`}>
                           {quizScore}%
                         </span>

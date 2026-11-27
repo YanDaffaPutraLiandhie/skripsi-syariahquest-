@@ -6,7 +6,9 @@ export type CharacterId =
   | "npc_pedagang"
   | "npc_banker"
   | "npc_umkm"
-  | "npc_klien";
+  | "npc_klien"
+  | "npc_mahasiswa"
+  | "npc_koperasi";
 
 export type Expression =
   | "normal"
@@ -27,6 +29,25 @@ export type CharacterDef = {
   expressions: Partial<Record<Expression, string>>;
   expressionPortraits?: Partial<Record<Expression, string>>;
 };
+
+function getNpcExpressionPortraits(character: string): Partial<Record<Expression, string>> {
+  const portrait = (expression: string) => `/game/expressions/${character}-${expression}.png`;
+  const confused = portrait("confused");
+  const happy = portrait("happy");
+  const serious = portrait("serious");
+
+  return {
+    normal: portrait("normal"),
+    smile: happy,
+    happy,
+    sad: confused,
+    confused,
+    thinking: serious,
+    surprised: confused,
+    serious,
+    disappointed: confused,
+  };
+}
 
 export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
   teacher_female: {
@@ -54,7 +75,7 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       surprised: "/game/expressions/aisyah-confused.png",
       serious: "/game/expressions/aisyah-confused.png",
       sad: "/game/expressions/aisyah-normal.png",
-      disappointed: "/game/expressions/aisyah-normal.png",
+      disappointed: "/game/expressions/aisyah-confused.png",
     },
   },
   teacher_male: {
@@ -73,6 +94,17 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       serious: "/game/npc-1.png",
       disappointed: "/game/npc-1.png",
     },
+    expressionPortraits: {
+      normal: "/game/expressions/rayhan-normal.png",
+      smile: "/game/expressions/rayhan-happy.png",
+      happy: "/game/expressions/rayhan-happy.png",
+      sad: "/game/expressions/rayhan-confused.png",
+      confused: "/game/expressions/rayhan-confused.png",
+      thinking: "/game/expressions/rayhan-confused.png",
+      surprised: "/game/expressions/rayhan-confused.png",
+      serious: "/game/expressions/rayhan-confused.png",
+      disappointed: "/game/expressions/rayhan-confused.png",
+    },
   },
   student_male: {
     id: "student_male",
@@ -86,6 +118,7 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       sad: "/game/student-1.png",
       thinking: "/game/student-1.png",
     },
+    expressionPortraits: getNpcExpressionPortraits("mahasiswa"),
   },
   student_female: {
     id: "student_female",
@@ -99,6 +132,7 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       sad: "/game/student-2.png",
       thinking: "/game/student-2.png",
     },
+    expressionPortraits: getNpcExpressionPortraits("banker"),
   },
   npc_pedagang: {
     id: "npc_pedagang",
@@ -109,6 +143,7 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       normal: "/game/npc-5.png",
       smile: "/game/npc-5.png",
     },
+    expressionPortraits: getNpcExpressionPortraits("pedagang"),
   },
   npc_banker: {
     id: "npc_banker",
@@ -119,6 +154,7 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       normal: "/game/npc-4.png",
       smile: "/game/npc-4.png",
     },
+    expressionPortraits: getNpcExpressionPortraits("banker"),
   },
   npc_umkm: {
     id: "npc_umkm",
@@ -129,6 +165,7 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       normal: "/game/npc-6.png",
       smile: "/game/npc-6.png",
     },
+    expressionPortraits: getNpcExpressionPortraits("umkm"),
   },
   npc_klien: {
     id: "npc_klien",
@@ -139,6 +176,43 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
       normal: "/game/npc-6-alt.png",
       smile: "/game/npc-6-alt.png",
     },
+    expressionPortraits: getNpcExpressionPortraits("klien"),
+  },
+  npc_mahasiswa: {
+    id: "npc_mahasiswa",
+    name: "Mahasiswa (Klien)",
+    role: "npc",
+    avatar: "/game/npc-3.png",
+    expressions: {
+      normal: "/game/npc-3.png",
+      happy: "/game/npc-3.png",
+      smile: "/game/npc-3.png",
+      sad: "/game/npc-3.png",
+      confused: "/game/npc-3.png",
+      thinking: "/game/npc-3.png",
+      surprised: "/game/npc-3.png",
+      serious: "/game/npc-3.png",
+      disappointed: "/game/npc-3.png",
+    },
+    expressionPortraits: getNpcExpressionPortraits("mahasiswa"),
+  },
+  npc_koperasi: {
+    id: "npc_koperasi",
+    name: "Pengelola Koperasi",
+    role: "npc",
+    avatar: "/game/npc-6b.png",
+    expressions: {
+      normal: "/game/npc-6b.png",
+      happy: "/game/npc-6b.png",
+      smile: "/game/npc-6b.png",
+      sad: "/game/npc-6b.png",
+      confused: "/game/npc-6b.png",
+      thinking: "/game/npc-6b.png",
+      surprised: "/game/npc-6b.png",
+      serious: "/game/npc-6b.png",
+      disappointed: "/game/npc-6b.png",
+    },
+    expressionPortraits: getNpcExpressionPortraits("koperasi"),
   },
 };
 

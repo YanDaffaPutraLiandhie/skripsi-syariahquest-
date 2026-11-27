@@ -22,17 +22,17 @@ export default function ChoiceButton({
   variant = "default",
   className = "",
 }: Props) {
-  let cardStyles = "border-[#ded3f4] bg-white text-[#2a1d47] hover:border-[#7858ca] hover:bg-[#faf7ff] hover:shadow-md";
-  let badgeStyles = "bg-gradient-to-br from-[#eee8ff] to-[#ded3f4] text-[#5740a0] border border-[#d5c7f5]";
+  let cardStyles = "border-purple-500/30 bg-[#181133]/90 text-purple-100 hover:border-[#ffc94a]/60 hover:bg-[#241748] hover:shadow-md";
+  let badgeStyles = "bg-purple-500/20 text-[#ffc94a] border border-purple-500/40";
 
   if (variant === "correct") {
-    cardStyles = "border-emerald-500 bg-emerald-50/90 text-emerald-950 font-black ring-2 ring-emerald-400 shadow-emerald-500/20 shadow-lg";
+    cardStyles = "border-emerald-500 bg-emerald-500/15 text-emerald-100 font-black ring-2 ring-emerald-400/60 shadow-emerald-500/20 shadow-lg";
     badgeStyles = "bg-emerald-600 text-white border-emerald-400";
   } else if (variant === "incorrect") {
-    cardStyles = "border-rose-400 bg-rose-50/90 text-rose-950 ring-2 ring-rose-400/40 shadow-rose-500/20 shadow-lg";
+    cardStyles = "border-rose-500 bg-rose-500/15 text-rose-100 ring-2 ring-rose-400/40 shadow-rose-500/20 shadow-lg";
     badgeStyles = "bg-rose-500 text-white border-rose-400";
   } else if (isSelected) {
-    cardStyles = "border-[#7858ca] bg-gradient-to-r from-[#faf7ff] to-[#f4edff] text-[#2a1d47] ring-2 ring-[#7858ca] shadow-purple-500/25 shadow-lg scale-[1.01]";
+    cardStyles = "border-[#7858ca] bg-gradient-to-r from-[#241748] to-[#2d1f52] text-white ring-2 ring-[#7858ca] shadow-purple-500/25 shadow-lg scale-[1.01]";
     badgeStyles = "bg-gradient-to-br from-[#5740a0] to-[#7858ca] text-white border-[#ffc94a]";
   }
 
@@ -42,26 +42,26 @@ export default function ChoiceButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={`Pilihan ${indexLetter}: ${text}`}
-      className={`group min-h-16 w-full text-left rounded-2xl border-2 p-3.5 sm:p-4 transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc94a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#21173d] disabled:cursor-not-allowed disabled:opacity-60 shadow-sm active:scale-[0.99] ${cardStyles} ${className}`}
+      className={`group flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 p-3.5 text-left shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffc94a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#21173d] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:p-4 ${cardStyles} ${className}`}
     >
-      <div className="flex items-center gap-3.5 min-w-0">
+      <div className="flex min-w-0 items-center gap-3.5">
         <span
-          className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-xl text-xs sm:text-sm font-black transition-all shadow-sm ${badgeStyles}`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black shadow-sm transition-all sm:text-sm ${badgeStyles}`}
         >
           {indexLetter}
         </span>
-        <span className="text-xs sm:text-sm font-bold leading-snug line-clamp-2">
+        <span className="line-clamp-2 text-xs font-bold leading-snug sm:text-sm">
           {text}
         </span>
       </div>
 
-      <div className="shrink-0 ml-2">
+      <div className="ml-2 shrink-0">
         {variant === "correct" ? (
-          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+          <CheckCircle2 className="h-5 w-5 text-emerald-400" />
         ) : variant === "incorrect" ? (
-          <XCircle className="w-5 h-5 text-rose-500" />
+          <XCircle className="h-5 w-5 text-rose-400" />
         ) : (
-          <ChevronRight className="w-4 h-4 text-[#8d86a3] group-hover:text-[#7858ca] group-hover:translate-x-0.5 transition-all" />
+          <ChevronRight className="h-4 w-4 text-purple-400 transition-all group-hover:translate-x-0.5 group-hover:text-[#ffc94a]" />
         )}
       </div>
     </button>

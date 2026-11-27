@@ -11,6 +11,10 @@ import {
   subTopikLemah,
   type HasilSubTopik,
 } from "@/lib/subTopik";
+import {
+  getMateriRemedialDariSoalSalah,
+  type MateriRemedialLO,
+} from "@/lib/remedialChunk";
 
 /** Standar lulus modul jika kolom parameter_nilai kosong. */
 export const DEFAULT_PASS_SCORE = 80;
@@ -40,6 +44,7 @@ export type ModulState = {
   lastAttemptKe: number;
   remedial: RemedialItem[];
   subTopikLemah: HasilSubTopik[]; // sub-topik yang perlu diperkuat (attempt terakhir)
+  materiRemedial: MateriRemedialLO[]; // potongan materi dosen sesuai SOAL yang salah, per LO
   canRetake: boolean;             // true jika status "belum" / "lulus" / "retake"
   nextLocked: boolean;            // true jika modul lanjutan harus terkunci
 };
@@ -71,6 +76,7 @@ export async function getModulState(
     lastAttemptKe: list.length ? list[list.length - 1].attempt_ke : 0,
     remedial: [] as RemedialItem[],
     subTopikLemah: [] as HasilSubTopik[],
+    materiRemedial: [] as MateriRemedialLO[],
   };
 
   if (list.length === 0) {
@@ -133,6 +139,8 @@ export async function getModulState(
     return {
       id_sub_topik: subTopik.id_sub_topik,
       judul: subTopik.judul,
+      loCode: subTopik.lo_code ?? null,
+      keywords: subTopik.keywords ?? null,
       benar: latest?.benar ?? Number(concept?.total_benar ?? 0),
       total: latest?.total ?? Number(concept?.total_jawaban ?? 0),
       masteryProbability:
@@ -146,21 +154,28 @@ export async function getModulState(
     jawabanTerakhir.filter((r) => !r.is_benar).map((r) => r.id_soal as number),
   );
 
+  // Materi remedial dari potongan materi dosen, berdasarkan soal yang salah.
+  // Tidak boleh menggagalkan seluruh state: jika tabel/pemetaan belum ada, tampilan memakai cadangan.
+  let materiRemedial: MateriRemedialLO[] = [];
+  try {
+    materiRemedial = await getMateriRemedialDariSoalSalah(
+      Array.from(soalSalah as Set<number>),
+      daftarSubTopik,
+    );
+  } catch (err) {
+    console.warn("Materi remedial per soal belum tersedia:", err);
+  }
+
   const { data: semua, error: remedialError } = await supabase
     .from("modul_remedial")
-    .select("id_remedial, id_soal, id_sub_topik, judul, tipe, konten, urutan, id_mahasiswa, id_attempt_ke")
+    .select("id_remedial, id_soal, id_sub_topik, judul, tipe, konten, urutan, id_mahasiswa")
     .eq("id_modul", idModul)
     .order("urutan", { ascending: true });
   if (remedialError) throw remedialError;
 
-  // Filter materi: materi umum dosen (id_mahasiswa null) ATAU materi AI untuk mahasiswa ini pada attempt ini
+  // Remedial hanya menggunakan materi resmi yang dibagikan untuk modul.
   const all = (semua ?? []).filter((r: any) => {
-    return (
-      r.id_mahasiswa === null ||
-      r.id_mahasiswa === undefined ||
-      (Number(r.id_mahasiswa) === idMahasiswa &&
-        (r.id_attempt_ke === null || Number(r.id_attempt_ke) === base.lastAttemptKe))
-    );
+    return r.id_mahasiswa === null || r.id_mahasiswa === undefined;
   });
 
   let relevan = all.filter((r) => {
@@ -169,7 +184,7 @@ export async function getModulState(
     const cocokSoal = r.id_soal !== null && soalSalah.has(r.id_soal); // data lama
     return umum || cocokSubTopik || cocokSoal;
   });
-  if (relevan.length === 0) relevan = all; // fallback: tampilkan semua remedial modul mahasiswa ini
+  if (relevan.length === 0) relevan = all; // fallback: tampilkan semua materi resmi pada modul
 
   const { data: done, error: doneError } = await supabase
     .from("remedial_selesai")
@@ -180,22 +195,29 @@ export async function getModulState(
   if (doneError) throw doneError;
   const doneSet = new Set((done ?? []).map((d) => d.id_remedial as number));
 
+  const { data: completedAttempt, error: completionError } = await supabase
+    .from("remedial_attempt_completion")
+    .select("id_mahasiswa")
+    .eq("id_mahasiswa", idMahasiswa)
+    .eq("id_modul", idModul)
+    .eq("after_attempt_ke", base.lastAttemptKe)
+    .maybeSingle();
+  if (completionError) throw completionError;
+
   const remedial: RemedialItem[] = relevan.map((r) => ({
     ...(r as Omit<RemedialItem, "selesai">),
     selesai: doneSet.has(r.id_remedial),
   }));
 
-  // Jika ada materi remedial, semua wajib diselesaikan.
-  // Jika database belum memiliki materi remedial sama sekali, cek apakah mahasiswa sudah menekan konfirmasi selesai (id_remedial = 0).
-  const hasAcknowledgedFallback = doneSet.has(0);
-  const canRetake = remedial.length > 0
-    ? remedial.every((r) => r.selesai)
-    : hasAcknowledgedFallback;
+  const canRetake =
+    Boolean(completedAttempt) ||
+    (remedial.length > 0 && remedial.every((item) => item.selesai));
 
   return {
     ...base,
     remedial,
     subTopikLemah: lemah,
+    materiRemedial,
     status: canRetake ? "retake" : "remedial",
     bestScore,
     canRetake,
@@ -428,6 +450,23 @@ export async function markRemedialDone(
       after_attempt_ke: afterAttemptKe,
     },
     { onConflict: "id_mahasiswa,id_remedial,after_attempt_ke" },
+  );
+  if (error) throw error;
+}
+
+/** Simpan konfirmasi akhir remedial untuk percobaan kuis yang gagal. */
+export async function markRemedialAttemptDone(
+  idMahasiswa: number,
+  idModul: number,
+  afterAttemptKe: number,
+) {
+  const { error } = await supabase.from("remedial_attempt_completion").upsert(
+    {
+      id_mahasiswa: idMahasiswa,
+      id_modul: idModul,
+      after_attempt_ke: afterAttemptKe,
+    },
+    { onConflict: "id_mahasiswa,id_modul,after_attempt_ke" },
   );
   if (error) throw error;
 }

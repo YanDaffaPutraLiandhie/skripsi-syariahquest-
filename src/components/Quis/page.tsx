@@ -25,6 +25,7 @@ import {
 import {
   fetchAdaptiveLearningPlan,
   recordAdaptiveResponses,
+  isAdaptiveUnavailable,
 } from "@/lib/adaptiveLearningClient";
 import {
   getSubTopikModul,
@@ -33,7 +34,7 @@ import {
   type HasilSubTopik,
   type SubTopik,
 } from "@/lib/subTopik";
-import { getModulState, submitAttemptModul, simpanRiwayatJawaban } from "@/lib/remedial";
+import { submitAttemptModul, simpanRiwayatJawaban } from "@/lib/remedial";
 
 type JawabanDB = {
   id_jawaban: number;
@@ -92,23 +93,23 @@ function AdaptivePlanCard({ plan }: { plan: AdaptiveLearningPlan | null }) {
   return (
     <aside
       aria-live="polite"
-      className="mb-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-4 shadow-sm"
+      className="mb-6 rounded-2xl border border-purple-500/35 bg-gradient-to-br from-[#241748] to-[#181133] p-4 shadow-[0_10px_25px_rgba(8,4,18,0.4)]"
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple-500/40 bg-purple-500/15 text-[#ffc94a]">
           <Brain className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-black uppercase tracking-wide text-violet-700">
+          <p className="text-xs font-black uppercase tracking-wide text-[#ffc94a]">
             Rute belajar personal · BKT
           </p>
           {next ? (
             <>
-              <h3 className="mt-1 text-base font-extrabold text-[#3A2E65]">
+              <h3 className="mt-1 text-base font-extrabold text-white">
                 Fokus: {next.judul}
               </h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">{plan.reason}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-600">
+              <p className="mt-1 text-sm leading-relaxed text-purple-200/80">{plan.reason}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-purple-300/80">
                 <span>Estimasi penguasaan: {mastery}%</span>
                 <span>Latihan: {plan.difficulty.label}</span>
                 <span>{next.totalAnswers} respons tercatat</span>
@@ -119,16 +120,16 @@ function AdaptivePlanCard({ plan }: { plan: AdaptiveLearningPlan | null }) {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={mastery}
-                className="mt-2 h-2 overflow-hidden rounded-full bg-violet-100"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-purple-500/20"
               >
                 <div
-                  className="h-full rounded-full bg-violet-600 transition-all"
+                  className="h-full rounded-full bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] transition-all"
                   style={{ width: `${mastery}%` }}
                 />
               </div>
             </>
           ) : (
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">{plan.reason}</p>
+            <p className="mt-1 text-sm leading-relaxed text-purple-200/80">{plan.reason}</p>
           )}
         </div>
       </div>
@@ -169,7 +170,6 @@ export default function Quiz({
   const [earnedXp, setEarnedXp] = useState(0);
   const [eloInfo, setEloInfo] = useState<{ delta: number; after: number } | null>(null);
   const [newBadges, setNewBadges] = useState<EarnedBadge[]>([]);
-  const [remedialWajib, setRemedialWajib] =useState(false)
 
   // true setelah attempt berhasil disimpan -> retry tidak membuat attempt ganda
   const attemptTersimpan = useRef(false);
@@ -189,16 +189,13 @@ export default function Quiz({
       setLoadError(null);
 
       try {
-        const statusModul = await getModulState(idMahasiswa, idModul);
-        if(statusModul.status === "remedial"){
-          setRemedialWajib(true);
-          setQuestions([]);
-          return;
-        }
-        setRemedialWajib(false);
         const [soalRes, plan, daftarSubTopik] = await Promise.all([
           supabase.from("soal").select("*, jawaban(*)").eq("id_modul", idModul),
-          fetchAdaptiveLearningPlan(idModul),
+          // BKT tidak berlaku (mis. user bukan mahasiswa) → fallback null diam-diam
+          fetchAdaptiveLearningPlan(idModul).catch((err: unknown) => {
+            if (isAdaptiveUnavailable(err)) return null;
+            throw err;
+          }),
           // sub-topik opsional: kuis tetap jalan walau tabel belum dimigrasi
           getSubTopikModul(idModul).catch(() => [] as SubTopik[]),
         ]);
@@ -308,10 +305,16 @@ export default function Quiz({
           );
         }
       } catch (adaptiveErr) {
-        console.error("Gagal memperbarui penguasaan BKT:", adaptiveErr);
-        setAdaptiveError(
-          "Nilai kuis tersimpan, tetapi progres personalisasi belum diperbarui. Kamu bisa mencoba lagi.",
-        );
+        // Endpoint BKT hanya untuk mahasiswa. Jika 401/403 (mis. bukan mahasiswa),
+        // nilai kuis tetap tersimpan — lewati personalisasi tanpa error palsu.
+        if (isAdaptiveUnavailable(adaptiveErr)) {
+          setAdaptiveError(null);
+        } else {
+          console.error("Gagal memperbarui penguasaan BKT:", adaptiveErr);
+          setAdaptiveError(
+            "Nilai kuis tersimpan, tetapi progres personalisasi belum diperbarui. Kamu bisa mencoba lagi.",
+          );
+        }
       }
 
       // Badge: non-kritis, gagal tidak membatalkan penyimpanan
@@ -395,55 +398,31 @@ export default function Quiz({
   // ---------------------------------------------------------------
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-3 bg-white rounded-3xl shadow-sm border border-slate-100">
-        <Loader2 className="w-10 h-10 text-[#3A2E65] animate-spin" />
-        <p className="text-[#3A2E65] font-bold">Mempersiapkan Soal Kuis...</p>
+      <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-purple-500/30 bg-[#181133]/80 py-20 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
+        <Loader2 className="h-10 w-10 animate-spin text-[#ffc94a]" />
+        <p className="font-bold text-purple-100">Mempersiapkan Soal Kuis...</p>
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-4 text-center bg-white rounded-3xl shadow-sm border border-slate-100">
-        <p className="text-sm font-bold text-rose-600">{loadError}</p>
+      <div className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-purple-500/30 bg-[#181133]/80 py-20 text-center shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
+        <p className="text-sm font-bold text-rose-300">{loadError}</p>
         <button
           onClick={() => setReloadKey((k) => k + 1)}
-          className="rounded-xl bg-[#3A2E65] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#2A214D]"
+          className="rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-6 py-2.5 text-sm font-black text-[#251a3d] shadow-[0_6px_20px_rgba(255,201,74,0.3)] transition hover:brightness-110"
         >
           Coba Lagi
         </button>
       </div>
     );
   }
-if (remedialWajib){
-        return(
-           <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 p-6 text-center">
-      <h2 className="text-xl font-bold">
-        Kuis Belum Bisa Diakses
-      </h2>
-
-      <p className="max-w-md text-gray-600">
-        Kamu harus menyelesaikan seluruh materi remedial
-        sebelum dapat mengulang kuis modul ini.
-      </p>
-
-      {onFailed && (
-        <button
-          type="button"
-          onClick={onFailed}
-          className="rounded-lg bg-[#4a3f7a] px-5 py-3 font-semibold text-white"
-        >
-          Buka Materi Remedial
-        </button>
-      )}
-    </div>
-        )
-      };
   if (questions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-3 text-center bg-white rounded-3xl shadow-sm border border-slate-100">
-        <p className="text-xl font-bold text-slate-400">Belum Ada Kuis</p>
-        <p className="text-sm text-slate-500">Dosen belum menambahkan soal untuk modul ini.</p>
+      <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-purple-500/30 bg-[#181133]/80 py-20 text-center shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
+        <p className="text-xl font-bold text-purple-300">Belum Ada Kuis</p>
+        <p className="text-sm text-purple-400">Dosen belum menambahkan soal untuk modul ini.</p>
       </div>
     );
   }
@@ -452,30 +431,32 @@ if (remedialWajib){
   if (initialScore !== null && initialScore !== undefined && !isRetaking && !isFinished) {
     const sudahLulus = initialScore >= PASSING_GRADE;
     return (
-      <div className="flex flex-col items-center justify-center py-16 px-6 gap-6 text-center w-full max-w-md mx-auto bg-white rounded-3xl shadow-[0_4px_20px_rgb(0,0,0,0.05)] border border-slate-100">
+      <div className="mx-auto flex w-full max-w-md flex-col items-center justify-center gap-6 rounded-3xl border border-purple-500/30 bg-[#181133]/80 px-6 py-16 text-center shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
         <div
-          className={`w-24 h-24 rounded-full flex items-center justify-center mb-2 ${sudahLulus ? "bg-[#10B981]/10 text-[#10B981]" : "bg-[#EF4444]/10 text-[#EF4444]"
+          className={`mb-2 flex h-24 w-24 items-center justify-center rounded-full border-2 ${sudahLulus
+            ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+            : "border-rose-500/40 bg-rose-500/15 text-rose-300"
             }`}
         >
-          {sudahLulus ? <CheckCircle2 className="w-12 h-12" /> : <XCircle className="w-12 h-12" />}
+          {sudahLulus ? <CheckCircle2 className="h-12 w-12" /> : <XCircle className="h-12 w-12" />}
         </div>
         <div>
-          <h2 className="text-2xl font-extrabold text-[#3A2E65] mb-2">
+          <h2 className="mb-2 text-2xl font-black text-white">
             {sudahLulus ? "Kuis Telah Diselesaikan" : "Kuis Belum Lulus"}
           </h2>
-          <p className="text-slate-500 text-sm">Nilai terbaikmu sejauh ini:</p>
-          <div className={`text-5xl font-black mt-4 ${sudahLulus ? "text-[#10B981]" : "text-[#EF4444]"}`}>
+          <p className="text-sm text-purple-200/70">Nilai terbaikmu sejauh ini:</p>
+          <div className={`mt-4 text-5xl font-black ${sudahLulus ? "text-emerald-300" : "text-rose-300"}`}>
             {initialScore}%
           </div>
           {sudahLulus && (
-            <p className="mt-4 rounded-xl bg-[#FBBF24]/15 px-4 py-2 text-xs font-bold text-[#3A2E65]">
+            <p className="mt-4 rounded-xl border border-[#ffc94a]/30 bg-[#ffc94a]/10 px-4 py-2 text-xs font-bold text-[#ffc94a]">
               Mengulang kuis tetap bisa menambah XP, tetapi hanya 50% dari XP modul ini.
             </p>
           )}
         </div>
         <button
           onClick={() => setIsRetaking(true)}
-          className="mt-6 w-full py-3.5 px-6 bg-[#FBBF24] hover:bg-[#F59E0B] text-[#3A2E65] font-bold rounded-xl transition-all shadow-sm"
+          className="mt-6 w-full rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-6 py-3.5 font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition-all hover:brightness-110"
         >
           Ulangi Kuis
         </button>
@@ -494,9 +475,12 @@ if (remedialWajib){
     const displayName = profile?.namaMahasiswa || "Pemain Misterius";
 
     return (
-      <div className="relative -m-4 flex min-h-[650px] w-full flex-col overflow-hidden rounded-3xl border border-[#e4e2ee] bg-[#f8f7fd] p-5 text-[#2b2540] shadow-[0_8px_30px_rgb(61,52,102,0.12)] sm:p-6 md:m-0 md:p-10">
-        <div className="mb-6 rounded-2xl bg-gradient-to-br from-[#4a3f7a] via-[#3d3466] to-[#2a224d] px-4 py-6 text-center text-white shadow-lg shadow-[#3d3466]/20 sm:px-6">
-          <h1 className="text-2xl font-extrabold sm:text-3xl md:text-4xl">
+      <div className="relative -m-4 flex min-h-[650px] w-full flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-[#140e28] p-5 text-purple-100 shadow-[0_8px_30px_rgba(8,4,18,0.55)] sm:p-6 md:m-0 md:p-10">
+        <div className="mb-6 rounded-2xl border border-purple-500/30 bg-gradient-to-br from-[#4a3f7a] via-[#3d3466] to-[#2a224d] px-4 py-6 text-center text-white shadow-[0_10px_30px_rgba(61,52,102,0.4)] sm:px-6">
+          <div className="mb-3 text-4xl">
+            {hasil.lulus ? "🏆" : "💪"}
+          </div>
+          <h1 className="text-2xl font-black sm:text-3xl md:text-4xl">
             {hasil.lulus
               ? earnedXp > 0
                 ? `Selamat! Kamu Meraih +${earnedXp} XP${isRepeat ? " (50%)" : ""}`
@@ -508,7 +492,7 @@ if (remedialWajib){
           </p>
           {eloInfo && (
             <p
-              className={`mt-2 text-sm font-extrabold ${eloInfo.delta < 0 ? "text-[#fca5a5]" : "text-[#FBBF24]"
+              className={`mt-2 text-sm font-extrabold ${eloInfo.delta < 0 ? "text-[#fca5a5]" : "text-[#ffc94a]"
                 }`}
             >
               {eloInfo.delta === 0
@@ -519,8 +503,8 @@ if (remedialWajib){
         </div>
 
         {saveError && (
-          <div className="mx-auto mb-4 flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-center">
-            <p className="text-sm font-bold text-rose-700">{saveError}</p>
+          <div className="mx-auto mb-4 flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-center">
+            <p className="text-sm font-bold text-rose-200">{saveError}</p>
             <button
               onClick={() => {
                 setIsSaving(true);
@@ -535,8 +519,8 @@ if (remedialWajib){
         )}
 
         {adaptiveError && (
-          <div className="mx-auto mb-4 flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center">
-            <p className="text-sm font-semibold text-amber-900">{adaptiveError}</p>
+          <div className="mx-auto mb-4 flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-center">
+            <p className="text-sm font-semibold text-amber-200">{adaptiveError}</p>
             {attemptTersimpan.current && (
               <button
                 onClick={() => {
@@ -544,7 +528,7 @@ if (remedialWajib){
                   simpan().finally(() => setIsSaving(false));
                 }}
                 disabled={isSaving}
-                className="rounded-lg bg-amber-700 px-4 py-2 text-xs font-bold text-white hover:bg-amber-800 disabled:opacity-60"
+                className="rounded-lg bg-amber-600 px-4 py-2 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-60"
               >
                 Coba perbarui personalisasi
               </button>
@@ -555,18 +539,18 @@ if (remedialWajib){
         <AdaptivePlanCard plan={adaptivePlan} />
 
         {newBadges.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-4 mb-4 max-w-xl mx-auto w-full mt-4">
+          <div className="mx-auto mb-4 mt-4 flex w-full max-w-xl flex-wrap justify-center gap-4">
             {newBadges.map((badge, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 bg-[#FBBF24]/20 text-[#3A2E65] rounded-2xl px-4 py-3 shadow-sm border border-[#FBBF24]/30"
+                className="flex animate-bounce items-center gap-3 rounded-2xl border border-[#ffc94a]/40 bg-[#ffc94a]/15 px-4 py-3 text-[#ffc94a] shadow-[0_0_24px_rgba(255,201,74,0.2)]"
               >
-                <div className="w-10 h-10 rounded-full overflow-hidden bg-white flex-shrink-0">
-                  <img src={badge.icon_url} alt={badge.nama_badge} className="w-full h-full object-contain p-1" />
+                <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#ffc94a]/40 bg-[#1b1238]">
+                  <img src={badge.icon_url} alt={badge.nama_badge} className="h-full w-full object-contain p-1" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase tracking-wide opacity-70">Badge Baru!</span>
-                  <span className="font-extrabold text-sm">{badge.nama_badge}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wide opacity-80">Badge Baru!</span>
+                  <span className="text-sm font-black">{badge.nama_badge}</span>
                 </div>
               </div>
             ))}
@@ -575,32 +559,32 @@ if (remedialWajib){
 
         <Link
           href="/profile"
-          className="flex flex-col items-center justify-center gap-2 mb-8 w-fit mx-auto group cursor-pointer mt-4"
+          className="group mx-auto mb-8 mt-4 flex w-fit cursor-pointer flex-col items-center justify-center gap-2"
         >
-          <div className="w-16 h-16 bg-slate-100 rounded-full overflow-hidden shadow-sm border-2 border-[#E2E8F0] flex-shrink-0 group-hover:scale-105 transition-transform">
-            <img src={displayAvatar} alt="Avatar" className="w-full h-full object-cover p-1" />
+          <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#ffc94a]/50 bg-[#2b1f4d] shadow-sm transition-transform group-hover:scale-105">
+            <img src={displayAvatar} alt="Avatar" className="h-full w-full object-cover p-1" />
           </div>
-          <span className="text-lg font-bold text-[#3d3466] transition-colors group-hover:text-[#5B5288]">
+          <span className="text-lg font-bold text-white transition-colors group-hover:text-[#ffc94a]">
             {displayName}
           </span>
         </Link>
 
-        <div className="max-w-xl mx-auto w-full mb-6 space-y-5">
-          <div className="h-3 bg-slate-100 rounded-full relative overflow-hidden">
+        <div className="mx-auto mb-6 w-full max-w-xl space-y-5">
+          <div className="relative h-3 overflow-hidden rounded-full bg-purple-500/20">
             <div
-              className={`absolute top-0 left-0 h-full rounded-full transition-all duration-1000 ${hasil.lulus ? "bg-[#10B981]" : "bg-[#EF4444]"
+              className={`absolute left-0 top-0 h-full rounded-full transition-all duration-1000 ${hasil.lulus ? "bg-gradient-to-r from-emerald-500 to-teal-400" : "bg-gradient-to-r from-rose-500 to-red-400"
                 }`}
               style={{ width: `${hasil.skor}%` }}
             />
           </div>
-          <div className="flex justify-center gap-4 w-full">
-            <div className="bg-[#10B981] text-white font-bold py-3 px-2 rounded-2xl flex-1 text-center shadow-sm text-sm md:text-base">
+          <div className="flex w-full justify-center gap-4">
+            <div className="flex-1 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-2 py-3 text-center text-sm font-black text-emerald-300 shadow-sm md:text-base">
               {hasil.benar} benar
             </div>
-            <div className="bg-[#EF4444] text-white font-bold py-3 px-2 rounded-2xl flex-1 text-center shadow-sm text-sm md:text-base">
+            <div className="flex-1 rounded-2xl border border-rose-500/40 bg-rose-500/15 px-2 py-3 text-center text-sm font-black text-rose-300 shadow-sm md:text-base">
               {hasil.salah} salah
             </div>
-            <div className="flex-1 rounded-2xl bg-[#e8e4f5] px-2 py-3 text-center text-sm font-black text-[#3d3466] shadow-sm md:text-base">
+            <div className="flex-1 rounded-2xl border border-purple-500/40 bg-purple-500/20 px-2 py-3 text-center text-sm font-black text-white shadow-sm md:text-base">
               {hasil.skor}%
             </div>
           </div>
@@ -608,18 +592,18 @@ if (remedialWajib){
 
         {/* SUB-TOPIK YANG PERLU DIPERKUAT */}
         {hasil.perSubTopik.length > 0 && (
-          <div className="mx-auto mb-8 w-full max-w-xl rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-            <p className="mb-3 text-sm font-extrabold text-[#3d3466]">
+          <div className="mx-auto mb-8 w-full max-w-xl rounded-2xl border border-purple-500/30 bg-[#1b1238] p-4 shadow-sm">
+            <p className="mb-3 text-sm font-extrabold text-white">
               {lemah.length > 0 ? "Perlu diperkuat" : "Penguasaan per sub-topik"}
             </p>
             <ul className="space-y-2">
               {(lemah.length > 0 ? lemah : hasil.perSubTopik).map((h) => (
                 <li key={h.id_sub_topik} className="flex items-center justify-between gap-3 text-xs font-bold">
-                  <span className="text-[#2b2540]">{h.judul}</span>
+                  <span className="text-purple-100">{h.judul}</span>
                   <span
                     className={`rounded-full px-3 py-1 ring-1 ${h.benar / h.total < PASSING_GRADE / 100
-                        ? "bg-rose-50 text-rose-700 ring-rose-200"
-                        : "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                      ? "bg-rose-500/15 text-rose-300 ring-rose-500/40"
+                      : "bg-emerald-500/15 text-emerald-300 ring-emerald-500/40"
                       }`}
                   >
                     {h.benar}/{h.total} benar
@@ -630,33 +614,33 @@ if (remedialWajib){
           </div>
         )}
 
-        <h2 className="mb-4 text-center text-xl font-extrabold text-[#3d3466]">Review Kuis</h2>
+        <h2 className="mb-4 text-center text-xl font-black text-white">Review Kuis</h2>
 
-        <div className="mx-auto flex h-[400px] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-2xl bg-[#eeebf7] p-3 pb-28 no-scrollbar sm:p-4">
+        <div className="no-scrollbar mx-auto flex h-[400px] w-full max-w-3xl flex-col gap-4 overflow-y-auto rounded-2xl bg-[#0f0a1f] p-3 pb-28 sm:p-4">
           {questions.map((q, i) => {
             const dipilih = jawabanDipilih(q);
             const isCorrect = Boolean(dipilih?.jawaban_benar);
             const borderClass = isCorrect
-              ? "border-l-4 border-l-[#10B981]"
-              : "border-l-4 border-l-[#EF4444]";
+              ? "border-l-4 border-l-emerald-500"
+              : "border-l-4 border-l-rose-500";
 
             return (
               <div
                 key={q.id_soal}
-                className={`relative rounded-2xl border border-[#e4e2ee] bg-white p-4 text-[#2b2540] shadow-sm sm:p-5 ${borderClass}`}
+                className={`relative rounded-2xl border border-purple-500/25 bg-[#1b1238] p-4 text-purple-100 shadow-sm sm:p-5 ${borderClass}`}
               >
-                <h3 className="mb-4 pr-8 text-[15px] font-bold leading-relaxed text-[#3d3466]">
+                <h3 className="mb-4 pr-8 text-[15px] font-bold leading-relaxed text-white">
                   {i + 1}. {q.soal}
                 </h3>
                 <div className="flex flex-col gap-2 pl-2">
                   {q.jawaban.map((opt, optIdx) => {
-                    let textStyle = "text-[#5b6072] text-sm px-3 py-1.5";
+                    let textStyle = "text-purple-300/70 text-sm px-3 py-1.5";
                     if (isCorrect && opt.jawaban_benar) {
                       textStyle =
-                        "text-[#10B981] font-bold text-sm bg-[#10B981]/10 px-3 py-1.5 rounded-lg w-fit";
+                        "text-emerald-300 font-bold text-sm bg-emerald-500/15 px-3 py-1.5 rounded-lg w-fit";
                     } else if (opt.id_jawaban === dipilih?.id_jawaban && !isCorrect) {
                       textStyle =
-                        "text-[#EF4444] font-bold text-sm bg-[#EF4444]/10 px-3 py-1.5 rounded-lg w-fit";
+                        "text-rose-300 font-bold text-sm bg-rose-500/15 px-3 py-1.5 rounded-lg w-fit";
                     }
                     return (
                       <span key={opt.id_jawaban} className={textStyle}>
@@ -665,11 +649,11 @@ if (remedialWajib){
                     );
                   })}
                 </div>
-                <div className="absolute top-5 right-5">
+                <div className="absolute right-5 top-5">
                   {isCorrect ? (
-                    <CheckCircle2 className="w-6 h-6 text-[#10B981]" />
+                    <CheckCircle2 className="h-6 w-6 text-emerald-400" />
                   ) : (
-                    <XCircle className="w-6 h-6 text-[#EF4444]" />
+                    <XCircle className="h-6 w-6 text-rose-400" />
                   )}
                 </div>
               </div>
@@ -678,9 +662,9 @@ if (remedialWajib){
         </div>
 
         {/* Tombol aksi */}
-        <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-center gap-3 rounded-b-3xl bg-gradient-to-t from-[#f8f7fd] via-[#f8f7fd] to-transparent px-5 pb-5 pt-12 sm:px-8">
+        <div className="absolute bottom-0 left-0 right-0 z-10 flex flex-col items-center gap-3 rounded-b-3xl bg-gradient-to-t from-[#140e28] via-[#140e28] to-transparent px-5 pb-5 pt-12 sm:px-8">
           {!hasil.lulus && (
-            <div className="text-[#EF4444] text-sm font-bold mb-1">
+            <div className="mb-1 text-sm font-bold text-rose-300">
               {onFailed
                 ? `*Syarat lulus: ${PASSING_GRADE}%. Pelajari materi remedial sebelum mengulang.`
                 : `*Syarat lulus: ${PASSING_GRADE}%. Silakan coba lagi.`}
@@ -691,7 +675,7 @@ if (remedialWajib){
               <button
                 onClick={onFailed}
                 disabled={isSaving}
-                className="bg-[#FBBF24] hover:bg-[#F59E0B] text-[#3A2E65] font-extrabold py-3 px-8 rounded-xl shadow-sm transition-all text-center min-w-[140px] disabled:opacity-60"
+                className="min-w-[140px] rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-8 py-3 text-center font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition-all hover:brightness-110 disabled:opacity-60"
               >
                 Lihat Materi Remedial
               </button>
@@ -699,7 +683,7 @@ if (remedialWajib){
               <button
                 onClick={mulaiUlang}
                 disabled={isSaving}
-                className="bg-slate-100 text-slate-600 font-bold py-3 px-8 rounded-xl hover:bg-slate-200 transition-all text-center min-w-[140px] disabled:opacity-60"
+                className="min-w-[140px] rounded-xl border border-purple-500/40 bg-[#1b1238] px-8 py-3 text-center font-bold text-purple-200 transition-all hover:bg-[#241748] disabled:opacity-60"
               >
                 Ulangi
               </button>
@@ -708,7 +692,7 @@ if (remedialWajib){
               <button
                 onClick={() => onContinue(hasil.skor)}
                 disabled={isSaving || Boolean(saveError)}
-                className="bg-[#FBBF24] hover:bg-[#F59E0B] text-[#3A2E65] font-extrabold py-3 px-8 rounded-xl shadow-sm transition-all text-center min-w-[140px] disabled:opacity-60"
+                className="min-w-[140px] rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-8 py-3 text-center font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition-all hover:brightness-110 disabled:opacity-60"
               >
                 Lanjut
               </button>
@@ -725,46 +709,46 @@ if (remedialWajib){
   const sudahJawab = answers[q.id_soal] !== undefined;
 
   return (
-    <div className="flex flex-col h-full w-full max-w-3xl mx-auto py-6 px-4 bg-white rounded-3xl shadow-[0_4px_20px_rgb(0,0,0,0.02)] border border-slate-50">
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col rounded-3xl border border-purple-500/30 bg-[#181133]/80 px-4 py-6 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
       <AdaptivePlanCard plan={adaptivePlan} />
       <div className="mb-8">
-        <div className="flex justify-between items-center mb-3">
-          <span className="text-sm font-bold text-slate-400 uppercase tracking-wider">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-sm font-bold uppercase tracking-wider text-purple-300/70">
             Pertanyaan {current + 1} dari {questions.length}
           </span>
-          <span className="text-sm font-extrabold text-[#3A2E65]">{Math.round(progressPercent)}%</span>
+          <span className="text-sm font-extrabold text-[#ffc94a]">{Math.round(progressPercent)}%</span>
         </div>
-        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-purple-500/20">
           <div
-            className="h-full bg-[#FBBF24] rounded-full transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
 
-      <h2 className="text-2xl md:text-3xl font-extrabold text-[#3A2E65] mb-8 leading-snug">{q.soal}</h2>
+      <h2 className="mb-8 text-2xl font-black leading-snug text-white md:text-3xl">{q.soal}</h2>
 
-      <div className="space-y-4 flex-1">
+      <div className="flex-1 space-y-4">
         {q.jawaban.map((opt, index) => {
           const isSelected = answers[q.id_soal] === opt.id_jawaban;
           return (
             <button
               key={opt.id_jawaban}
               onClick={() => setAnswers((prev) => ({ ...prev, [q.id_soal]: opt.id_jawaban }))}
-              className={`w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-4 group ${isSelected
-                  ? "border-[#3A2E65] bg-[#3A2E65]/5 shadow-sm"
-                  : "border-slate-100 hover:border-[#3A2E65]/30 hover:bg-slate-50"
+              className={`group flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all ${isSelected
+                ? "border-[#ffc94a] bg-[#ffc94a]/10 shadow-[0_0_20px_rgba(255,201,74,0.15)]"
+                : "border-purple-500/25 bg-[#1b1238] hover:border-purple-400/60 hover:bg-purple-500/10"
                 }`}
             >
               <div
-                className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm transition-colors ${isSelected
-                    ? "bg-[#3A2E65] text-white"
-                    : "bg-slate-100 text-slate-500 group-hover:bg-slate-200"
+                className={`flex h-10 w-10 items-center justify-center rounded-xl text-sm font-black transition-colors ${isSelected
+                  ? "bg-gradient-to-br from-[#ffc94a] to-[#fbd36e] text-[#251a3d]"
+                  : "bg-purple-500/20 text-purple-300 group-hover:bg-purple-500/30"
                   }`}
               >
                 {String.fromCharCode(65 + index)}
               </div>
-              <span className={`font-semibold text-[15px] ${isSelected ? "text-[#3A2E65]" : "text-slate-600"}`}>
+              <span className={`text-[15px] font-semibold ${isSelected ? "text-[#ffc94a]" : "text-purple-100"}`}>
                 {opt.jawaban}
               </span>
             </button>
@@ -772,11 +756,11 @@ if (remedialWajib){
         })}
       </div>
 
-      <div className="flex items-center justify-between mt-10 pt-6 border-t border-slate-100">
+      <div className="mt-10 flex items-center justify-between border-t border-purple-500/25 pt-6">
         <button
           onClick={() => setCurrent((c) => Math.max(0, c - 1))}
           disabled={current === 0 || isSaving}
-          className="px-6 py-3 text-sm font-bold text-slate-400 hover:text-[#3A2E65] disabled:opacity-30 transition-colors"
+          className="px-6 py-3 text-sm font-bold text-purple-400 transition-colors hover:text-white disabled:opacity-30"
         >
           Sebelumnya
         </button>
@@ -784,11 +768,11 @@ if (remedialWajib){
         <button
           onClick={handleNext}
           disabled={!sudahJawab || isSaving}
-          className="flex items-center justify-center gap-2 px-8 py-3.5 bg-[#3A2E65] text-white text-sm font-bold rounded-xl hover:bg-[#2A214D] transition-colors disabled:opacity-50 shadow-md min-w-[160px]"
+          className="flex min-w-[160px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-8 py-3.5 text-sm font-black text-white shadow-[0_6px_24px_rgba(120,88,202,0.4)] transition-colors hover:brightness-110 disabled:opacity-50"
         >
           {isSaving ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" /> Merekap...
+              <Loader2 className="h-4 w-4 animate-spin" /> Merekap...
             </>
           ) : current === questions.length - 1 ? (
             "Selesai & Cek Nilai"

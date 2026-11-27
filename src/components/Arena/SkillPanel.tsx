@@ -19,14 +19,14 @@ export default function SkillPanel({
   if (!isOpen) return null;
 
   return (
-    <div className="absolute bottom-[110%] left-0 w-[280px] bg-[#5B5288] rounded-2xl p-3 shadow-2xl border border-white/10 z-40">
+    <div className="absolute bottom-[110%] left-0 z-40 w-[280px] rounded-2xl border border-purple-500/40 bg-[#221641] p-3 shadow-[0_20px_50px_rgba(0,0,0,0.6)]">
       <div className="flex flex-col gap-2">
         {isLoading ? (
           <div className="flex items-center justify-center py-4">
-            <Loader2 className="w-5 h-5 text-white animate-spin" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#ffc94a]" />
           </div>
         ) : skillList.length === 0 ? (
-          <p className="text-white text-xs text-center py-2">
+          <p className="py-2 text-center text-xs text-purple-200">
             Belum ada skill tersedia.
           </p>
         ) : (
@@ -35,19 +35,19 @@ export default function SkillPanel({
               key={skill.id_skill}
               title={skill.fungsi}
               onClick={() => onUseSkill(skill.id_skill, skill.harga_poin)} // <-- KLIK SKILL DISINI
-              className="flex items-center justify-between bg-white px-3 py-3 rounded-xl hover:bg-gray-50 hover:scale-[1.02] transition-all"
+              className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[#1b1238] px-3 py-3 transition-all hover:scale-[1.02] hover:border-[#ffc94a]/60 hover:bg-[#241748]"
             >
               <div className="flex items-center gap-3">
                 <img
                   src={skill.icon_url}
                   alt={skill.nama_skill}
-                  className="w-6 h-6 object-contain"
+                  className="h-6 w-6 object-contain"
                 />
-                <span className="text-[#5B5288] font-bold text-[13px]">
+                <span className="text-[13px] font-bold text-white">
                   {skill.nama_skill}
                 </span>
               </div>
-              <span className="text-gray-400 text-xs font-semibold bg-gray-100 px-2 py-1 rounded-md">
+              <span className="rounded-md border border-[#ffc94a]/40 bg-[#ffc94a]/15 px-2 py-1 text-xs font-black text-[#ffc94a]">
                 {skill.harga_poin} pts
               </span>
             </button>

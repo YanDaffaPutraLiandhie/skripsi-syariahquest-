@@ -95,16 +95,16 @@ export default function JoinArenaRoomPage({
 
   if (errorMessage) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB] px-6 text-center">
-        <p className="font-bold text-red-500">{errorMessage}</p>
+      <div className="flex min-h-screen items-center justify-center bg-[#110b24] px-6 text-center">
+        <p className="font-bold text-rose-400">{errorMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F8F9FB]">
-      <Loader2 className="h-8 w-8 animate-spin text-[#5B5288]" />
-      <p className="font-semibold text-[#5B5288]">Memasukkanmu ke ruang tunggu...</p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#110b24]">
+      <Loader2 className="h-8 w-8 animate-spin text-[#ffc94a]" />
+      <p className="font-semibold text-purple-200">Memasukkanmu ke ruang tunggu...</p>
     </div>
   );
 }

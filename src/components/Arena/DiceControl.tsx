@@ -55,14 +55,14 @@ export default function DiceControl({ diceValue, disabled, onRoll }: DiceControl
 
   return (
     // FIX: Tambah w-full dan max-w-[280px] agar kotak putih tidak melar memenuhi layar
-    <div className="flex flex-col items-center justify-center gap-6 bg-white/60 backdrop-blur-sm p-6 md:p-8 rounded-[2rem] shadow-sm border border-white w-full max-w-[280px]">
+    <div className="flex w-full max-w-[280px] flex-col items-center justify-center gap-6 rounded-[2rem] border border-purple-500/30 bg-[#1b1238]/85 p-6 shadow-[0_10px_30px_rgba(8,4,18,0.5)] backdrop-blur-sm md:p-8">
        <div className={`${disabled && diceValue !== 6 ? 'animate-pulse' : ''}`}>
           {renderDiceFace(diceValue)}
        </div>
        <button 
           onClick={onRoll} 
           disabled={disabled}
-          className="bg-[#39C936] text-white font-black py-4 px-8 rounded-2xl shadow-lg border-b-4 border-[#2A9D28] hover:brightness-110 disabled:opacity-50 disabled:border-[#39C936] disabled:cursor-not-allowed transition-all active:scale-95 active:border-b-0 active:translate-y-1 w-full text-center"
+          className="w-full rounded-2xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-8 py-4 text-center font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition-all hover:brightness-110 active:translate-y-1 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {disabled ? "MENUNGGU..." : "LEMPAR DADU 🎲"}
        </button>

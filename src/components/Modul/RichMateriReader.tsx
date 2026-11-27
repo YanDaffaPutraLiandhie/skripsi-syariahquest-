@@ -47,7 +47,7 @@ function formatInlineText(text: string): React.ReactNode[] {
   return boldParts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={i} className="font-extrabold text-[#3D2C6D] bg-purple-100/60 px-1 py-0.5 rounded">
+        <strong key={i} className="rounded bg-[#ffc94a]/20 px-1 py-0.5 font-extrabold text-[#ffc94a]">
           {part.slice(2, -2)}
         </strong>
       );
@@ -57,7 +57,7 @@ function formatInlineText(text: string): React.ReactNode[] {
     return italicParts.map((sub, j) => {
       if (sub.startsWith("*") && sub.endsWith("*")) {
         return (
-          <em key={`${i}-${j}`} className="font-medium italic text-purple-900">
+          <em key={`${i}-${j}`} className="font-medium italic text-purple-200">
             {sub.slice(1, -1)}
           </em>
         );
@@ -233,21 +233,21 @@ export default function RichMateriReader({
   // Theme styling
   const themeClasses = {
     clean: {
-      bg: "bg-white",
-      text: "text-gray-800",
-      border: "border-gray-200",
-      subtle: "bg-purple-50/50",
+      bg: "bg-[#181133]",
+      text: "text-purple-100",
+      border: "border-purple-500/30",
+      subtle: "bg-purple-500/10",
     },
     warm: {
-      bg: "bg-[#FFFDF9]",
-      text: "text-[#3D352E]",
-      border: "border-[#F0E6D8]",
-      subtle: "bg-[#F7EFE3]/60",
+      bg: "bg-[#1e1533]",
+      text: "text-amber-50",
+      border: "border-amber-500/25",
+      subtle: "bg-amber-500/10",
     },
     night: {
-      bg: "bg-[#1E1B2E]",
+      bg: "bg-[#0f0a1f]",
       text: "text-purple-100",
-      border: "border-purple-900/50",
+      border: "border-purple-800/60",
       subtle: "bg-purple-950/40",
     },
   }[theme];
@@ -275,9 +275,9 @@ export default function RichMateriReader({
 
   if (!rawContent || rawContent.trim() === "") {
     return (
-      <div className="rounded-3xl border border-dashed border-gray-200 bg-gray-50/70 p-10 text-center">
-        <BookOpen className="mx-auto h-10 w-10 text-gray-300 mb-2" />
-        <p className="text-sm font-semibold text-gray-500">Materi teks belum ditambahkan oleh dosen pengampu.</p>
+      <div className="rounded-3xl border border-dashed border-purple-500/30 bg-[#150f2a]/60 p-10 text-center">
+        <BookOpen className="mx-auto mb-2 h-10 w-10 text-purple-500" />
+        <p className="text-sm font-semibold text-purple-300/70">Materi teks belum ditambahkan oleh dosen pengampu.</p>
       </div>
     );
   }
@@ -285,17 +285,17 @@ export default function RichMateriReader({
   return (
     <div
       ref={containerRef}
-      className={`rounded-3xl border ${themeClasses.border} ${themeClasses.bg} shadow-xl shadow-[#3D2C6D]/5 transition-colors duration-300 overflow-hidden relative`}
+      className={`relative overflow-hidden border-y ${themeClasses.border} ${themeClasses.bg} transition-colors duration-300`}
     >
       {/* ── STICKY READING HUD TOOLBAR ── */}
-      <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200/80 bg-white/95 px-5 py-3 backdrop-blur-md">
+      <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/25 bg-[#150f2a]/95 px-5 py-3 backdrop-blur-md">
         {/* Left: Reading stats */}
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 rounded-full bg-purple-50 px-3 py-1 text-xs font-black text-[#5B5288] border border-purple-200/80">
-            <Clock className="h-3.5 w-3.5 text-purple-600" />
+          <span className="flex items-center gap-1.5 rounded-full border border-purple-500/40 bg-purple-500/15 px-3 py-1 text-xs font-black text-purple-100">
+            <Clock className="h-3.5 w-3.5 text-[#ffc94a]" />
             ± {stats.minutes} Menit Baca
           </span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-gray-400">
+          <span className="hidden items-center gap-1 text-xs font-medium text-purple-400 sm:inline-flex">
             <FileText className="h-3 w-3" />
             {stats.wordCount} Kata
           </span>
@@ -304,13 +304,13 @@ export default function RichMateriReader({
         {/* Right: Controls (Font size, Theme, Focus) */}
         <div className="flex items-center gap-2">
           {/* Font Size controls */}
-          <div className="flex items-center rounded-xl bg-gray-100 p-0.5 border border-gray-200/60">
+          <div className="flex items-center rounded-xl border border-purple-500/30 bg-[#1b1238] p-0.5">
             <button
               type="button"
               onClick={() => setFontSize("sm")}
               title="Huruf Kecil"
               className={`rounded-lg px-2 py-1 text-xs font-bold transition ${
-                fontSize === "sm" ? "bg-white text-[#3D2C6D] shadow-xs" : "text-gray-500 hover:text-gray-900"
+                fontSize === "sm" ? "bg-[#5740a0] text-white shadow-xs" : "text-purple-300 hover:text-white"
               }`}
             >
               A-
@@ -320,7 +320,7 @@ export default function RichMateriReader({
               onClick={() => setFontSize("base")}
               title="Huruf Standar"
               className={`rounded-lg px-2 py-1 text-xs font-bold transition ${
-                fontSize === "base" ? "bg-white text-[#3D2C6D] shadow-xs" : "text-gray-500 hover:text-gray-900"
+                fontSize === "base" ? "bg-[#5740a0] text-white shadow-xs" : "text-purple-300 hover:text-white"
               }`}
             >
               A
@@ -330,7 +330,7 @@ export default function RichMateriReader({
               onClick={() => setFontSize("lg")}
               title="Huruf Besar"
               className={`rounded-lg px-2 py-1 text-xs font-bold transition ${
-                fontSize === "lg" ? "bg-white text-[#3D2C6D] shadow-xs" : "text-gray-500 hover:text-gray-900"
+                fontSize === "lg" ? "bg-[#5740a0] text-white shadow-xs" : "text-purple-300 hover:text-white"
               }`}
             >
               A+
@@ -338,13 +338,13 @@ export default function RichMateriReader({
           </div>
 
           {/* Theme palette toggle */}
-          <div className="flex items-center rounded-xl bg-gray-100 p-0.5 border border-gray-200/60">
+          <div className="flex items-center rounded-xl border border-purple-500/30 bg-[#1b1238] p-0.5">
             <button
               type="button"
               onClick={() => setTheme("clean")}
               title="Mode Bersih"
-              className={`h-6 w-6 rounded-lg flex items-center justify-center transition text-xs font-bold ${
-                theme === "clean" ? "bg-white shadow-xs text-purple-900" : "text-gray-400 hover:text-gray-700"
+              className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold transition ${
+                theme === "clean" ? "bg-[#5740a0] text-white shadow-xs" : "text-purple-400 hover:text-white"
               }`}
             >
               ☀️
@@ -353,8 +353,8 @@ export default function RichMateriReader({
               type="button"
               onClick={() => setTheme("warm")}
               title="Mode Hangat / Kertas"
-              className={`h-6 w-6 rounded-lg flex items-center justify-center transition text-xs font-bold ${
-                theme === "warm" ? "bg-[#FFF4E5] text-amber-800 shadow-xs" : "text-gray-400 hover:text-gray-700"
+              className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold transition ${
+                theme === "warm" ? "bg-amber-500/30 text-amber-200 shadow-xs" : "text-purple-400 hover:text-white"
               }`}
             >
               📖
@@ -363,8 +363,8 @@ export default function RichMateriReader({
               type="button"
               onClick={() => setTheme("night")}
               title="Mode Teduh"
-              className={`h-6 w-6 rounded-lg flex items-center justify-center transition text-xs font-bold ${
-                theme === "night" ? "bg-[#2A2440] text-purple-200 shadow-xs" : "text-gray-400 hover:text-gray-700"
+              className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold transition ${
+                theme === "night" ? "bg-[#2A2440] text-purple-100 shadow-xs" : "text-purple-400 hover:text-white"
               }`}
             >
               🌙
@@ -374,7 +374,7 @@ export default function RichMateriReader({
       </div>
 
       {/* Reading Progress Indicator line */}
-      <div className="h-1 w-full bg-gray-100">
+      <div className="h-1 w-full bg-purple-950/60">
         <div
           className="h-full bg-gradient-to-r from-purple-500 via-amber-400 to-emerald-400 transition-all duration-300"
           style={{ width: `${Math.max(5, scrollProgress)}%` }}
@@ -383,31 +383,31 @@ export default function RichMateriReader({
 
       {/* ── PETA POKOK BAHASAN (CONCEPT MAP CARD) ── */}
       {subTopikList.length > 0 && (
-        <div className="m-5 md:m-8 rounded-2xl border border-purple-200/80 bg-gradient-to-br from-[#F8F7FD] to-purple-50/40 p-5 shadow-xs">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#5B5288] text-white shadow-xs">
+        <div className="mx-5 border-y border-purple-500/20 py-5 md:mx-8">
+          <div className="mb-3 flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#5740a0] to-[#7858ca] text-white shadow-xs">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-[#3D2C6D]">
-                Peta Konsep & Pokok Bahasan
+              <h3 className="text-xs font-black uppercase tracking-wider text-white">
+                Peta Konsep &amp; Pokok Bahasan
               </h3>
-              <p className="text-[11px] text-gray-500 font-medium">
+              <p className="text-[11px] font-medium text-purple-300/70">
                 Kuasai seluruh poin ini untuk mempersiapkan kuis evaluasi
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2 md:grid-cols-3">
             {subTopikList.map((st, i) => (
               <div
                 key={st.id_sub_topik}
-                className="flex items-start gap-2.5 rounded-xl border border-purple-100 bg-white/90 p-2.5 shadow-xs hover:border-purple-300 transition-colors"
+                className="flex items-start gap-2.5 border-b border-purple-500/10 py-2.5"
               >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-purple-100 text-[10px] font-black text-[#5B5288]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ffc94a]/20 text-[10px] font-black text-[#ffc94a]">
                   {i + 1}
                 </span>
-                <span className="text-xs font-bold text-gray-800 leading-tight">
+                <span className="text-xs font-bold leading-tight text-purple-100">
                   {st.judul}
                 </span>
               </div>
@@ -417,23 +417,23 @@ export default function RichMateriReader({
       )}
 
       {/* ── KONTEN UTAMA MATERI DENGAN VISUAL CARDS ── */}
-      <div className={`p-6 md:p-10 space-y-6 ${themeClasses.text} ${fontClasses}`}>
+      <div className={`space-y-6 p-6 md:p-10 ${themeClasses.text} ${fontClasses}`}>
         {blocks.map((block, idx) => {
           switch (block.type) {
             case "heading": {
               return (
                 <div
                   key={idx}
-                  className="mt-8 mb-4 pt-4 border-t border-dashed border-gray-200/80 flex items-center gap-3"
+                  className="mb-4 mt-8 flex items-center gap-3 border-t border-dashed border-purple-500/25 pt-4"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4A3F7A] to-[#3D2C6D] text-white shadow-sm">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5740a0] to-[#3d2c6d] text-white shadow-sm">
                     <Bookmark className="h-4 w-4" />
                   </span>
                   <h3
                     className={`font-black tracking-tight ${
                       block.level === 2
-                        ? "text-xl md:text-2xl text-[#3D2C6D]"
-                        : "text-lg md:text-xl text-[#4A3F7A]"
+                        ? "text-xl text-white md:text-2xl"
+                        : "text-lg text-purple-100 md:text-xl"
                     }`}
                   >
                     {block.text}
@@ -446,13 +446,13 @@ export default function RichMateriReader({
               return (
                 <div
                   key={idx}
-                  className="my-5 rounded-2xl border-l-4 border-emerald-500 bg-gradient-to-r from-emerald-50/80 via-emerald-50/40 to-transparent p-5 shadow-xs"
+                  className="my-5 rounded-2xl border-l-4 border-emerald-400 bg-gradient-to-r from-emerald-500/15 via-emerald-500/5 to-transparent p-5 shadow-xs"
                 >
-                  <div className="flex items-center gap-2 mb-2 text-emerald-800 text-xs font-black uppercase tracking-wider">
-                    <Scroll className="h-4 w-4 text-emerald-600" />
+                  <div className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-300">
+                    <Scroll className="h-4 w-4 text-emerald-400" />
                     <span>Rujukan Dalil / Fikih Syariah</span>
                   </div>
-                  <blockquote className="text-emerald-950 font-serif italic text-[15px] md:text-[16px] leading-relaxed">
+                  <blockquote className="font-serif text-[15px] italic leading-relaxed text-emerald-100 md:text-[16px]">
                     “{block.text}”
                   </blockquote>
                 </div>
@@ -463,13 +463,13 @@ export default function RichMateriReader({
               return (
                 <div
                   key={idx}
-                  className="my-5 rounded-2xl border border-amber-300/80 bg-gradient-to-br from-amber-50/90 to-yellow-50/50 p-5 shadow-xs"
+                  className="my-5 rounded-2xl border border-amber-500/35 bg-gradient-to-br from-amber-500/15 to-yellow-500/5 p-5 shadow-xs"
                 >
-                  <div className="flex items-center gap-2 mb-2 text-amber-900 text-xs font-black uppercase tracking-wider">
-                    <Lightbulb className="h-4 w-4 text-amber-600" />
+                  <div className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-300">
+                    <Lightbulb className="h-4 w-4 text-amber-400" />
                     <span>{block.title}</span>
                   </div>
-                  <p className="text-amber-950 font-medium leading-relaxed">
+                  <p className="font-medium leading-relaxed text-amber-50">
                     {formatInlineText(block.text)}
                   </p>
                 </div>
@@ -480,14 +480,14 @@ export default function RichMateriReader({
               return (
                 <div
                   key={idx}
-                  className="my-4 rounded-2xl border border-purple-300/80 bg-purple-50/70 p-4 flex items-start gap-3 shadow-xs"
+                  className="my-4 flex items-start gap-3 rounded-2xl border border-purple-500/40 bg-purple-500/10 p-4 shadow-xs"
                 >
-                  <AlertTriangle className="h-5 w-5 text-purple-700 shrink-0 mt-0.5" />
+                  <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#ffc94a]" />
                   <div>
-                    <h4 className="text-xs font-black uppercase tracking-wider text-purple-900 mb-1">
+                    <h4 className="mb-1 text-xs font-black uppercase tracking-wider text-[#ffc94a]">
                       Catatan Penting
                     </h4>
-                    <p className="text-purple-950 text-sm font-medium leading-relaxed">
+                    <p className="text-sm font-medium leading-relaxed text-purple-100">
                       {formatInlineText(block.text)}
                     </p>
                   </div>
@@ -501,12 +501,12 @@ export default function RichMateriReader({
                   {block.items.map((item, itemIdx) => (
                     <div
                       key={itemIdx}
-                      className="flex items-start gap-3 rounded-xl border border-gray-100 bg-white/80 p-3.5 shadow-2xs hover:border-purple-200 transition"
+                      className="flex items-start gap-3 border-b border-purple-500/15 py-3"
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#5B5288] text-xs font-black text-white shadow-2xs">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5740a0] to-[#7858ca] text-xs font-black text-white shadow-2xs">
                         {itemIdx + 1}
                       </span>
-                      <div className="flex-1 font-medium text-gray-800 leading-relaxed">
+                      <div className="flex-1 font-medium leading-relaxed text-purple-100">
                         {formatInlineText(item)}
                       </div>
                     </div>
@@ -521,12 +521,12 @@ export default function RichMateriReader({
                   {block.items.map((item, itemIdx) => (
                     <div
                       key={itemIdx}
-                      className="flex items-start gap-3 rounded-xl border border-purple-50 bg-purple-50/30 p-3 hover:bg-purple-50/60 transition"
+                      className="flex items-start gap-3 border-b border-purple-500/10 py-2.5"
                     >
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white mt-0.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
                         <Check className="h-3 w-3 stroke-[3]" />
                       </span>
-                      <div className="flex-1 font-medium text-gray-800 leading-relaxed">
+                      <div className="flex-1 font-medium leading-relaxed text-purple-100">
                         {formatInlineText(item)}
                       </div>
                     </div>
@@ -540,9 +540,9 @@ export default function RichMateriReader({
               return (
                 <p
                   key={idx}
-                  className={`leading-relaxed text-justify ${
+                  className={`text-justify leading-relaxed ${
                     block.isOpening
-                      ? "first-letter:text-4xl first-letter:font-black first-letter:text-[#4A3F7A] first-letter:mr-2 first-letter:float-left font-medium"
+                      ? "font-medium first-letter:float-left first-letter:mr-2 first-letter:text-4xl first-letter:font-black first-letter:text-[#ffc94a]"
                       : ""
                   }`}
                 >
@@ -555,19 +555,19 @@ export default function RichMateriReader({
       </div>
 
       {/* ── CARD SELESAI MEMBACA & CELEBRATION CHECKPOINT ── */}
-      <div className="m-5 md:m-8 rounded-3xl border border-emerald-300 bg-gradient-to-br from-emerald-50/80 via-white to-purple-50/50 p-6 md:p-8 text-center shadow-lg shadow-emerald-500/10">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 shadow-sm border border-emerald-200">
+      <div className="mx-5 border-t border-emerald-500/25 py-8 text-center md:mx-8">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 shadow-sm">
           {isCompleted ? (
-            <CheckCircle2 className="h-8 w-8 text-emerald-600 animate-bounce" />
+            <CheckCircle2 className="h-8 w-8 animate-bounce text-emerald-300" />
           ) : (
-            <Sparkles className="h-7 w-7 text-emerald-600" />
+            <Sparkles className="h-7 w-7 text-emerald-300" />
           )}
         </div>
 
-        <h3 className="text-xl md:text-2xl font-black text-gray-900">
+        <h3 className="text-xl font-black text-white md:text-2xl">
           {isCompleted ? "Luar Biasa! Materi Telah Kamu Pahami 🎉" : "Selesai Membaca Materi Ini?"}
         </h3>
-        <p className="mx-auto mt-2 max-w-lg text-sm text-gray-600 leading-relaxed">
+        <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-purple-200/70">
           {isCompleted
             ? "Kamu sudah membaca seluruh penjelasan konsep. Sekarang saatnya menguji pemahamanmu di Kuis Evaluasi untuk meraih XP dan meluluskan modul!"
             : "Setelah memahami konsep di atas, tandai penyelesaian bacamu dan lanjutkan ke Kuis Evaluasi untuk menguji pemahaman."}
@@ -578,7 +578,7 @@ export default function RichMateriReader({
             <button
               type="button"
               onClick={handleComplete}
-              className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-sm font-black text-white shadow-md shadow-emerald-600/30 transition transform hover:-translate-y-0.5"
+              className="inline-flex transform items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-3 text-sm font-black text-white shadow-md shadow-emerald-600/30 transition hover:-translate-y-0.5 hover:brightness-110"
             >
               <Check className="h-4 w-4 stroke-[3]" />
               Saya Sudah Paham Materi Ini
@@ -587,7 +587,7 @@ export default function RichMateriReader({
             <button
               type="button"
               onClick={handleComplete}
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#4A3F7A] to-[#3D2C6D] hover:opacity-95 px-6 py-3 text-sm font-black text-white shadow-md shadow-purple-900/30 transition transform hover:-translate-y-0.5"
+              className="inline-flex transform items-center gap-2 rounded-2xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-6 py-3 text-sm font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition hover:-translate-y-0.5 hover:brightness-110"
             >
               <span>Lanjut ke Kuis Evaluasi</span>
               <ArrowRight className="h-4 w-4" />

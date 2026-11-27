@@ -9,6 +9,8 @@ type Props = {
   sceneCaption?: string;  // e.g. "ADEGAN 01 • STUDI KASUS"
   children?: React.ReactNode;
   className?: string;
+  /** Tinggi scene: "normal" (default) atau "tall" untuk mode dengan choices di dalam */
+  heightMode?: "normal" | "tall";
 };
 
 export default function VisualNovelScene({
@@ -17,7 +19,12 @@ export default function VisualNovelScene({
   sceneCaption = "STUDI KASUS MUAMALAH",
   children,
   className = "",
+  heightMode = "normal",
 }: Props) {
+  const heightClass = heightMode === "tall"
+    ? "min-h-[600px] h-[max(600px,min(90dvh,820px))] max-h-[820px]"
+    : "h-[max(420px,min(72dvh,620px))] max-h-[620px]";
+
   return (
     <div
       aria-label={`${locationLabel} — ${sceneCaption}`}
@@ -31,12 +38,13 @@ export default function VisualNovelScene({
 
       {/* Main Scene Viewport */}
       <div
-        className="relative w-full h-[max(420px,min(72dvh,620px))] max-h-[620px] overflow-hidden rounded-2xl bg-cover bg-center p-3 transition-all duration-700 sm:p-6"
+        className={`relative w-full rounded-2xl bg-cover bg-center p-3 transition-all duration-700 sm:p-6 ${heightClass}`}
         style={{
-          backgroundImage: `linear-gradient(0deg, rgba(22,14,40,0.75) 0%, rgba(35,23,60,0.15) 50%, rgba(20,13,38,0.45) 100%), url('${backgroundSrc}')`,
+          backgroundImage: `linear-gradient(0deg, rgba(22,14,40,0.82) 0%, rgba(35,23,60,0.15) 50%, rgba(20,13,38,0.45) 100%), url('${backgroundSrc}')`,
           backgroundSize: "cover",
           backgroundPosition: "center",
           imageRendering: "auto",
+          overflow: "visible",
         }}
       >
         {/* Top Badges Bar */}

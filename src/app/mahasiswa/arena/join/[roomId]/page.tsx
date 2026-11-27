@@ -214,16 +214,16 @@ export default function ArenaKelas({
 
   if (joinError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB] px-6 text-center">
-        <p className="font-bold text-red-500">{joinError}</p>
+      <div className="flex min-h-screen items-center justify-center bg-[#110b24] px-6 text-center">
+        <p className="font-bold text-rose-400">{joinError}</p>
       </div>
     );
   }
 
   if (!joinError) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8F9FB]">
-        <p className="font-semibold text-[#5B5288]">Memasukkanmu ke ruang tunggu...</p>
+      <div className="flex min-h-screen items-center justify-center bg-[#110b24]">
+        <p className="font-semibold text-purple-200">Memasukkanmu ke ruang tunggu...</p>
       </div>
     );
   }
@@ -307,16 +307,16 @@ export default function ArenaKelas({
         {/* KOLOM KIRI (PILIHAN TEMA) */}
         <div className="lg:col-span-2 flex flex-col">
           <div className="mb-4 flex items-center gap-3">
-            <h3 className="text-2xl font-bold text-[#5B5288]">Pilihan Tema Papan</h3>
+            <h3 className="text-2xl font-bold text-white">Pilihan Tema Papan</h3>
             {!isLoading && papanTema.length > 0 && (
-              <span className="rounded-full bg-[#6C5CE7]/10 px-3 py-1 text-xs font-bold text-[#6C5CE7]">
+              <span className="rounded-full border border-purple-500/40 bg-purple-500/15 px-3 py-1 text-xs font-bold text-purple-200">
                 {papanTema.length} tersedia
               </span>
             )}
           </div>
 
           {/* "Papan permainan" — bingkai putus-putus di belakang kartu supaya berasa seperti rak game */}
-          <div className="relative rounded-[28px] border-2 border-dashed border-[#6C5CE7]/20 bg-gradient-to-b from-[#f6f4ff] to-transparent p-5">
+          <div className="relative rounded-[28px] border-2 border-dashed border-purple-500/30 bg-gradient-to-b from-[#1b1238] to-transparent p-5">
             <div
               ref={scrollContainerRef}
               onMouseDown={handleMouseDown}
@@ -327,7 +327,7 @@ export default function ArenaKelas({
                 }`}
             >
               {isLoading ? (
-                <p className="text-gray-400 italic">Memuat tema permainan...</p>
+                <p className="italic text-purple-400">Memuat tema permainan...</p>
               ) : papanTema.length > 0 ? (
                 papanTema.map((papan, i) => (
                   <div
@@ -345,7 +345,7 @@ export default function ArenaKelas({
                   </div>
                 ))
               ) : (
-                <p className="text-gray-400 italic">Belum ada tema permainan yang aktif.</p>
+                <p className="italic text-purple-400">Belum ada tema permainan yang aktif.</p>
               )}
             </div>
           </div>
@@ -353,38 +353,38 @@ export default function ArenaKelas({
 
         {/* KOLOM KANAN (STATISTIK) — dibingkai seperti kotak trofi */}
         <div className="flex flex-col">
-          <h3 className="text-2xl font-bold text-[#5B5288] mb-4">Statistik Pertempuran</h3>
+          <h3 className="mb-4 text-2xl font-bold text-white">Statistik Pertempuran</h3>
 
-          <div className="relative flex-1 rounded-[28px] border-2 border-[#6C5CE7]/10 bg-white p-8 shadow-sm overflow-hidden">
+          <div className="relative flex-1 overflow-hidden rounded-[28px] border border-purple-500/30 bg-[#181133]/80 p-8 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
             {/* Titik-titik dekoratif ala kertas permainan */}
             <div
-              className="pointer-events-none absolute inset-0 opacity-[0.04]"
+              className="pointer-events-none absolute inset-0 opacity-[0.06]"
               style={{
-                backgroundImage: "radial-gradient(#4a3f7a 1.5px, transparent 1.5px)",
+                backgroundImage: "radial-gradient(#ffc94a 1.5px, transparent 1.5px)",
                 backgroundSize: "16px 16px",
               }}
             />
 
             {isStatsLoading ? (
-              <div className="relative flex flex-col items-center gap-4 animate-pulse">
-                <div className="w-40 h-40 rounded-full border-[20px] border-gray-100"></div>
-                <div className="w-24 h-4 bg-gray-100 rounded"></div>
+              <div className="relative flex animate-pulse flex-col items-center gap-4">
+                <div className="h-40 w-40 rounded-full border-[20px] border-purple-500/20"></div>
+                <div className="h-4 w-24 rounded bg-purple-500/20"></div>
               </div>
             ) : (
               <div className="relative flex flex-col items-center">
                 {/* Badge rank */}
-                <div className="mb-4 flex items-center gap-2 rounded-full bg-[#FFC93C]/15 px-4 py-1.5 text-xs font-black text-[#8a6d00]">
+                <div className="mb-4 flex items-center gap-2 rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/15 px-4 py-1.5 text-xs font-black text-[#ffc94a]">
                   <span className="text-base">{rank.emoji}</span>
                   {rank.label}
                 </div>
 
                 {/* WADAH SVG CHART */}
-                <div className="relative w-48 h-48 mb-6 flex items-center justify-center">
+                <div className="relative mb-6 flex h-48 w-48 items-center justify-center">
                   <svg
-                    className="w-full h-full transform -rotate-90 drop-shadow-md"
+                    className="h-full w-full -rotate-90 transform drop-shadow-md"
                     viewBox="0 0 100 100"
                   >
-                    <circle cx="50" cy="50" r={radius} fill="transparent" stroke="#F3F4F6" strokeWidth="20" />
+                    <circle cx="50" cy="50" r={radius} fill="transparent" stroke="#2b1f4d" strokeWidth="20" />
 
                     {totalStats > 0 &&
                       statsData.map((stat) => {
@@ -405,7 +405,7 @@ export default function ArenaKelas({
                             strokeWidth="20"
                             strokeDasharray={strokeDasharray}
                             strokeDashoffset={strokeDashoffset}
-                            className="transition-all duration-300 cursor-pointer hover:stroke-[24px]"
+                            className="cursor-pointer transition-all duration-300 hover:stroke-[24px]"
                             onMouseEnter={() => setHoveredStat(stat)}
                             onMouseLeave={() => setHoveredStat(null)}
                           />
@@ -414,23 +414,23 @@ export default function ArenaKelas({
                   </svg>
 
                   {/* Teks di Tengah Donat */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                     {hoveredStat ? (
                       <>
                         <span className="text-2xl">{hoveredStat.emoji}</span>
                         <span className="text-3xl font-black" style={{ color: hoveredStat.color }}>
                           {hoveredStat.value}
                         </span>
-                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider px-2">
+                        <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-purple-300">
                           {hoveredStat.label}
                         </span>
                       </>
                     ) : totalStats === 0 ? (
-                      <span className="text-xs font-bold text-gray-400">
+                      <span className="text-xs font-bold text-purple-400">
                         Belum <br /> Pernah Main
                       </span>
                     ) : (
-                      <span className="text-xs font-bold text-gray-400">
+                      <span className="text-xs font-bold text-purple-400">
                         Arahkan <br /> Mouse
                       </span>
                     )}
@@ -438,13 +438,13 @@ export default function ArenaKelas({
                 </div>
 
                 {/* Legenda Bawah — bentuk pil dengan emoji */}
-                <div className="flex flex-wrap justify-center gap-2 w-full">
+                <div className="flex w-full flex-wrap justify-center gap-2">
                   {statsData.map((stat) => (
                     <div
                       key={`legend-${stat.id}`}
-                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 transition-all ${stat.value === 0
-                          ? "opacity-40 bg-gray-50"
-                          : "cursor-pointer bg-gray-50 hover:scale-105"
+                      className={`flex items-center gap-1.5 rounded-full border border-purple-500/25 bg-[#1b1238] px-3 py-1.5 transition-all ${stat.value === 0
+                          ? "opacity-40"
+                          : "cursor-pointer hover:border-[#ffc94a]/50 hover:bg-[#241748]"
                         }`}
                       style={{
                         boxShadow: hoveredStat?.id === stat.id ? `0 0 0 2px ${stat.color}` : undefined,
@@ -453,7 +453,7 @@ export default function ArenaKelas({
                       onMouseLeave={() => setHoveredStat(null)}
                     >
                       <span className="text-sm">{stat.emoji}</span>
-                      <span className="text-xs font-bold text-gray-600">{stat.label}</span>
+                      <span className="text-xs font-bold text-purple-200">{stat.label}</span>
                     </div>
                   ))}
                 </div>

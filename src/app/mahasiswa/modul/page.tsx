@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import {
   BookOpen,
   Star,
-  Trophy,
   Zap,
   Target,
   Clock,
@@ -15,12 +14,17 @@ import {
   Sparkles,
   ArrowRight,
   Search,
+  Lock,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useGameAudio } from "@/hooks/useGameAudio";
 import { getModuleAccess, getAdaptiveFeedback, type AdaptiveProgress } from "@/lib/adaptiveLearning";
 import { formatDeadline, isPastDeadline } from "@/lib/deadline";
 import { getStatusBatch, type ModulBadgeInfo } from "@/lib/remedial";
+import { GameHUD } from "@/components/visual-novel";
+import { getModulXpReward } from "@/lib/game/playerLevel";
+import { getModuleArc } from "@/lib/game/moduleStoryScript";
 
 type ModulDB = {
   id_modul: number;
@@ -41,6 +45,7 @@ function ModulPembelajaranContent() {
   const [progress, setProgress] = useState<ProgressDB[]>([]);
   const [statusBadges, setStatusBadges] = useState<Record<number, ModulBadgeInfo>>({});
   const { profile, isLoading: isProfileLoading } = useCurrentUser();
+  const audio = useGameAudio({ bgmSrc: "/sounds/bgm-arena.mp3" });
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const searchParams = useSearchParams();
@@ -119,8 +124,7 @@ function ModulPembelajaranContent() {
           name: "Mudah",
           stars: 1,
           badgeColor: "bg-emerald-500",
-          pillBg: "bg-emerald-50 text-emerald-800 border-emerald-200",
-          xp: 20,
+          xp: getModulXpReward(1),
         };
       case 2:
         return {
@@ -129,8 +133,7 @@ function ModulPembelajaranContent() {
           name: "Sedang",
           stars: 2,
           badgeColor: "bg-amber-500",
-          pillBg: "bg-amber-50 text-amber-800 border-amber-200",
-          xp: 50,
+          xp: getModulXpReward(2),
         };
       case 3:
         return {
@@ -139,8 +142,7 @@ function ModulPembelajaranContent() {
           name: "Sulit",
           stars: 3,
           badgeColor: "bg-rose-500",
-          pillBg: "bg-rose-50 text-rose-800 border-rose-200",
-          xp: 100,
+          xp: getModulXpReward(3),
         };
       default:
         return {
@@ -149,8 +151,7 @@ function ModulPembelajaranContent() {
           name: "Umum",
           stars: 1,
           badgeColor: "bg-purple-500",
-          pillBg: "bg-purple-50 text-purple-800 border-purple-200",
-          xp: 30,
+          xp: getModulXpReward(null),
         };
     }
   };
@@ -194,87 +195,63 @@ function ModulPembelajaranContent() {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 text-center">
         <div className="relative">
-          <div className="h-14 w-14 animate-spin rounded-full border-4 border-[#5B5288]/20 border-t-[#5B5288]" />
-          <Sparkles className="absolute inset-0 m-auto h-5 w-5 animate-pulse text-[#FBBF24]" />
+          <div className="h-14 w-14 animate-spin rounded-full border-4 border-purple-500/25 border-t-[#ffc94a]" />
+          <Sparkles className="absolute inset-0 m-auto h-5 w-5 animate-pulse text-[#ffc94a]" />
         </div>
-        <p className="text-sm font-bold text-gray-500">Memuat Modul Pembelajaran... ⏳</p>
+        <p className="text-sm font-bold text-purple-200">Memuat Modul Pembelajaran... ⏳</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* =====================================================
           HEADER BANNER MODUL PEMBELAJARAN
       ===================================================== */}
-      <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4a3f7a] via-[#3d3466] to-[#2a224d] p-6 text-white shadow-xl shadow-[#3d3466]/25 sm:p-8 lg:p-10">
-        {/* Dekorasi Visual */}
-        <div className="pointer-events-none absolute right-[25%] top-6 h-5 w-5 text-white/30">✨</div>
-        <div className="pointer-events-none absolute right-[8%] top-10 h-4 w-4 animate-pulse text-[#f2c94c]">
-          ✨
-        </div>
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-purple-500/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-[28px] border border-purple-500/30 bg-gradient-to-br from-[#2a1d52] via-[#221641] to-[#1b1238] p-5 text-white shadow-[0_10px_30px_rgba(10,5,25,0.5)] sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#ffc94a]/10 blur-3xl" />
+        <div className="pointer-events-none absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
 
         <div className="relative z-10">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-3.5 py-1 text-xs font-black text-[#e2dcff] shadow-inner backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Kurikulum Mahasiswa
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/15 px-3.5 py-1 text-xs font-black text-[#ffc94a] backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5" />
+              Papan Misi
             </span>
 
             {stats.completedCount > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/20 px-3 py-1 text-xs font-black text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                {stats.completedCount} dari {stats.totalModul} Selesai
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-300">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {stats.completedCount} dari {stats.totalModul} Tuntas
+              </span>
+            )}
+            {stats.remedialCount > 0 && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-xs font-black text-amber-300">
+                <AlertCircle className="h-3.5 w-3.5" />
+                {stats.remedialCount} Perlu Remedial
               </span>
             )}
           </div>
 
-          <h1 className="text-2xl font-black leading-snug tracking-wide text-white sm:text-3xl lg:text-4xl">
+          <h1 className="text-2xl font-black leading-snug tracking-wide text-white sm:text-3xl">
             Modul Pembelajaran
           </h1>
 
-          <p className="mt-2 max-w-2xl text-xs sm:text-sm font-medium text-[#c9c3e6] leading-relaxed">
+          <p className="mt-1.5 max-w-2xl text-xs font-medium leading-relaxed text-purple-200/80 sm:text-sm">
             {searchQuery
               ? `Menampilkan hasil pencarian untuk "${searchQuery}"`
-              : "Pelajari materi pembelajaran, uji pemahaman melalui kuis evaluasi, dan kumpulkan poin XP untuk meningkatkan pencapaian belajarmu."}
+              : "Pilih bab, kuasai materinya, lalu taklukkan kuis untuk mengumpulkan XP dan membuka wilayah berikutnya."}
           </p>
 
-          {/* ===================================================
-              STATISTIK KELULUSAN (GAMIFIED STATS HUD)
-          =================================================== */}
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-black/25 p-3.5 backdrop-blur-md">
-              <span className="text-[11px] font-bold text-purple-200 flex items-center gap-1">
-                <BookOpen className="h-3.5 w-3.5 text-purple-300" />
-                Total Modul
-              </span>
-              <p className="mt-1 text-xl font-black text-white">{stats.totalModul}</p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-black/25 p-3.5 backdrop-blur-md">
-              <span className="text-[11px] font-bold text-purple-200 flex items-center gap-1">
-                <Trophy className="h-3.5 w-3.5 text-amber-400" />
-                Modul Tuntas
-              </span>
-              <p className="mt-1 text-xl font-black text-amber-300">{stats.completedCount}</p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-black/25 p-3.5 backdrop-blur-md">
-              <span className="text-[11px] font-bold text-purple-200 flex items-center gap-1">
-                <Zap className="h-3.5 w-3.5 text-yellow-400" />
-                XP Diperoleh
-              </span>
-              <p className="mt-1 text-xl font-black text-yellow-300">+{stats.totalXp} XP</p>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-black/25 p-3.5 backdrop-blur-md">
-              <span className="text-[11px] font-bold text-purple-200 flex items-center gap-1">
-                <Target className="h-3.5 w-3.5 text-emerald-400" />
-                Tingkat Selesai
-              </span>
-              <p className="mt-1 text-xl font-black text-emerald-300">{stats.completionRate}%</p>
-            </div>
+          <div className="mt-5">
+            <GameHUD
+              totalXp={profile?.totalXp ?? 0}
+              koin={profile?.totalPoin ?? 0}
+              chapterLabel="Progres Kurikulum"
+              missionLabel={`${stats.completedCount}/${stats.totalModul} misi tuntas`}
+              progress={{ current: stats.completedCount, total: Math.max(1, stats.totalModul) }}
+              audio={audio}
+            />
           </div>
         </div>
       </div>
@@ -284,28 +261,29 @@ function ModulPembelajaranContent() {
       ===================================================== */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-black text-[#3D2C6D]">Daftar Materi Modul</h2>
-          <p className="text-xs text-gray-500 font-medium">
+          <h2 className="text-lg font-black text-white">Daftar Materi Modul</h2>
+          <p className="text-xs font-medium text-purple-200/70">
             Pilih modul sesuai urutan atau tingkat materi yang diinginkan
           </p>
         </div>
 
         {/* Filter Tingkat */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-purple-500/20 pb-2">
           {[
             { key: "all", label: "Semua Tingkat" },
-            { key: "1", label: "Mudah", stars: 1, color: "text-emerald-600" },
-            { key: "2", label: "Sedang", stars: 2, color: "text-amber-600" },
-            { key: "3", label: "Sulit", stars: 3, color: "text-rose-600" },
+            { key: "1", label: "Mudah", stars: 1 },
+            { key: "2", label: "Sedang", stars: 2 },
+            { key: "3", label: "Sulit", stars: 3 },
           ].map((f) => (
             <button
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
+              aria-pressed={filter === f.key}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black transition-all ${
                 filter === f.key
-                  ? "bg-[#5B5288] text-white shadow-sm"
-                  : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                  ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white shadow-[0_4px_16px_rgba(120,88,202,0.4)]"
+                  : "text-purple-200/80 hover:bg-purple-500/10 hover:text-white"
               }`}
             >
               {f.stars && (
@@ -313,9 +291,7 @@ function ModulPembelajaranContent() {
                   {Array.from({ length: f.stars }).map((_, i) => (
                     <Star
                       key={i}
-                      className={`h-3 w-3 ${
-                        filter === f.key ? "fill-white text-white" : "fill-amber-400 text-amber-400"
-                      }`}
+                      className="h-3 w-3 fill-[#ffc94a] text-[#ffc94a]"
                     />
                   ))}
                 </div>
@@ -330,25 +306,25 @@ function ModulPembelajaranContent() {
           GRID MODUL PEMBELAJARAN
       ===================================================== */}
       {loadError ? (
-        <div className="rounded-3xl border border-rose-200 bg-white p-10 text-center shadow-sm">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+        <div className="rounded-3xl border border-rose-500/40 bg-[#1f1030] p-10 text-center">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300">
             <AlertCircle className="h-6 w-6" />
           </div>
-          <h3 className="text-lg font-black text-gray-800">Gagal Memuat Modul</h3>
-          <p className="mt-1 text-xs text-gray-500">{loadError}</p>
+          <h3 className="text-lg font-black text-white">Gagal Memuat Modul</h3>
+          <p className="mt-1 text-xs text-purple-200/70">{loadError}</p>
         </div>
       ) : filteredModul.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-gray-200 bg-white p-12 text-center shadow-sm">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-50 text-[#5B5288]">
+        <div className="rounded-3xl border border-dashed border-purple-500/30 bg-[#181133]/60 p-12 text-center">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-500/15 text-[#ffc94a]">
             <Search className="h-6 w-6" />
           </div>
-          <h3 className="text-lg font-black text-gray-800">Modul Tidak Ditemukan</h3>
-          <p className="mt-1 text-xs text-gray-500">
+          <h3 className="text-lg font-black text-white">Modul Tidak Ditemukan</h3>
+          <p className="mt-1 text-xs text-purple-200/70">
             Coba cari dengan kata kunci lain atau pilih filter tingkat yang berbeda.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {filteredModul.map((modul) => {
             const diffInfo = getDifficulty(modul.id_level);
             const access = getModuleAccess(modul, daftarModul, progress);
@@ -356,52 +332,74 @@ function ModulPembelajaranContent() {
             const statusInfo = statusBadges[modul.id_modul];
             const isCompleted = statusInfo?.status === "lulus";
             const isFailed = statusInfo?.status === "gagal";
+            const arc = getModuleArc(modul.id_modul);
+            const isLocked = !access.isUnlocked;
 
             return (
               <div
                 key={modul.id_modul}
-                className="group relative flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-purple-200"
+                className={`group relative flex flex-col overflow-hidden rounded-2xl border transition-colors md:flex-row ${
+                  isLocked
+                    ? "border-purple-900/40 bg-[#181133]/40"
+                    : isCompleted
+                      ? "border-emerald-500/25 bg-[#181133]/55 hover:border-emerald-400/50"
+                      : isFailed
+                        ? "border-amber-500/25 bg-[#181133]/55 hover:border-amber-400/50"
+                        : "border-purple-500/25 bg-[#181133]/55 hover:border-[#ffc94a]/50"
+                }`}
               >
                 {/* =================================================
                     THUMBNAIL MODUL
                 ================================================= */}
-                <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+                <div className="relative h-40 w-full shrink-0 overflow-hidden bg-[#150f2a] md:h-auto md:w-44">
                   {modul.thumbnail_url ? (
                     <img
                       src={modul.thumbnail_url}
                       alt={modul.nama_modul}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className={`h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 ${
+                        isLocked ? "opacity-40 saturate-50" : ""
+                      }`}
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#4a3f7a] to-[#2a224d]">
-                      <BookOpen className="h-10 w-10 text-white/30" />
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#3a2769] to-[#1b1238]">
+                      <BookOpen className="h-10 w-10 text-[#ffc94a]/40" />
                     </div>
                   )}
 
                   {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#160f2d] via-[#160f2d]/30 to-transparent" />
+
+                  {/* Badge Bab */}
+                  <div className="absolute left-3 top-3 rounded-lg border border-[#ffc94a]/40 bg-black/60 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-[#ffc94a] backdrop-blur-md">
+                    Bab {String(modul.id_modul).padStart(2, "0")}
+                  </div>
 
                   {/* Badge Bintang Tingkat (Bottom-Left) */}
-                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-xl bg-black/60 px-3 py-1 text-xs font-black text-white backdrop-blur-md border border-white/20 shadow-sm">
+                  <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-xl border border-white/20 bg-black/60 px-3 py-1 text-xs font-black text-white shadow-sm backdrop-blur-md">
                     <div className="flex items-center gap-0.5">
                       {Array.from({ length: diffInfo.stars }).map((_, i) => (
-                        <Star key={i} className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        <Star key={i} className="h-3 w-3 fill-[#ffc94a] text-[#ffc94a]" />
                       ))}
                     </div>
                     <span>{diffInfo.name}</span>
                   </div>
 
                   {/* Status Badge (Top-Right) */}
-                  <div className="absolute top-3 right-3">
+                  <div className="absolute right-3 top-3">
                     {isCompleted ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/90 px-3 py-1 text-[11px] font-black text-white shadow-sm backdrop-blur-md">
                         <CheckCircle2 className="h-3 w-3" />
                         Tuntas ({statusInfo.best}%)
                       </span>
                     ) : isFailed ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/95 px-3 py-1 text-[11px] font-black text-white shadow-sm backdrop-blur-md animate-pulse">
+                      <span className="inline-flex animate-pulse items-center gap-1 rounded-full bg-amber-500/95 px-3 py-1 text-[11px] font-black text-white shadow-sm backdrop-blur-md">
                         <AlertCircle className="h-3 w-3" />
                         Perlu Remedial
+                      </span>
+                    ) : isLocked ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-800/90 px-3 py-1 text-[11px] font-black text-purple-300 shadow-sm backdrop-blur-md">
+                        <Lock className="h-3 w-3" />
+                        Terkunci
                       </span>
                     ) : null}
                   </div>
@@ -412,20 +410,23 @@ function ModulPembelajaranContent() {
                 ================================================= */}
                 <div className="flex flex-1 flex-col p-5 sm:p-6">
                   {/* Judul Modul */}
-                  <h3 className="text-lg font-black text-[#3D2C6D] leading-snug group-hover:text-[#5B5288] transition-colors mb-3">
+                  <h3 className="text-lg font-black leading-snug text-white transition-colors group-hover:text-[#ffc94a]">
                     {modul.nama_modul}
                   </h3>
+                  <p className="mt-1 line-clamp-1 text-[11px] italic text-purple-300/70">
+                    {arc.missionSubtitle}
+                  </p>
 
                   {/* Indikator Poin & Batas Kelulusan */}
-                  <div className="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 text-amber-800">
-                      <Zap className="h-3.5 w-3.5 text-yellow-500 fill-yellow-500" />
+                  <div className="mb-4 mt-3 flex flex-wrap items-center gap-2 text-xs font-bold">
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-[#ffc94a]/40 bg-[#ffc94a]/15 px-2.5 py-1 text-[#ffc94a]">
+                      <Zap className="h-3.5 w-3.5 fill-[#ffc94a]" />
                       +{diffInfo.xp} XP
                     </span>
 
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-[#5B5288]">
-                      <Target className="h-3.5 w-3.5 text-purple-600" />
-                      Batas Lulus: {modul.parameter_nilai ?? 80}%
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-purple-200">
+                      <Target className="h-3.5 w-3.5" />
+                      Lulus ≥ {modul.parameter_nilai ?? 80}%
                     </span>
                   </div>
 
@@ -433,7 +434,7 @@ function ModulPembelajaranContent() {
                   {modul.deadline && (
                     <div
                       className={`mb-4 flex items-center gap-1.5 text-xs font-semibold ${
-                        late ? "text-rose-600" : "text-sky-700"
+                        late ? "text-rose-400" : "text-sky-300"
                       }`}
                     >
                       <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -449,33 +450,33 @@ function ModulPembelajaranContent() {
                     {access.isUnlocked ? (
                       <Link
                         href={`/mahasiswa/modul/${modul.id_modul}`}
-                        className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black transition-all ${
+                        className={`flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-black transition-all active:scale-[0.98] ${
                           isFailed
-                            ? "bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-500/20"
+                            ? "bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-amber-900/40 hover:brightness-110"
                             : isCompleted
-                            ? "border-2 border-emerald-500/40 text-emerald-700 hover:bg-emerald-50"
-                            : "bg-[#5B5288] hover:bg-[#4A4172] text-white shadow-md shadow-[#5B5288]/20"
+                              ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                              : "bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] text-[#251a3d] shadow-[0_4px_18px_rgba(255,201,74,0.35)] hover:brightness-110"
                         }`}
                       >
                         <span>
                           {isFailed
                             ? "Pelajari Remedial"
                             : isCompleted
-                            ? "Lihat Materi (Tuntas)"
-                            : "Buka Modul"}
+                              ? "Lihat Materi (Tuntas)"
+                              : "Buka Modul"}
                         </span>
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="h-4 w-4 stroke-[3]" />
                       </Link>
                     ) : (
                       <div
-                        className="rounded-xl bg-gray-100 px-4 py-3 text-center text-xs font-bold text-gray-500"
+                        className="rounded-xl border border-purple-900/60 bg-[#150f2a] px-4 py-3 text-center text-xs font-bold text-purple-400"
                         title={access.reason}
                       >
-                        🔒 Terkunci · Syarat Nilai {access.requiredScore}%
+                        🔒 Terkunci · Selesaikan bab sebelumnya
                       </div>
                     )}
 
-                    <p className="mt-2 text-center text-[11px] font-medium text-gray-400">
+                    <p className="mt-2 text-center text-[11px] font-medium text-purple-300/60">
                       {access.isUnlocked
                         ? getAdaptiveFeedback(access.masteryScore)
                         : access.reason}
@@ -496,8 +497,8 @@ export default function ModulPembelajaran() {
     <Suspense
       fallback={
         <div className="flex min-h-[400px] items-center justify-center">
-          <div className="rounded-2xl bg-white px-8 py-6 shadow-sm">
-            <p className="font-bold text-gray-500">Memuat Modul... ⏳</p>
+          <div className="rounded-2xl border border-purple-500/30 bg-[#181133]/80 px-8 py-6">
+            <p className="font-bold text-purple-200">Memuat Modul... ⏳</p>
           </div>
         </div>
       }

@@ -14,7 +14,8 @@ import {
   RefreshCw,
   Plus,
   Trash2,
-  BookOpen
+  BookOpen,
+  Layers,
 } from "lucide-react";
 
 type RekomendasiItem = {
@@ -38,13 +39,88 @@ const PRESET_SOAL = [
   "Apa konsekuensi pinjaman uang yang berbunga dalam hukum Islam?",
   "Bagaimana cara membagi untung ruginya kerja sama mudharabah?",
   "Bagaimana pembagian harta warisan untuk anak laki-laki menurut hukum waris Islam?",
-  "Apa ketentuan nisab dan syarat pengeluaran zakat mal?"
+  "Apa ketentuan nisab dan syarat pengeluaran zakat mal?",
 ];
+
+/** Penekanan **tebal** memakai aksen emas agar terbaca di latar gelap. */
+function renderInline(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={index} className="font-bold text-[#ffc94a]">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
+
+/**
+ * Satu aliran materi. Heading markdown ditampilkan sebagai baris tebal biasa —
+ * bukan sub-bab bertingkat — supaya materi remedial terbaca utuh sebagai satu
+ * bahan bacaan.
+ */
+function AliranMateri({ content }: { content: string }) {
+  return (
+    <div className="space-y-3">
+      {content.split(/\r?\n/).map((line, index) => {
+        const text = line.trim();
+        if (!text) return null;
+
+        // Pemisah antar-soal dari API lama tidak perlu ditampilkan.
+        if (/^-{3,}$/.test(text)) return null;
+
+        const heading = text.match(/^#{1,6}\s+(.+)$/);
+        if (heading) {
+          return (
+            <p key={index} className="text-sm font-black leading-relaxed text-white">
+              {renderInline(heading[1])}
+            </p>
+          );
+        }
+
+        const bullet = text.match(/^(?:[-*•])\s+(.+)$/);
+        if (bullet) {
+          return (
+            <div
+              key={index}
+              className="flex items-start gap-2.5 text-sm leading-relaxed text-purple-100/90"
+            >
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ffc94a]" />
+              <span>{renderInline(bullet[1])}</span>
+            </div>
+          );
+        }
+
+        const numbered = text.match(/^(\d+)[.)]\s+(.+)$/);
+        if (numbered) {
+          return (
+            <div
+              key={index}
+              className="flex items-start gap-2.5 text-sm leading-relaxed text-purple-100/90"
+            >
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/15 text-[10px] font-black text-[#ffc94a]">
+                {numbered[1]}
+              </span>
+              <span>{renderInline(numbered[2])}</span>
+            </div>
+          );
+        }
+
+        return (
+          <p key={index} className="text-sm leading-relaxed text-purple-100/90">
+            {renderInline(text)}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function HalamanRemedial() {
   const [daftarSoal, setDaftarSoal] = useState<string[]>([
     "Bagaimana konsekuensi pinjaman uang yang berbunga dalam hukum Islam?",
-    "Bagaimana pembagian harta warisan untuk anak laki-laki menurut hukum waris Islam?"
+    "Bagaimana pembagian harta warisan untuk anak laki-laki menurut hukum waris Islam?",
   ]);
   const [inputSoalBaru, setInputSoalBaru] = useState("");
   const [threshold, setThreshold] = useState<number>(70);
@@ -82,10 +158,7 @@ export default function HalamanRemedial() {
       const response = await fetch("/api/remedial", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          soal: daftarSoal,
-          threshold: threshold,
-        }),
+        body: JSON.stringify({ soal: daftarSoal, threshold }),
       });
 
       const data = await response.json();
@@ -95,123 +168,121 @@ export default function HalamanRemedial() {
 
       setHasilRemedi(data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Terjadi kesalahan";
-      setErrorMsg(msg);
+      setErrorMsg(err instanceof Error ? err.message : "Terjadi kesalahan");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50"
-            >
-              <ArrowLeft className="h-5 w-5" />
-            </Link>
-            <div>
-              <h1 className="text-lg font-semibold text-slate-900 sm:text-xl flex items-center gap-2">
-                <Brain className="h-5 w-5 text-purple-600" />
-                Remedial
-              </h1>
-              <p className="text-sm text-slate-500">
-                Buat materi remedial berdasarkan soal yang salah dijawab
-              </p>
-            </div>
+    <div className="min-h-screen w-full bg-[#110b24] p-3 text-white sm:p-6">
+      <div className="mx-auto w-full max-w-6xl space-y-4">
+        {/* ─── Bar atas ─── */}
+        <header className="flex items-center gap-3 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-[#1b1238] via-[#221641] to-[#1b1238] px-3 py-2.5 shadow-[0_8px_22px_rgba(10,5,25,0.45)] sm:px-4">
+          <Link
+            href="/mahasiswa/dashboard"
+            aria-label="Kembali ke dasbor"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-purple-400/40 bg-[#2b1f4d] text-purple-200 transition hover:border-[#ffc94a]/60 hover:text-[#ffc94a]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ffc94a]">
+              <Brain className="h-3 w-3" />
+              Remedial
+            </p>
+            <h1 className="truncate text-sm font-black leading-tight text-white sm:text-base">
+              Materi Remedial Terpadu
+            </h1>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-2.5 py-1 text-xs text-purple-700 border border-purple-200">
-              <Sparkles className="h-3.5 w-3.5" />
-              Rekomendasi berbasis AI
-            </span>
-          </div>
-        </div>
-      </header>
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-[#ffc94a]/40 bg-[#ffc94a]/12 px-2 py-1 text-[10px] font-black text-[#ffc94a] sm:flex">
+            <Sparkles className="h-3 w-3" />
+            Berbasis AI
+          </span>
+        </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left Column: Input Soal Salah & Pengaturan */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
-                <Search className="h-5 w-5 text-purple-600" />
-                Daftar soal yang salah dijawab
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* ─── Kolom kiri: input soal ─── */}
+          <div className="space-y-4 lg:col-span-5">
+            <div className="rounded-2xl border border-purple-500/30 bg-[#181133]/85 p-4 shadow-[0_10px_25px_rgba(8,4,18,0.45)] sm:p-5">
+              <h2 className="flex items-center gap-2 text-sm font-black text-white">
+                <Search className="h-4 w-4 text-[#ffc94a]" />
+                Soal yang salah dijawab
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Tambahkan soal atau pilih dari contoh di bawah ini.
+              <p className="mt-0.5 text-xs text-purple-300/80">
+                Semua soal digabung menjadi satu materi remedial.
               </p>
 
-              {/* Input Tambah Soal */}
-              <div className="mt-4 flex gap-2">
+              <div className="mt-3 flex gap-2">
                 <input
                   type="text"
                   value={inputSoalBaru}
                   onChange={(e) => setInputSoalBaru(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleTambahSoal()}
                   placeholder="Tambahkan pertanyaan..."
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                  className="min-w-0 flex-1 rounded-xl border border-purple-500/40 bg-[#150f2a] px-3 py-2 text-sm text-white placeholder:text-purple-400/60 focus:border-[#ffc94a]/70 focus:outline-none"
                 />
                 <button
+                  type="button"
                   onClick={handleTambahSoal}
-                  className="flex items-center justify-center rounded-lg bg-purple-600 px-3 py-2 text-white hover:bg-purple-700 transition"
-                  title="Tambah soal"
+                  aria-label="Tambah soal"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5740a0] to-[#7858ca] text-white transition hover:brightness-110"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Preset Soal Cepat */}
               <div className="mt-3">
-                <p className="text-xs font-medium text-slate-500 mb-1.5">
-                  Contoh:
+                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-400">
+                  Contoh cepat
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {PRESET_SOAL.map((preset, idx) => (
                     <button
                       key={idx}
+                      type="button"
                       onClick={() => handlePilihPreset(preset)}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600 hover:bg-purple-50 hover:text-purple-700 hover:border-purple-200 transition text-left"
+                      className="rounded-lg border border-purple-500/30 bg-[#150f2a] px-2 py-1 text-left text-[10px] font-medium text-purple-200/80 transition hover:border-[#ffc94a]/50 hover:text-white"
                     >
-                      + {preset.slice(0, 40)}...
+                      + {preset.slice(0, 34)}...
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* List Soal Aktif */}
-              <div className="mt-4 space-y-2 max-h-60 overflow-y-auto pr-1">
+              <div className="no-scrollbar mt-3 max-h-56 space-y-2 overflow-y-auto pr-1">
                 {daftarSoal.map((soal, index) => (
                   <div
                     key={index}
-                    className="flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5 text-sm text-slate-700"
+                    className="flex items-start justify-between gap-2 rounded-xl border border-purple-500/25 bg-[#150f2a] p-2.5 text-sm text-purple-100/90"
                   >
                     <div className="flex items-start gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-purple-100 font-medium text-purple-700 text-xs">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/15 text-[10px] font-black text-[#ffc94a]">
                         {index + 1}
                       </span>
                       <span className="leading-relaxed">{soal}</span>
                     </div>
                     <button
+                      type="button"
                       onClick={() => handleHapusSoal(index)}
-                      className="text-slate-400 hover:text-red-500 transition p-0.5"
+                      aria-label={`Hapus soal ${index + 1}`}
+                      className="shrink-0 p-0.5 text-purple-400 transition hover:text-rose-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 ))}
+                {daftarSoal.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-purple-500/30 px-3 py-4 text-center text-xs text-purple-400">
+                    Belum ada soal. Tambahkan minimal satu.
+                  </p>
+                )}
               </div>
 
-              {/* Threshold Slider */}
-              <div className="mt-6 border-t border-slate-100 pt-4">
-                <div className="flex items-center justify-between text-sm text-slate-700 mb-1">
-                  <span>Tingkat kemiripan minimal</span>
-                  <span className="rounded bg-purple-100 px-2 py-0.5 font-medium text-purple-700">
+              <div className="mt-4 border-t border-purple-500/20 pt-3">
+                <div className="mb-1 flex items-center justify-between text-xs font-bold text-purple-200">
+                  <span>Kemiripan minimal</span>
+                  <span className="rounded-md border border-[#ffc94a]/40 bg-[#ffc94a]/12 px-2 py-0.5 text-[#ffc94a]">
                     {threshold}%
                   </span>
                 </div>
@@ -221,23 +292,23 @@ export default function HalamanRemedial() {
                   max="90"
                   value={threshold}
                   onChange={(e) => setThreshold(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
+                  className="w-full cursor-pointer accent-[#ffc94a]"
                 />
-                <p className="mt-1 text-xs text-slate-500">
-                  Lebih tinggi = lebih ketat mencocokkan ke materi yang ada.
+                <p className="mt-1 text-[10px] text-purple-400">
+                  Lebih tinggi = pencocokan materi lebih ketat.
                 </p>
               </div>
 
-              {/* Tombol Eksekusi */}
               <button
+                type="button"
                 onClick={handleGenerate}
                 disabled={isLoading || daftarSoal.length === 0}
-                className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#3A2E65] hover:bg-[#4E3F88] py-2.5 text-sm font-medium text-white transition disabled:opacity-50"
+                className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] py-2.5 text-sm font-black text-[#251a3d] shadow-[0_6px_20px_rgba(255,201,74,0.3)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
                     <RefreshCw className="h-4 w-4 animate-spin" />
-                    Membuat materi remedial...
+                    Membuat materi...
                   </>
                 ) : (
                   <>
@@ -248,123 +319,87 @@ export default function HalamanRemedial() {
               </button>
 
               {errorMsg && (
-                <div className="mt-4 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-xs text-red-700 border border-red-200">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
                   <span>{errorMsg}</span>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Right Column: Hasil Tampilan Modul Remedial */}
-          <div className="lg:col-span-7 space-y-6">
+          {/* ─── Kolom kanan: hasil ─── */}
+          <div className="lg:col-span-7">
             {!hasilRemedi && !isLoading && (
-              <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-white p-10 text-center text-slate-400">
-                <BookOpen className="h-10 w-10 text-slate-300 mb-3" />
-                <h3 className="text-base font-medium text-slate-700">Belum ada materi</h3>
-                <p className="max-w-md text-sm text-slate-500 mt-1">
-                  Tambahkan soal yang salah dijawab, lalu buat materi remedial.
+              <div className="flex h-full min-h-[280px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-purple-500/30 bg-[#181133]/60 p-8 text-center">
+                <BookOpen className="mb-3 h-10 w-10 text-purple-500/50" />
+                <h3 className="text-sm font-black text-white">Belum ada materi</h3>
+                <p className="mt-1 max-w-sm text-xs text-purple-300/80">
+                  Tambahkan soal yang salah dijawab, lalu buat satu materi remedial terpadu.
                 </p>
               </div>
             )}
 
             {isLoading && (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-10 text-center">
+              <div className="flex h-full min-h-[280px] flex-col items-center justify-center rounded-2xl border border-purple-500/30 bg-[#181133]/60 p-8 text-center">
                 <div className="relative flex items-center justify-center">
-                  <div className="h-12 w-12 rounded-full border-4 border-purple-200 border-t-purple-600 animate-spin"></div>
-                  <Brain className="absolute h-5 w-5 text-purple-600" />
+                  <div className="h-12 w-12 animate-spin rounded-full border-4 border-purple-500/25 border-t-[#ffc94a]" />
+                  <Brain className="absolute h-5 w-5 text-[#ffc94a]" />
                 </div>
-                <h3 className="text-sm font-medium text-slate-700 mt-4">
-                  Mencari materi yang relevan...
-                </h3>
-                <p className="text-sm text-slate-500 mt-1 max-w-sm">
+                <h3 className="mt-4 text-sm font-black text-white">Mencari materi yang relevan...</h3>
+                <p className="mt-1 max-w-sm text-xs text-purple-300/80">
                   Mencocokkan soal dengan materi di database.
                 </p>
               </div>
             )}
 
             {hasilRemedi && (
-              <div className="space-y-6">
-                {/* Engine Badge Info */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-purple-200 bg-purple-50/70 px-4 py-2.5 text-sm text-purple-900">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                    <span>Materi remedial siap</span>
-                  </div>
-                  <div className="flex items-center gap-2">
+              <article className="overflow-hidden rounded-2xl border border-[#ffc94a]/25 bg-[#181133]/85 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
+                <header className="relative overflow-hidden border-b border-[#ffc94a]/20 bg-gradient-to-r from-[#2a1d4f] via-[#221641] to-[#1b1238] px-4 py-3.5 sm:px-5">
+                  <div className="pointer-events-none absolute -left-10 -top-14 h-32 w-32 rounded-full bg-[#ffc94a]/10 blur-2xl" />
+                  <div className="relative flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Materi siap
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/12 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#ffc94a]">
+                      <Layers className="h-3.5 w-3.5" />
+                      Satu materi terpadu
+                    </span>
                     {hasilRemedi.engine === "python_vecs_rag" ? (
-                      <span className="inline-flex items-center gap-1 rounded bg-purple-200 px-2 py-0.5 text-xs text-purple-800">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-purple-500/40 bg-purple-500/15 px-2.5 py-1 text-[10px] font-bold text-purple-200">
                         <Database className="h-3 w-3" /> Database
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold text-emerald-200">
                         <Bot className="h-3 w-3" /> AI
                       </span>
                     )}
                   </div>
-                </div>
-
-                {/* Tampilan Isi Materi Remedial (Utama) */}
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="border-b border-slate-100 pb-4 mb-4">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-1 text-xs text-purple-700 border border-purple-200 mb-2">
-                      <BookOpen className="h-3 w-3" /> Materi remedial
-                    </span>
-                    <h2 className="text-lg font-semibold text-slate-900">
-                      {hasilRemedi.judul_halaman}
-                    </h2>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {hasilRemedi.topik_terkait?.map((topik, idx) => (
+                  <h2 className="relative mt-2 text-base font-black leading-snug text-white sm:text-lg">
+                    {hasilRemedi.judul_halaman}
+                  </h2>
+                  {hasilRemedi.topik_terkait?.length > 0 && (
+                    <div className="relative mt-2 flex flex-wrap gap-1.5">
+                      {hasilRemedi.topik_terkait.map((topik, idx) => (
                         <span
                           key={idx}
-                          className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
+                          className="rounded-full border border-purple-400/30 bg-[#241748] px-2 py-0.5 text-[10px] font-bold text-purple-100"
                         >
                           {topik}
                         </span>
                       ))}
                     </div>
-                  </div>
+                  )}
+                </header>
 
-                  <div className="prose prose-slate max-w-none text-sm leading-relaxed text-slate-700 space-y-4">
-                    {hasilRemedi.isi_pembelajaran.split("\n\n---\n\n").map((section, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-lg border border-slate-100 bg-slate-50/60 p-4 space-y-2 whitespace-pre-line"
-                      >
-                        {section}
-                      </div>
-                    ))}
-                  </div>
+                <div className="px-4 py-4 sm:px-5">
+                  <AliranMateri content={hasilRemedi.isi_pembelajaran} />
                 </div>
-
-                {/* Ringkasan Analisis Soal (Sekunder) */}
-                {hasilRemedi.detail_rekomendasi && hasilRemedi.detail_rekomendasi.length > 0 && (
-                  <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <h3 className="text-sm font-medium text-slate-700 mb-2">
-                      Soal terkait
-                    </h3>
-                    <div className="space-y-1.5">
-                      {hasilRemedi.detail_rekomendasi.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600"
-                        >
-                          <span className="truncate flex-1">
-                            {idx + 1}. {item.soal}
-                          </span>
-                          <span className="shrink-0 text-xs text-purple-700">
-                            {item.topik}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+              </article>
             )}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

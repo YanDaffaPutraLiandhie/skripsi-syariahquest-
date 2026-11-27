@@ -1,4 +1,4 @@
-
+// app/api/generate-lo/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { panggilGemini } from "@/lib/gemini";
 import { createClient } from "@supabase/supabase-js";
@@ -76,6 +76,9 @@ async function authenticate(request: NextRequest) {
   return { supabaseAdmin, user };
 }
 
+// ======================================================
+// PROMPT  (DIUBAH: remedial_text = satu paragraf, bukan bullet)
+// ======================================================
 function buildPrompt(
   namaModul: string,
   teksMateri: string,
@@ -91,10 +94,20 @@ INSTRUCTIONS:
 2. Give each sub-topic a sequential code: LO1, LO2, LO3, optionally LO4.
 3. Each LO must have 5 to 8 specific keywords.
 4. Keywords must be relevant and written in Indonesian.
-5. Generate concise remedial learning content.
-6. Remedial content should contain 3 to 5 bullet points.
-7. Do not invent concepts outside the provided material.
-8. Avoid duplicate topics.
+5. For "remedial_text", write ONE cohesive paragraph in Indonesian of 5 to 7 sentences
+   (about 90-140 words), like a lecturer explaining the concept to a student.
+6. Paragraph structure, in this order:
+   (a) an opening sentence explaining the main concept,
+   (b) how it works / its pillars, conditions, or key rules,
+   (c) how it differs from a similar concept in the material,
+   (d) a short real-life example,
+   (e) a closing sentence about a common misunderstanding.
+7. Use connecting words ("sedangkan", "oleh karena itu", "misalnya", "dengan demikian")
+   so the sentences flow together.
+8. FORBIDDEN in "remedial_text": bullet points, "•", "-", numbering, line breaks,
+   headings, or Markdown. Plain flowing prose only.
+9. Do not invent concepts outside the provided material.
+10. Avoid duplicate topics.
 
 IMPORTANT:
 Return ONLY a valid raw JSON array.
@@ -108,7 +121,7 @@ SCHEMA:
     "lo_code": "LO1",
     "topic_name": "Judul Sub Topik",
     "keywords": "keyword1, keyword2, keyword3, keyword4, keyword5",
-    "remedial_text": "• Poin pertama\\n• Poin kedua\\n• Poin ketiga"
+    "remedial_text": "Satu paragraf utuh berisi 5-7 kalimat yang saling terhubung."
   }
 ]
 
@@ -118,6 +131,20 @@ ${namaModul}
 LEARNING MATERIAL:
 ${teksMateri.substring(0, 12000)}
 `;
+}
+
+/** Pengaman: jika AI tetap mengirim poin/baris, gabungkan menjadi satu paragraf. */
+function jadikanParagraf(teks: string): string {
+  return teks
+    .split(/\r?\n/)
+    .map((baris) =>
+      baris
+        .replace(/^\s*(?:[-*•●▪‣◦✓✔☑]|\d+[.)]|\(?[a-z][.)])\s*/i, "")
+        .trim(),
+    )
+    .filter(Boolean)
+    .map((b) => (/[.!?]$/.test(b) ? b : `${b}.`))
+    .join(" ");
 }
 
 function parseLearningObjects(raw: string): LearningObjectAI[] {
@@ -173,7 +200,7 @@ function parseLearningObjects(raw: string): LearningObjectAI[] {
 
     const remedialText =
       typeof value.remedial_text === "string"
-        ? value.remedial_text.trim()
+        ? jadikanParagraf(value.remedial_text.trim())
         : "";
 
     if (!topicName) {
@@ -192,7 +219,7 @@ function parseLearningObjects(raw: string): LearningObjectAI[] {
           .join(", "),
       remedial_text:
         remedialText ||
-        `• Pelajari konsep ${topicName}\n• Pahami istilah penting dalam materi\n• Kerjakan soal terkait ${loCode}`,
+        `Pelajari kembali konsep ${topicName} dengan merujuk pada materi resmi modul, lalu pahami istilah-istilah pentingnya. Setelah itu, kerjakan soal yang berkaitan dengan ${loCode} untuk menguji pemahamanmu.`,
     };
   });
 }

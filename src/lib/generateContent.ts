@@ -91,3 +91,32 @@ export async function generateSoalOtomatis(
   }
   return (data.questions ?? []) as GeneratedSoal[];
 }
+
+export type HasilSiapkanMateri = {
+  jumlahChunk: number;
+  chunkDibuatBaru: boolean;
+  soalDipetakan: number;
+  soalTanpaPemetaan: number;
+};
+
+/**
+ * Siapkan materi remedial per soal: pecah materi dosen menjadi potongan,
+ * lalu hubungkan setiap soal dengan potongan yang menjelaskannya.
+ * Jalankan setelah LO dan soal modul tersedia. `ulang: true` untuk membuat ulang dari awal.
+ */
+export async function siapkanMateriRemedial(
+  idModul: number,
+  ulang: boolean = false,
+): Promise<HasilSiapkanMateri> {
+  const headers = await getAuthHeaders();
+  const res = await fetch("/api/generate-chunks", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ idModul, ulang }),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    throw new Error(data.error || "Gagal menyiapkan materi remedial");
+  }
+  return data as HasilSiapkanMateri;
+}

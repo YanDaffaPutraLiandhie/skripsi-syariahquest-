@@ -6,6 +6,28 @@ export type AdaptiveResponse = {
   id_jawaban: number | null;
 };
 
+/**
+ * Error personalisasi yang membawa kode status HTTP.
+ * Dipakai pemanggil untuk membedakan "BKT tidak berlaku untuk user ini"
+ * (401/403) dari kegagalan teknis sungguhan (5xx/jaringan).
+ */
+export class AdaptiveLearningError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "AdaptiveLearningError";
+    this.status = status;
+  }
+}
+
+/** True bila error menandakan endpoint BKT tidak tersedia untuk user (mis. bukan mahasiswa). */
+export function isAdaptiveUnavailable(error: unknown): boolean {
+  return (
+    error instanceof AdaptiveLearningError &&
+    (error.status === 401 || error.status === 403)
+  );
+}
+
 async function getAccessToken() {
   const {
     data: { session },
@@ -31,10 +53,11 @@ export async function fetchAdaptiveLearningPlan(
   });
   const body = await readJson(response);
   if (!response.ok || !body.plan) {
-    throw new Error(
+    throw new AdaptiveLearningError(
       typeof body.error === "string"
         ? body.error
         : "Gagal memuat rencana belajar adaptif.",
+      response.status,
     );
   }
   return body.plan as AdaptiveLearningPlan;
@@ -56,10 +79,11 @@ export async function recordAdaptiveResponses(
   });
   const body = await readJson(response);
   if (!response.ok || !body.plan) {
-    throw new Error(
+    throw new AdaptiveLearningError(
       typeof body.error === "string"
         ? body.error
         : "Gagal menyimpan progres penguasaan.",
+      response.status,
     );
   }
 

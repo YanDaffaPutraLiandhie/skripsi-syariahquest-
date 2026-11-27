@@ -87,69 +87,69 @@ export default function CreateRoomModal({
   if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-[#5B5288] w-full max-w-[420px] rounded-3xl p-8 shadow-2xl relative animate-fade-in-up">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="animate-fade-in-up relative w-full max-w-[420px] rounded-3xl border border-purple-500/40 bg-gradient-to-b from-[#221641] to-[#160f2d] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-white/50 hover:text-white transition-colors"
+          className="absolute right-5 top-5 text-purple-300 transition-colors hover:text-white"
         >
           <X className="w-6 h-6" />
         </button>
 
-        <h2 className="text-2xl font-bold text-white text-center mb-8 px-4 leading-snug">
+        <h2 className="mb-8 px-4 text-center text-2xl font-bold leading-snug text-white">
           {isCreating ? "Membuat Ruang..." : "Ruang Berhasil Dibuat!"}
         </h2>
 
         {error && (
-          <p className="text-red-200 text-sm text-center mb-4">{error}</p>
+          <p className="mb-4 text-center text-sm text-rose-300">{error}</p>
         )}
 
         {isCreating ? (
           <div className="flex items-center justify-center py-10">
-            <Loader2 className="w-8 h-8 text-white animate-spin" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#ffc94a]" />
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between mb-6 h-12">
+            <div className="mb-6 flex h-12 items-center justify-between">
               <div
-                className={`flex items-center gap-3 group ${
-                  isUpdatingPrivacy ? "opacity-50 cursor-wait" : "cursor-pointer"
+                className={`group flex items-center gap-3 ${
+                  isUpdatingPrivacy ? "cursor-wait opacity-50" : "cursor-pointer"
                 }`}
                 onClick={handleTogglePrivate}
               >
-                <span className="text-white font-semibold text-sm group-hover:text-gray-200 transition-colors">
+                <span className="text-sm font-semibold text-white transition-colors group-hover:text-[#ffc94a]">
                   Ruang Privat
                 </span>
                 {isPrivate ? (
-                  <CheckSquare className="text-white w-6 h-6" />
+                  <CheckSquare className="h-6 w-6 text-[#ffc94a]" />
                 ) : (
-                  <Square className="text-white w-6 h-6" />
+                  <Square className="h-6 w-6 text-purple-400" />
                 )}
               </div>
 
               {isPrivate && pin && (
-                <div className="bg-white text-[#5B5288] font-black text-xl px-6 py-2 rounded-xl text-center shadow-inner tracking-widest min-w-[120px]">
+                <div className="min-w-[120px] rounded-xl border-2 border-[#ffc94a]/50 bg-[#1b1238] px-6 py-2 text-center text-xl font-black tracking-widest text-[#ffc94a] shadow-inner">
                   {pin}
                 </div>
               )}
             </div>
 
-            <div className="bg-white rounded-xl flex items-center justify-between p-1.5 pl-4 mb-8 shadow-sm">
-              <span className="text-[#5B5288]/70 font-medium text-sm truncate flex-1">
+            <div className="mb-8 flex items-center justify-between rounded-xl border border-purple-500/30 bg-[#150f2a] p-1.5 pl-4 shadow-sm">
+              <span className="flex-1 truncate text-sm font-medium text-purple-300/80">
                 {roomLink}
               </span>
               <button
                 onClick={handleCopyLink}
-                className={`p-2 rounded-lg transition-all ${
+                className={`rounded-lg p-2 transition-all ${
                   isCopied
-                    ? "bg-green-100 text-green-600"
-                    : "hover:bg-gray-100 text-[#5B5288]"
+                    ? "bg-emerald-500/20 text-emerald-300"
+                    : "text-[#ffc94a] hover:bg-purple-500/20"
                 }`}
               >
                 {isCopied ? (
-                  <Check className="w-5 h-5" />
+                  <Check className="h-5 w-5" />
                 ) : (
-                  <Copy className="w-5 h-5" />
+                  <Copy className="h-5 w-5" />
                 )}
               </button>
             </div>
@@ -157,7 +157,7 @@ export default function CreateRoomModal({
             <button
               onClick={handleMasukRuang}
               disabled={!roomId}
-              className="w-full bg-[#39C936] text-white font-extrabold py-3.5 rounded-xl text-[15px] hover:brightness-110 transition-all shadow-lg mt-4 disabled:opacity-50"
+              className="mt-4 w-full rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] py-3.5 text-[15px] font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition-all hover:brightness-110 disabled:opacity-50"
             >
               Masuk ke Ruang Tunggu
             </button>

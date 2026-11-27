@@ -69,16 +69,16 @@ export default function GameOverModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-      <div className="bg-white w-full max-w-[420px] rounded-3xl p-8 shadow-2xl text-center flex flex-col items-center gap-4 relative overflow-hidden">
+    <div className="fixed inset-0 z-[9999] flex animate-in items-center justify-center bg-black/70 p-4 backdrop-blur-sm fade-in duration-300">
+      <div className="relative flex w-full max-w-[420px] flex-col items-center gap-4 overflow-hidden rounded-3xl border border-purple-500/40 bg-gradient-to-b from-[#221641] to-[#160f2d] p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
 
         {isWinner && (
-          <div className="absolute -top-20 -left-20 w-48 h-48 bg-yellow-300/30 rounded-full blur-3xl" />
+          <div className="absolute -left-20 -top-20 h-48 w-48 rounded-full bg-[#ffc94a]/25 blur-3xl" />
         )}
 
         {isWinner ? (
           <>
-            <div className="w-40 h-40 relative z-10 -mb-2">
+            <div className="relative z-10 -mb-2 h-40 w-40">
               <Player
                 autoplay
                 loop
@@ -87,30 +87,30 @@ export default function GameOverModal({
               />
             </div>
 
-            <h2 className="text-3xl font-extrabold text-[#5B5288] relative z-10">
+            <h2 className="relative z-10 text-3xl font-extrabold text-[#ffc94a]">
               Kamu Menang! 🎉
             </h2>
 
-            <p className="text-gray-500 text-sm mb-2 relative z-10">
+            <p className="relative z-10 mb-2 text-sm text-purple-200/80">
               Kerja bagus! Kamu berhasil mencapai garis finish lebih dulu.
             </p>
 
             {earnedBadge && (
-              <div className="w-full bg-purple-50 rounded-2xl p-4 mt-2 border border-purple-100 relative z-10 animate-in zoom-in-75 duration-500 delay-300">
-                <p className="text-xs font-bold text-purple-400 uppercase tracking-widest mb-2">
+              <div className="relative z-10 mt-2 w-full animate-in rounded-2xl border border-[#ffc94a]/40 bg-[#ffc94a]/10 p-4 zoom-in-75 duration-500 delay-300">
+                <p className="mb-2 text-xs font-bold uppercase tracking-widest text-[#ffc94a]">
                   Pencapaian Baru Dibuka!
                 </p>
 
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-20 h-20 bg-white rounded-full p-2 shadow-xl shadow-purple-200 animate-bounce">
+                  <div className="h-20 w-20 animate-bounce rounded-full border-2 border-[#ffc94a]/50 bg-[#1b1238] p-2 shadow-xl">
                     <img
                       src={earnedBadge.icon_url}
                       alt="Badge"
-                      className="w-full h-full object-contain"
+                      className="h-full w-full object-contain"
                     />
                   </div>
 
-                  <h3 className="font-black text-[#5B5288] text-lg">
+                  <h3 className="text-lg font-black text-white">
                     {earnedBadge.nama_badge}
                   </h3>
                 </div>
@@ -119,7 +119,7 @@ export default function GameOverModal({
           </>
         ) : (
           <>
-            <div className="w-40 h-40 relative z-10 -mb-2">
+            <div className="relative z-10 -mb-2 h-40 w-40">
               <Player
                 autoplay
                 loop={true}
@@ -128,11 +128,11 @@ export default function GameOverModal({
               />
             </div>
 
-            <h2 className="text-3xl font-extrabold text-[#5B5288]">
+            <h2 className="text-3xl font-extrabold text-white">
               Permainan Selesai
             </h2>
 
-            <p className="text-gray-500 text-sm mb-4">
+            <p className="mb-4 text-sm text-purple-200/80">
               Pemain lain sudah lebih dulu mencapai garis finish. Jangan
               menyerah, balas di ronde berikutnya!
             </p>
@@ -142,9 +142,9 @@ export default function GameOverModal({
         <button
           onClick={handleBackToArena}
           disabled={isLoading}
-          className="w-full mt-4 py-3.5 rounded-xl bg-[#5B5288] text-white font-bold hover:bg-[#4A4270] hover:shadow-lg transition-all relative z-10 flex items-center justify-center gap-2"
+          className="relative z-10 mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] py-3.5 font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition-all hover:brightness-110 disabled:opacity-70"
         >
-          {isLoading && <Loader2 className="w-5 h-5 animate-spin" />}
+          {isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
           {isLoading ? "Membersihkan Arena..." : "Kembali ke Arena Permainan"}
         </button>
       </div>

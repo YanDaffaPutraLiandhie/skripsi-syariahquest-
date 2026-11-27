@@ -7,6 +7,9 @@ import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { getSelectedMentor, MentorCharacter } from "@/constants/mentors";
 import CharacterSelectionModal from "@/components/visual-novel/CharacterSelectionModal";
+import { getModulXpReward, getPlayerLevel } from "@/lib/game/playerLevel";
+import { getModuleAccess, type AdaptiveProgress } from "@/lib/adaptiveLearning";
+import { getModuleArc } from "@/lib/game/moduleStoryScript";
 import {
   LogOut,
   Coins,
@@ -20,7 +23,32 @@ import {
   Zap,
   ChevronRight,
   TrendingUp,
+  Lock,
+  ArrowRight,
 } from "lucide-react";
+
+type SidebarModul = {
+  id_modul: number;
+  nama_modul: string;
+  id_level: number;
+  parameter_nilai: number | null;
+};
+
+type SidebarProgress = {
+  id_modul: number;
+  nilai: number | null;
+  selesai: boolean;
+};
+
+type NextMission = {
+  id_modul: number;
+  nama_modul: string;
+  chapterTitle: string;
+  missionSubtitle: string;
+  rewardXp: number;
+  isUnlocked: boolean;
+  lockReason: string;
+};
 
 export default function Sidebar({
   isCollapsed,
@@ -40,9 +68,81 @@ export default function Sidebar({
   const [mentor, setMentor] = useState<MentorCharacter | null>(null);
   const [showMentorModal, setShowMentorModal] = useState(false);
 
+  // Target perjalanan nyata: modul berikutnya yang belum selesai.
+  const [nextMission, setNextMission] = useState<NextMission | null>(null);
+  const [isMissionLoading, setIsMissionLoading] = useState(true);
+
   useEffect(() => {
     setMentor(getSelectedMentor());
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadNextMission(mahasiswaId: number) {
+      setIsMissionLoading(true);
+
+      const [modulRes, progressRes] = await Promise.all([
+        supabase
+          .from("modul")
+          .select("id_modul, nama_modul, id_level, parameter_nilai")
+          .eq("status", true)
+          .order("id_modul", { ascending: true }),
+        supabase
+          .from("progress_modul")
+          .select("id_modul, nilai, selesai")
+          .eq("id_mahasiswa", mahasiswaId),
+      ]);
+
+      if (cancelled) return;
+
+      const modules = (modulRes.data ?? []) as SidebarModul[];
+      const progress = (progressRes.data ?? []) as SidebarProgress[];
+
+      // Modul berikutnya = modul pertama yang belum selesai.
+      const pending = modules.find(
+        (modul) => !progress.some((item) => item.id_modul === modul.id_modul && item.selesai),
+      );
+
+      if (!pending) {
+        // Semua modul tuntas — target berikutnya adalah arena/peringkat.
+        setNextMission(null);
+        setIsMissionLoading(false);
+        return;
+      }
+
+      const access = getModuleAccess(
+        pending,
+        modules,
+        progress as unknown as AdaptiveProgress[],
+      );
+      const arc = getModuleArc(pending.id_modul);
+
+      setNextMission({
+        id_modul: pending.id_modul,
+        nama_modul: pending.nama_modul,
+        chapterTitle: arc.chapterTitle,
+        missionSubtitle: arc.missionSubtitle,
+        rewardXp: getModulXpReward(pending.id_level),
+        isUnlocked: access.isUnlocked,
+        lockReason: access.reason,
+      });
+      setIsMissionLoading(false);
+    }
+
+    if (!profile?.idMahasiswa) {
+      setNextMission(null);
+      setIsMissionLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    loadNextMission(profile.idMahasiswa);
+    return () => {
+      cancelled = true;
+    };
+  }, [profile?.idMahasiswa]);
 
   const handleLogout = async () => {
     const { error } = await supabase.auth.signOut();
@@ -54,23 +154,17 @@ export default function Sidebar({
     }
   };
 
-  // Kalkulasi Level & XP Gamifikasi Konsultan
-  const totalXp = profile?.totalXp || 210;
-  const currentLevel = Math.max(1, Math.floor(totalXp / 150) + 1);
-  const levelTitles: Record<number, string> = {
-    1: "Konsultan Pemula",
-    2: "Konsultan Madya",
-    3: "Konsultan Muda",
-    4: "Konsultan Senior",
-    5: "Master Muamalah",
-  };
-  const roleTitle = levelTitles[Math.min(currentLevel, 5)] || "Konsultan Muda";
-  const xpForNext = currentLevel * 180;
-  const xpCurrentLevel = totalXp % 180;
-  const xpPercent = Math.min(100, Math.max(10, Math.round((xpCurrentLevel / xpForNext) * 100)));
+  // Kalkulasi Level & XP Gamifikasi Konsultan (kurva sama dengan HUD game)
+  const totalXp = profile?.totalXp ?? 0;
+  const levelInfo = getPlayerLevel(totalXp);
+  const currentLevel = levelInfo.level;
+  const roleTitle = levelInfo.title;
+  const xpForNext = levelInfo.xpForLevel;
+  const xpCurrentLevel = levelInfo.xpIntoLevel;
+  const xpPercent = levelInfo.percent;
 
-  const koin = profile?.totalPoin ? profile.totalPoin.toLocaleString("id-ID") : "1.250";
-  const badgeCount = profile?.modulSelesai || 3;
+  const koin = profile?.totalPoin ? profile.totalPoin.toLocaleString("id-ID") : "0";
+  const badgeCount = profile?.modulSelesai ?? 0;
   const eloRating = profile?.elo || 1000;
   const studentName = (profile?.namaMahasiswa && profile.namaMahasiswa.trim().length > 0)
     ? profile.namaMahasiswa
@@ -91,7 +185,7 @@ export default function Sidebar({
         id="main-sidebar"
         suppressHydrationWarning
         aria-label="Profil dan Navigasi Syariah-Quest"
-        className={`fixed left-0 top-0 z-50 flex h-dvh w-full max-w-72 flex-col overflow-y-auto overflow-x-hidden bg-[#181338] border-r-2 border-[#2f255c] text-white transition-all duration-300 scrollbar-none select-none ${
+        className={`fixed left-0 top-0 z-50 flex h-dvh w-full max-w-72 flex-col overflow-y-auto overflow-x-hidden bg-[#181338] border-r-2 border-[#2f255c] text-white transition-all duration-300 no-scrollbar select-none ${
           isCollapsed ? "md:w-20" : "md:w-72"
         } ${isMobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
       >
@@ -114,9 +208,9 @@ export default function Sidebar({
           </svg>
         </button>
 
-        {/* 1. BRAND HEADER */}
+        {/* Branding stays on desktop; the compact mobile sidebar starts at the profile. */}
         <div
-          className={`shrink-0 pt-5 pb-3 px-5 flex items-center gap-3 transition-all border-b border-purple-900/40 ${
+          className={`hidden md:flex shrink-0 pt-5 pb-3 px-5 items-center gap-3 transition-all border-b border-purple-900/40 ${
             isCollapsed ? "justify-center px-2" : ""
           }`}
         >
@@ -182,8 +276,8 @@ export default function Sidebar({
             {/* Progress Bar XP */}
             <div className="w-full mt-3.5 z-10">
               <div className="flex items-center justify-between text-[11px] text-purple-200/90 font-bold mb-1.5 px-0.5">
-                <span>Progres XP</span>
-                <span className="text-[#ffc94a] font-black">{totalXp} / {xpForNext} XP</span>
+                <span>Progres XP · Lv {currentLevel}</span>
+                <span className="text-[#ffc94a] font-black">{xpCurrentLevel} / {xpForNext} XP</span>
               </div>
               <div className="w-full h-2.5 rounded-full bg-[#100a20] overflow-hidden p-0.5 border border-purple-900/60 shadow-inner">
                 <div
@@ -308,22 +402,68 @@ export default function Sidebar({
         {/* 4. MISI AKTIF & STATUS BELAJAR WIDGET */}
         {!isCollapsed && (
           <div className="mx-3.5 mt-3 mb-2 flex shrink-0 flex-col gap-2">
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-[#1d163a] to-[#251c4a] border border-purple-800/40 text-xs shadow-md">
-              <div className="flex items-center justify-between text-[10px] font-black text-amber-300 mb-1">
-                <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#ffc94a]" />
-                  <span>Target Perjalanan</span>
-                </span>
-                <span className="text-[#ffc94a] font-extrabold bg-[#150f2a] px-2 py-0.5 rounded-full border border-purple-800/60">+50 XP</span>
+            {isMissionLoading ? (
+              <div className="animate-pulse rounded-2xl border border-purple-800/40 bg-[#1d163a] p-3">
+                <div className="mb-2 h-2.5 w-24 rounded-full bg-purple-700/40" />
+                <div className="mb-1.5 h-3 w-40 rounded-full bg-purple-700/30" />
+                <div className="h-2.5 w-full rounded-full bg-purple-700/20" />
               </div>
-              <p className="text-[12px] font-black text-white truncate">
-                Bab 01 · Kampus Madani
-              </p>
-              <p className="text-[10px] text-purple-200/70 mt-0.5 line-clamp-1">
-                Kuasai rukun dan syarat keabsahan akad transaksi.
-              </p>
-            </div>
-
+            ) : nextMission ? (
+              <Link
+                href={
+                  nextMission.isUnlocked
+                    ? `/mahasiswa/modul/${nextMission.id_modul}`
+                    : "/mahasiswa/modul"
+                }
+                onClick={() => setIsMobileOpen && setIsMobileOpen(false)}
+                title={nextMission.isUnlocked ? undefined : nextMission.lockReason}
+                className="group rounded-2xl border border-purple-800/40 bg-gradient-to-br from-[#1d163a] to-[#251c4a] p-3 text-xs shadow-md transition hover:border-[#ffc94a]/50 hover:shadow-[0_0_18px_rgba(255,201,74,0.15)]"
+              >
+                <div className="mb-1 flex items-center justify-between gap-2 text-[10px] font-black text-amber-300">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    {nextMission.isUnlocked ? (
+                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" />
+                    ) : (
+                      <Lock className="h-3.5 w-3.5 shrink-0 text-purple-400" />
+                    )}
+                    <span className="truncate">
+                      {nextMission.isUnlocked ? "Misi Berikutnya" : "Misi Terkunci"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full border border-purple-800/60 bg-[#150f2a] px-2 py-0.5 font-extrabold text-[#ffc94a]">
+                    +{nextMission.rewardXp} XP
+                  </span>
+                </div>
+                <p className="truncate text-[12px] font-black text-white">
+                  Bab {String(nextMission.id_modul).padStart(2, "0")} · {nextMission.chapterTitle}
+                </p>
+                <p className="mt-0.5 line-clamp-1 text-[10px] text-purple-200/70">
+                  {nextMission.missionSubtitle}
+                </p>
+                <span className="mt-1.5 flex items-center gap-1 text-[10px] font-bold text-[#ffc94a] transition group-hover:gap-2">
+                  {nextMission.isUnlocked ? "Lanjutkan misi" : "Lihat syaratnya"}
+                  <ArrowRight className="h-3 w-3" />
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/mahasiswa/arena"
+                onClick={() => setIsMobileOpen && setIsMobileOpen(false)}
+                className="group rounded-2xl border border-[#ffc94a]/40 bg-gradient-to-br from-[#2a1f0f] to-[#1d163a] p-3 text-xs shadow-md transition hover:border-[#ffc94a]/70"
+              >
+                <div className="mb-1 flex items-center gap-1.5 text-[10px] font-black text-amber-300">
+                  <Trophy className="h-3.5 w-3.5 text-[#ffc94a]" />
+                  <span>Semua Bab Tuntas</span>
+                </div>
+                <p className="truncate text-[12px] font-black text-white">
+                  Uji dirimu di Arena Minigame
+                </p>
+                <span className="mt-1.5 flex items-center gap-1 text-[10px] font-bold text-[#ffc94a] transition group-hover:gap-2">
+                  Masuk arena
+                  <ArrowRight className="h-3 w-3" />
+                </span>
+              </Link>
+            )}
           </div>
         )}
 

@@ -30,15 +30,15 @@ export default function SettingsModal({ onClose, isBgmEnabled, setIsBgmEnabled, 
   const displayName = profile?.namaMahasiswa || "Pemain Misterius";
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-[#5B5288] w-full max-w-[400px] rounded-3xl p-8 shadow-2xl relative animate-fade-in-up transition-all">
-        
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="animate-fade-in-up relative w-full max-w-[400px] rounded-3xl border border-purple-500/40 bg-gradient-to-b from-[#221641] to-[#160f2d] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.7)] transition-all">
+
         {!showExitConfirm ? (
           <>
             {/* User Info Dinamis */}
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-16 h-16 bg-[#769FCD] rounded-full overflow-hidden shadow-sm border-2 border-white/20">
-                <img src={displayAvatar} className="w-full h-full object-cover p-1" alt="Avatar" />
+            <div className="mb-8 flex items-center gap-4">
+              <div className="h-16 w-16 overflow-hidden rounded-full border-2 border-[#ffc94a]/50 bg-[#2b1f4d] shadow-sm">
+                <img src={displayAvatar} className="h-full w-full object-cover p-1" alt="Avatar" />
               </div>
               <span className="text-xl font-bold text-white">{displayName}</span>
             </div>
@@ -46,26 +46,26 @@ export default function SettingsModal({ onClose, isBgmEnabled, setIsBgmEnabled, 
             {/* Link Ruangan DIHAPUS dari sini karena permainan sudah dimulai */}
 
             {/* Sound Toggles */}
-            <h3 className="text-white text-center font-bold mb-5">Pengaturan Suara</h3>
-            <div className="space-y-5 mb-10 px-2">
-              
-              <div className="flex justify-between items-center text-white/90 text-[15px] font-semibold">
+            <h3 className="mb-5 text-center font-bold text-white">Pengaturan Suara</h3>
+            <div className="mb-10 space-y-5 px-2">
+
+              <div className="flex items-center justify-between text-[15px] font-semibold text-purple-100">
                 <span className="flex items-center gap-2">Musik Latar (BGM)</span>
-                <div 
+                <div
                   onClick={() => setIsBgmEnabled(!isBgmEnabled)}
-                  className={`w-14 h-7 rounded-full relative cursor-pointer shadow-inner transition-colors ${isBgmEnabled ? 'bg-[#39C936]' : 'bg-gray-400'}`}
+                  className={`relative h-7 w-14 cursor-pointer rounded-full shadow-inner transition-colors ${isBgmEnabled ? 'bg-emerald-500' : 'bg-[#3a2a6b]'}`}
                 >
-                  <div className={`w-6 h-6 bg-white rounded-full absolute top-0.5 shadow-sm transition-all ${isBgmEnabled ? 'right-0.5' : 'left-0.5'}`}></div>
+                  <div className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-all ${isBgmEnabled ? 'right-0.5' : 'left-0.5'}`}></div>
                 </div>
               </div>
 
-              <div className="flex justify-between items-center text-white/90 text-[15px] font-semibold">
+              <div className="flex items-center justify-between text-[15px] font-semibold text-purple-100">
                 <span className="flex items-center gap-2">Efek Suara (SFX)</span>
-                <div 
+                <div
                   onClick={() => setIsSfxEnabled(!isSfxEnabled)}
-                  className={`w-14 h-7 rounded-full relative cursor-pointer shadow-inner transition-colors ${isSfxEnabled ? 'bg-[#39C936]' : 'bg-gray-400'}`}
+                  className={`relative h-7 w-14 cursor-pointer rounded-full shadow-inner transition-colors ${isSfxEnabled ? 'bg-emerald-500' : 'bg-[#3a2a6b]'}`}
                 >
-                  <div className={`w-6 h-6 bg-white rounded-full absolute top-0.5 shadow-sm transition-all ${isSfxEnabled ? 'right-0.5' : 'left-0.5'}`}></div>
+                  <div className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-all ${isSfxEnabled ? 'right-0.5' : 'left-0.5'}`}></div>
                 </div>
               </div>
 
@@ -73,29 +73,29 @@ export default function SettingsModal({ onClose, isBgmEnabled, setIsBgmEnabled, 
 
             {/* Action Buttons */}
             <div className="flex gap-4">
-              <button onClick={onClose} className="flex-1 bg-[#39C936] text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition-all">
+              <button onClick={onClose} className="flex-1 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] py-3.5 text-sm font-black text-[#251a3d] shadow-[0_6px_20px_rgba(255,201,74,0.3)] transition-all hover:brightness-110">
                 Lanjutkan
               </button>
-              <button onClick={() => setShowExitConfirm(true)} className="flex-1 bg-white text-[#E73131] font-extrabold py-3.5 rounded-xl text-sm shadow-lg hover:bg-gray-50 transition-all">
+              <button onClick={() => setShowExitConfirm(true)} className="flex-1 rounded-xl border border-rose-500/40 bg-rose-500/15 py-3.5 text-sm font-black text-rose-300 shadow-sm transition-all hover:bg-rose-500/25">
                 Keluar Arena
               </button>
             </div>
           </>
         ) : (
           /* TAMPILAN KONFIRMASI KELUAR */
-          <div className="text-center py-4 animate-fade-in-up">
-            <div className="w-20 h-20 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-6">
+          <div className="animate-fade-in-up py-4 text-center">
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-amber-500/40 bg-amber-500/15">
               <span className="text-4xl">⚠️</span>
             </div>
-            <h3 className="text-white text-xl font-bold mb-2">Yakin Ingin Keluar?</h3>
-            <p className="text-white/70 text-sm mb-8 px-4">
+            <h3 className="mb-2 text-xl font-bold text-white">Yakin Ingin Keluar?</h3>
+            <p className="mb-8 px-4 text-sm text-purple-200/80">
               Progress permainanmu di ruangan ini mungkin tidak akan tersimpan jika kamu keluar sekarang.
             </p>
             <div className="flex gap-4">
-              <button onClick={() => setShowExitConfirm(false)} className="flex-1 bg-white text-[#5B5288] font-extrabold py-3.5 rounded-xl text-sm shadow-lg hover:bg-gray-50 transition-all">
+              <button onClick={() => setShowExitConfirm(false)} className="flex-1 rounded-xl border border-purple-500/40 bg-[#1b1238] py-3.5 text-sm font-black text-purple-200 shadow-lg transition-all hover:bg-[#241748]">
                 Batal
               </button>
-              <button onClick={() => router.push('/mahasiswa/arena')} className="flex-1 bg-[#E73131] text-white font-extrabold py-3.5 rounded-xl text-sm shadow-lg hover:brightness-110 transition-all">
+              <button onClick={() => router.push('/mahasiswa/arena')} className="flex-1 rounded-xl bg-gradient-to-r from-rose-500 to-rose-700 py-3.5 text-sm font-black text-white shadow-lg transition-all hover:brightness-110">
                 Ya, Keluar
               </button>
             </div>

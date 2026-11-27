@@ -12,6 +12,9 @@ import {
 export type WeakArea = {
   idSubTopik: number;
   judul: string;
+  loCode?: string | null;
+  keywords?: string | null;
+  remedialText?: string | null;
   benar: number;
   total: number;
   persentaseBenar: number;
@@ -195,9 +198,15 @@ async function fetchWeakAreas(
       )
       .map(buatSoalSalah);
 
+    const subTopik = daftarSubTopik.find(
+      (item) => item.id_sub_topik === l.id_sub_topik,
+    );
     weakAreas.push({
       idSubTopik: l.id_sub_topik,
       judul: l.judul,
+      loCode: subTopik?.lo_code ?? null,
+      keywords: subTopik?.keywords ?? null,
+      remedialText: l.remedialText ?? null,
       benar: l.benar,
       total: l.total,
       persentaseBenar: l.total > 0 ? Math.round((l.benar / l.total) * 100) : 0,
@@ -288,7 +297,7 @@ function generateRuleBasedMaterials(
       id: `gen-${materialId}`,
       judul: `Materi Penguatan: ${area.judul}`,
       tipe: "penjelasan",
-      konten: `### 1. Konsep Pokok & Pengertian\n\nSub-topik **"${area.judul}"** merupakan kompetensi inti yang perlu kamu telaah kembali agar menguasai materi modul ini secara menyeluruh.\n\n> 📜 **Rujukan Pembelajaran:** "${area.judul}" memiliki ketentuan hukum dan prinsip dasar yang wajib dipenuhi dalam muamalah syariah.\n\n### 2. Poin-Poin Penting yang Perlu Diperhatikan\n- **Definisi & Batasan:** Pahami definisi syar'i dan batasan hukum yang berlaku.\n- **Rukun & Syarat:** Pastikan seluruh syarat keabsahan terpenuhi sesuai syariat.\n- **Konsekuensi Hukum:** Pahami akibat hukum dari pelaksanaan akad atau kaidah ini.\n\n### 3. Analisis Soal yang Salah & Jawaban Benar\n${narasiSoalSalah}\n\n💡 **Contoh Penerapan:**\nDalam praktik transaksi kontemporer, pemahaman mengenai "${area.judul}" membantu membedakan akad yang sah dari transaksi yang berpotensi melanggar ketentuan fikih.\n\n⚠️ **Catatan Penting:**\nTelaah kembali materi modul ini dengan cermat sebelum mengulangi kuis evaluasi.`,
+      konten: `### 1. Konsep Pokok & Pengertian\n\n${area.remedialText || `Sub-topik **"${area.judul}"** merupakan kompetensi inti yang perlu kamu telaah kembali dengan merujuk materi resmi modul.`}\n\n### 2. Analisis Soal yang Salah & Pemahaman yang Benar\n${narasiSoalSalah}\n\n### 3. Poin Penting\nGunakan materi resmi pada Learning Object dan modul sebagai acuan untuk meninjau kembali konsep ini sebelum mengulangi kuis.`,
       idSubTopik: area.idSubTopik,
       prioritas: 1,
     });
@@ -303,19 +312,23 @@ const TIPE_VALID = ["ringkasan", "penjelasan", "contoh_soal", "tips"] as const;
 async function generateWithLLM(
   weakAreas: WeakArea[],
   moduleContext: Awaited<ReturnType<typeof fetchModuleContext>>,
+  existingMaterials: ExistingMaterial[],
 ): Promise<GeneratedMaterial[]> {
   if (!process.env.GEMINI_API_KEY || weakAreas.length === 0) return [];
 
   try {
-    const daftarId = weakAreas.map((a) => `${a.idSubTopik} = ${a.judul}`).join("; ");
-
-    const prompt = `Sebagai AI tutor akademik pembelajaran Syariah, buatkan 1 materi remedial pembelajaran yang mendalam, terstruktur, dan interaktif untuk dibaca mahasiswa pada sub-topik berikut. Tujuannya adalah memperkuat pemahaman konsep berdasarkan soal yang salah dikerjakan mahasiswa.
+    const prompt = `Sebagai AI tutor akademik pembelajaran Syariah, buatkan satu materi remedial yang mendalam, terstruktur, dan interaktif untuk setiap sub-topik yang diberikan. Tujuannya adalah memperkuat pemahaman konsep berdasarkan soal yang salah dikerjakan mahasiswa.
 
 Modul: ${moduleContext?.namaModul ?? "Tidak diketahui"}
-Materi acuan: ${moduleContext?.teksMateri?.substring(0, 1500) ?? "Tidak tersedia"}
+Materi modul acuan: ${moduleContext?.teksMateri?.substring(0, 3000) ?? "Tidak tersedia"}
 
-Sub-topik yang belum dikuasai mahasiswa:
-${weakAreas.map((a) => `- ${a.judul}: ${a.benar}/${a.total} benar (${a.persentaseBenar}%)`).join("\n")}
+Learning Object dan materi remedial resmi dari database untuk setiap area lemah:
+${weakAreas.map((area) => {
+  const officialMaterials = existingMaterials.filter(
+    (material) => material.idSubTopik === area.idSubTopik || material.idSubTopik === null,
+  );
+  return `- idSubTopik: ${area.idSubTopik}\n  LO: ${area.loCode ?? area.judul}\n  Kata kunci: ${area.keywords ?? "Tidak tersedia"}\n  Ringkasan LO resmi: ${area.remedialText ?? "Tidak tersedia"}\n  Materi remedial resmi database: ${officialMaterials.map((material) => `${material.judul}: ${material.konten}`).join("\n  ") || "Tidak tersedia"}\n  Penguasaan: ${area.benar}/${area.total} benar (${area.persentaseBenar}%)`;
+}).join("\n")}
 
 Data soal yang salah mahasiswa (termasuk jawaban yang dipilih dan alasan yang benar untuk membimbing pemahaman):
 ${weakAreas
@@ -332,6 +345,8 @@ ${weakAreas
   .join("\n")}
 
 INSTRUKSI PENTING FORMAT TAMPILAN:
+- Gunakan Learning Object, materi resmi database, dan materi modul sebagai sumber utama. AI bertugas menjelaskan ulang dan memberi contoh; jangan mengarang dalil atau konsep yang tidak didukung sumber.
+- Buat tepat satu materi untuk setiap idSubTopik yang diberikan dan cantumkan idSubTopik yang sesuai.
 - Kemas materi dalam bentuk kalimat naratif yang mudah dibaca, hindari daftar terstruktur yang terlalu kaku.
 - Untuk SETIAP soal yang salah, tuliskan dalam bentuk kalimat yang natural:
   1. Sebutkan soal yang salah dalam kalimat
@@ -351,7 +366,7 @@ INSTRUKSI PENTING FORMAT TAMPILAN:
 - Fokuskan pada penguasaan konsep yang benar melalui kalimat-kalimat penjelasan.
 
 Balas HANYA JSON tanpa teks lain dengan format:
-{"materials":[{"judul":"Remedial: [Judul Sub-topik]","tipe":"penjelasan","konten":"...","idSubTopik":0}]}`;
+{"materials":[{"judul":"Remedial: [Judul Sub-topik]","tipe":"penjelasan","konten":"...","idSubTopik":1}]}`;
 
     const text = await panggilGemini(prompt, {
       system:
@@ -378,10 +393,12 @@ Balas HANYA JSON tanpa teks lain dengan format:
       const tipe = TIPE_VALID.includes(m.tipe as (typeof TIPE_VALID)[number])
         ? (m.tipe as GeneratedMaterial["tipe"])
         : "penjelasan";
-      const idSubTopik =
-        m.idSubTopik !== undefined && idValid.has(Number(m.idSubTopik))
-          ? Number(m.idSubTopik)
-          : weakAreas[0].idSubTopik;
+      const requestedId = Number(m.idSubTopik);
+      const area =
+        (idValid.has(requestedId)
+          ? weakAreas.find((weakArea) => weakArea.idSubTopik === requestedId)
+          : undefined) ?? weakAreas[i] ?? weakAreas[0];
+      const idSubTopik = area.idSubTopik;
 
       hasil.push({
         id: `llm-${i + 1}`,
@@ -390,6 +407,10 @@ Balas HANYA JSON tanpa teks lain dengan format:
         konten: String(m.konten),
         idSubTopik,
         prioritas: 1,
+        source: {
+          sumber: "ai",
+          topik: area.loCode ?? area.judul,
+        },
       });
     });
 
@@ -476,27 +497,24 @@ export async function generateLearningMaterials(
     }),
   ]);
 
-  // 3. Coba Python RAG terlebih dahulu jika aktif
-  const ragMaterials = await generateWithPythonRAG(weakAreas);
-
-  // 4. Fokus pada materi pembelajaran utama (tanpa duplikasi atau tips umum)
-  let generatedMaterials: GeneratedMaterial[] = [];
-
-  if (ragMaterials.length > 0) {
-    generatedMaterials = ragMaterials;
-  } else {
-    const llmMaterials = await generateWithLLM(weakAreas, moduleContext);
-    if (llmMaterials.length > 0) {
-      generatedMaterials = llmMaterials;
-    } else {
-      // Fallback rule-based hanya digunakan jika LLM dan RAG tidak tersedia
-      generatedMaterials = generateRuleBasedMaterials(
-        weakAreas,
-        existingMaterials,
-        moduleContext,
-      );
-    }
-  }
+  // 3. Gabungkan referensi RAG database dengan penjelasan AI yang memakai
+  //    Learning Object dan materi resmi modul sebagai konteks.
+  const [ragMaterials, llmMaterials] = await Promise.all([
+    generateWithPythonRAG(weakAreas),
+    generateWithLLM(weakAreas, moduleContext, existingMaterials),
+  ]);
+  const databaseMaterials = ragMaterials.filter(
+    (material) => material.source?.sumber === "database",
+  );
+  const ragAiMaterials = ragMaterials.filter(
+    (material) => material.source?.sumber !== "database",
+  );
+  const generatedMaterials =
+    databaseMaterials.length > 0 || llmMaterials.length > 0
+      ? [...databaseMaterials, ...llmMaterials]
+      : ragAiMaterials.length > 0
+        ? ragAiMaterials
+        : generateRuleBasedMaterials(weakAreas, existingMaterials, moduleContext);
 
   return {
     weakAreas,

@@ -161,13 +161,20 @@ export async function middleware(request: NextRequest) {
     const lastActivity = Number(
       request.cookies.get(SESSION_ACTIVITY_COOKIE)?.value
     )
-    const hasValidActivity =
-      Number.isFinite(lastActivity) &&
-      lastActivity > 0 &&
-      lastActivity <= Date.now() &&
-      Date.now() - lastActivity < SESSION_IDLE_TIMEOUT_MS
+    const now = Date.now()
+    // Toleransi selisih jam server vs perangkat klien (klien bisa sedikit lebih
+    // cepat). Mencegah user yang baru login salah dianggap idle.
+    const CLOCK_SKEW_TOLERANCE_MS = 5 * 60 * 1000
+    const hasActivityCookie = Number.isFinite(lastActivity) && lastActivity > 0
 
-    if (!hasValidActivity) {
+    // Idle sungguhan: cookie aktivitas ADA, tidak mendahului server secara
+    // wajar, dan sudah melampaui batas waktu idle.
+    const isGenuinelyIdle =
+      hasActivityCookie &&
+      lastActivity <= now + CLOCK_SKEW_TOLERANCE_MS &&
+      now - lastActivity >= SESSION_IDLE_TIMEOUT_MS
+
+    if (isGenuinelyIdle) {
       const loginUrl = new URL('/login', request.url)
       loginUrl.searchParams.set('reason', 'idle')
       const { error: signOutError } = await supabase.auth.signOut({
@@ -198,6 +205,18 @@ export async function middleware(request: NextRequest) {
       })
 
       return response
+    }
+
+    // Bukan idle. Jika cookie aktivitas belum ada (request pertama setelah
+    // login) atau timestamp klien mendahului server (clock skew), segarkan
+    // cookie pada respons agar request berikutnya tidak salah dianggap idle.
+    // Ini mencegah bug "double login" setelah sesi berakhir/idle.
+    if (!hasActivityCookie || lastActivity > now + CLOCK_SKEW_TOLERANCE_MS) {
+      supabaseResponse.cookies.set(SESSION_ACTIVITY_COOKIE, String(now), {
+        path: '/',
+        maxAge: 86400,
+        sameSite: 'lax',
+      })
     }
   }
 

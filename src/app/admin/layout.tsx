@@ -34,6 +34,7 @@ import {
   Hexagon,
   Trophy,
   Zap,
+  Brain,
 } from 'lucide-react'
 
 interface AdminLayoutProps {
@@ -317,6 +318,11 @@ export default function AdminLayout({
       name: 'Log Activity',
       href: '/admin/log-activity',
       icon: ScrollText,
+    },
+    {
+      name: 'Learning Object',
+      href: '/admin/learning-object',
+      icon: Brain,
     },
     {
       name: 'Profil',

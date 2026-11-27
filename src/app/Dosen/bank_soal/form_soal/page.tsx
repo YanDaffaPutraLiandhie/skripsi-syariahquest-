@@ -435,6 +435,7 @@ function BankSoalPageContent() {
     if (!idModul) return [];
     setGeneratingLO(true);
     setGenerateMessage("");
+    setGenerateMessageOpen(false);
     setFormError("");
     try {
       const los = await generateLearningObjects(idModul);
@@ -471,11 +472,13 @@ function BankSoalPageContent() {
     }
     setGeneratingSoal(true);
     setGenerateMessage("");
+    setGenerateMessageOpen(false);
     setFormError("");
     try {
       const soalList = await generateSoalOtomatis(idModul, 5);
       if (soalList.length === 0) {
-        setGenerateMessage("Tidak ada soal yanghasil.");
+        setGenerateMessage("Tidak ada soal yang dihasilkan.");
+        setGenerateMessageOpen(true);
         return;
       }
       setSoalEntries(
@@ -503,6 +506,7 @@ function BankSoalPageContent() {
       setGenerateMessage(
         `${soalList.length} soal otomatis telah dihasilkan dan disimpan ke bank soal. Anda dapat mengeditnya sebelum menyimpan.`,
       );
+      setGenerateMessageOpen(true);
     } catch (err) {
       setFormError(
         err instanceof Error ? err.message : "Gagal generate soal otomatis.",
@@ -974,10 +978,13 @@ function BankSoalPageContent() {
           </div>
         )}
 
-        {generateMessage && (
+        {generateMessageOpen && generateMessage && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
-            onClick={() => setGenerateMessageOpen(false)}
+            onClick={() => {
+              setGenerateMessageOpen(false);
+              setGenerateMessage("");
+            }}
           >
             <div
               className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl border border-amber-200"
@@ -992,7 +999,10 @@ function BankSoalPageContent() {
               <p className="text-sm text-gray-700 mb-4">{generateMessage}</p>
               <button
                 type="button"
-                onClick={() => setGenerateMessageOpen(false)}
+                onClick={() => {
+                  setGenerateMessageOpen(false);
+                  setGenerateMessage("");
+                }}
                 className="w-full rounded-xl bg-[#4a3f7a] px-4 py-2 text-xs font-bold text-white hover:bg-[#3d3466] transition"
               >
                 Tutup

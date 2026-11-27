@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Sparkles,
@@ -10,10 +9,10 @@ import {
   ArrowRight,
   BookOpen,
   Compass,
-  Play,
-  Award,
-  ChevronRight,
+  Zap,
+  Trophy,
 } from "lucide-react";
+import { getModulXpReward } from "@/lib/game/playerLevel";
 
 export type MissionNode = {
   id_modul: number;
@@ -30,6 +29,13 @@ type Props = {
   onSelectMission?: (mission: MissionNode) => void;
 };
 
+/** Posisi tetap 3 slot pulau pada ilustrasi peta fantasi. */
+const SLOT_POSITIONS = [
+  "left-[15%] sm:left-[22%] top-[30%] sm:top-[28%]",
+  "left-[50%] top-[42%] sm:top-[40%]",
+  "left-[85%] sm:left-[80%] top-[34%] sm:top-[32%]",
+];
+
 export default function MissionMap({ missions, onSelectMission }: Props) {
   const router = useRouter();
 
@@ -39,73 +45,90 @@ export default function MissionMap({ missions, onSelectMission }: Props) {
       id_modul: 1,
       nama_modul: "Prinsip Dasar",
       deskripsi: "Pahami landasan fiqih muamalah dan pilar keadilan ekonomi Islam.",
-      status: "selesai",
-      nilai: 95,
-      parameter_nilai: 75,
+      id_level: 1,
+      status: "aktif",
+      parameter_nilai: 80,
     },
     {
       id_modul: 2,
       nama_modul: "Akad dalam Transaksi",
-      deskripsi: "Bantu pelanggan memilih akad yang sesuai dengan prinsip syariah.",
-      status: "aktif",
-      nilai: null,
-      parameter_nilai: 75,
+      deskripsi: "Pelajari rukun, syarat, dan jenis akad yang sah menurut syariat.",
+      id_level: 1,
+      status: "terkunci",
+      parameter_nilai: 80,
     },
     {
       id_modul: 3,
       nama_modul: "Larangan Transaksi",
-      deskripsi: "Identifikasi dan cegah unsur riba, gharar, dan maysir dalam transaksi bisnis.",
+      deskripsi: "Kenali riba, gharar, dan tadlis agar transaksi terbebas dari kerusakan.",
+      id_level: 2,
       status: "terkunci",
-      nilai: null,
       parameter_nilai: 80,
     },
   ];
 
-  const displayList = missions.length >= 3 ? missions : defaultMissions;
+  const sourceList = missions.length > 0 ? missions : defaultMissions;
+  // Peta pulau hanya punya 3 slot; ambil misi paling relevan.
+  const firstActiveIndex = sourceList.findIndex((m) => m.status === "aktif");
+  const focusIndex = firstActiveIndex === -1 ? 0 : firstActiveIndex;
+  const start = Math.max(0, Math.min(focusIndex, Math.max(0, sourceList.length - 3)));
+  const displayList = sourceList.slice(start, start + 3);
 
-  // Modul yang terpilih di bottom card (default adalah modul yang sedang aktif / dikerjakan)
   const activeMissionIndex = displayList.findIndex((m) => m.status === "aktif");
   const [selectedIdx, setSelectedIdx] = useState<number>(
-    activeMissionIndex !== -1 ? activeMissionIndex : 0
+    activeMissionIndex !== -1 ? activeMissionIndex : 0,
   );
 
   const currentMission = displayList[selectedIdx] || displayList[0];
+  const doneCount = sourceList.filter((m) => m.status === "selesai").length;
 
   const handleNodeClick = (idx: number) => {
     setSelectedIdx(idx);
-    if (onSelectMission) {
+    if (onSelectMission && displayList[idx]) {
       onSelectMission(displayList[idx]);
     }
   };
 
   const handleEnterGame = () => {
+    if (!currentMission || currentMission.status === "terkunci") return;
     router.push(`/mahasiswa/modul/${currentMission.id_modul}`);
   };
 
+  const statusLabel: Record<MissionNode["status"], string> = {
+    selesai: "Selesai",
+    aktif: "Sedang Dikerjakan",
+    terkunci: "Terkunci",
+  };
+
   return (
-    <div className="w-full flex flex-col gap-4">
-      {/* 1. HEADER PETA MISI (Sesuai Referensi) */}
-      <div className="flex items-center gap-3">
-        <div className="flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-[#6351d4] to-[#39268d] border border-purple-400/40 shadow-[0_0_15px_rgba(99,81,212,0.4)]">
-          <Sparkles className="w-5 h-5 text-amber-300" />
+    <div className="flex w-full flex-col gap-4">
+      {/* 1. HEADER PETA MISI */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-purple-400/40 bg-gradient-to-br from-[#6351d4] to-[#39268d] shadow-[0_0_15px_rgba(99,81,212,0.4)]">
+            <Sparkles className="h-5 w-5 text-amber-300" />
+          </div>
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-black tracking-tight text-white sm:text-2xl">
+              Peta Misi
+            </h2>
+            <p className="text-xs font-medium text-purple-200/70 sm:text-sm">
+              Selesaikan misi untuk membuka wilayah baru!
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-            Peta Misi
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium">
-            Selesaikan misi untuk membuka wilayah baru!
-          </p>
-        </div>
+        <span className="rounded-full border border-purple-500/30 bg-[#181133]/80 px-3 py-1 text-[11px] font-black text-[#ffc94a] shadow-sm">
+          {doneCount} / {sourceList.length} misi tuntas
+        </span>
       </div>
 
       {/* 2. AREA CANVAS PETA FANTASY DENGAN FLOATING ISLANDS */}
-      <div className="relative w-full aspect-[16/9] min-h-[420px] max-h-[580px] rounded-3xl overflow-hidden border-2 border-purple-900/30 shadow-2xl bg-[#0f0c24] select-none">
+      <div className="relative aspect-[16/9] max-h-[580px] min-h-[420px] w-full select-none overflow-hidden rounded-3xl border-2 border-purple-900/30 bg-[#0f0c24] shadow-2xl">
         {/* Background Image: Pulau Melayang Anime RPG */}
         <img
           src="/images/map/fantasy_map.jpg"
           alt="Peta Misi Syariah Quest"
-          className="w-full h-full object-cover object-center filter brightness-[0.95] contrast-[1.05]"
+          className="h-full w-full object-cover object-center brightness-[0.95] contrast-[1.05]"
         />
 
         {/* Ambient overlay vignette */}
@@ -113,11 +136,10 @@ export default function MissionMap({ missions, onSelectMission }: Props) {
 
         {/* SVG Curve Connectors (Jalur titik mutiara bercahaya) */}
         <svg
-          className="pointer-events-none absolute inset-0 w-full h-full z-10"
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
           viewBox="0 0 1000 560"
           preserveAspectRatio="none"
         >
-          {/* Path 1 -> 2 */}
           <path
             d="M 330 250 C 420 300, 480 270, 560 250"
             fill="none"
@@ -125,7 +147,6 @@ export default function MissionMap({ missions, onSelectMission }: Props) {
             strokeWidth="5"
             strokeDasharray="4 8"
           />
-          {/* Path 2 -> 3 */}
           <path
             d="M 640 250 C 720 240, 780 260, 850 250"
             fill="none"
@@ -133,156 +154,174 @@ export default function MissionMap({ missions, onSelectMission }: Props) {
             strokeWidth="5"
             strokeDasharray="4 8"
           />
-          {/* Mutiara-mutiara bercahaya di sepanjang jalur */}
           <circle cx="380" cy="265" r="7" fill="#ffffff" filter="drop-shadow(0 0 6px #f59e0b)" />
           <circle cx="430" cy="275" r="7" fill="#ffffff" filter="drop-shadow(0 0 6px #f59e0b)" />
           <circle cx="490" cy="268" r="7" fill="#ffffff" filter="drop-shadow(0 0 6px #f59e0b)" />
-
           <circle cx="700" cy="245" r="7" fill="#ffffff" filter="drop-shadow(0 0 6px #f59e0b)" />
           <circle cx="750" cy="252" r="7" fill="#ffffff" filter="drop-shadow(0 0 6px #f59e0b)" />
           <circle cx="800" cy="250" r="7" fill="#ffffff" filter="drop-shadow(0 0 6px #f59e0b)" />
         </svg>
 
-        {/* ========================================================
-            NODE 1: PULAU KIRI (Selesai)
-        ======================================================== */}
-        <div
-          onClick={() => handleNodeClick(0)}
-          className={`absolute left-[15%] sm:left-[22%] top-[30%] sm:top-[28%] -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer group transition-all duration-300 ${
-            selectedIdx === 0 ? "scale-110" : "hover:scale-105"
-          }`}
-        >
-          {/* Icon Centang Selesai */}
-          <div className="relative mx-auto flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-emerald-500 border-2 border-white shadow-[0_0_20px_rgba(16,185,129,0.7)] group-hover:scale-110 transition-transform">
-            <CheckCircle2 className="w-8 h-8 text-white stroke-[3]" />
-          </div>
+        {/* NODE MISI — status ditentukan oleh progres nyata */}
+        {displayList.map((mission, idx) => {
+          const isSelected = selectedIdx === idx;
+          const isDone = mission.status === "selesai";
+          const isLocked = mission.status === "terkunci";
+          const isActive = mission.status === "aktif";
+          const rewardXp = getModulXpReward(mission.id_level);
 
-          {/* Label Card */}
-          <div className="mt-2.5 px-3 py-1.5 rounded-xl bg-[#14112e]/90 border border-purple-500/40 text-center shadow-lg backdrop-blur-sm min-w-[150px]">
-            <p className="text-xs sm:text-sm font-bold text-white truncate">
-              1. {displayList[0]?.nama_modul || "Prinsip Dasar"}
-            </p>
-            <p className="text-[11px] font-semibold text-emerald-400">
-              ( Selesai )
-            </p>
-          </div>
-        </div>
+          return (
+            <div
+              key={mission.id_modul}
+              onClick={() => handleNodeClick(idx)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  handleNodeClick(idx);
+                }
+              }}
+              aria-label={`Misi ${idx + 1}: ${mission.nama_modul} — ${statusLabel[mission.status]}`}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-all duration-300 ${SLOT_POSITIONS[idx]} ${
+                isSelected ? "z-30 scale-110" : "z-20 hover:scale-105"
+              }`}
+            >
+              {/* Bendera misi aktif */}
+              {isActive && (
+                <div className="absolute -top-10 left-1/2 flex -translate-x-1/2 animate-bounce flex-col items-center">
+                  <div className="flex items-center gap-1 rounded-lg border border-amber-300/80 bg-[#5d4db8] px-2.5 py-1 text-[10px] font-black text-amber-200 shadow-[0_0_12px_rgba(93,77,184,0.8)]">
+                    <Sparkles className="h-3 w-3 text-amber-300" />
+                    <span>MISI AKTIF</span>
+                  </div>
+                  <div className="h-0 w-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-[#5d4db8]" />
+                </div>
+              )}
 
-        {/* ========================================================
-            NODE 2: KASTIL TENGAH (Sedang Dikerjakan - Bersinar Emas)
-        ======================================================== */}
-        <div
-          onClick={() => handleNodeClick(1)}
-          className={`absolute left-[50%] top-[42%] sm:top-[40%] -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer group transition-all duration-300 ${
-            selectedIdx === 1 ? "scale-110" : "hover:scale-105"
-          }`}
-        >
-          {/* Bendera Misi Aktif Ungu */}
-          <div className="absolute -top-10 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce">
-            <div className="px-2.5 py-1 rounded-lg bg-[#5d4db8] border border-amber-300/80 text-[10px] font-black text-amber-200 shadow-[0_0_12px_rgba(93,77,184,0.8)] flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-amber-300" />
-              <span>MISI AKTIF</span>
+              {/* Medali status */}
+              {isDone && (
+                <div className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.7)] transition-transform group-hover:scale-110 sm:h-14 sm:w-14">
+                  <CheckCircle2 className="h-7 w-7 stroke-[3] text-white sm:h-8 sm:w-8" />
+                </div>
+              )}
+
+              {isActive && (
+                <div className="relative flex h-20 w-20 animate-pulse items-center justify-center rounded-full border-4 border-amber-300 bg-amber-400/20 shadow-[0_0_40px_rgba(251,191,36,0.9)] ring-8 ring-amber-300/30 sm:h-24 sm:w-24">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/80 bg-gradient-to-br from-indigo-600 via-purple-700 to-amber-500 shadow-inner sm:h-16 sm:w-16">
+                    <Compass className="h-8 w-8 animate-spin-slow text-amber-200 sm:h-9 sm:w-9" />
+                  </div>
+                </div>
+              )}
+
+              {isLocked && (
+                <div className="relative mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-slate-500 bg-[#181a38] shadow-xl transition-transform sm:h-14 sm:w-14">
+                  <Lock className="h-6 w-6 text-slate-300" />
+                </div>
+              )}
+
+              {/* Label Card */}
+              <div
+                className={`mt-2.5 min-w-[140px] rounded-xl border px-3 py-1.5 text-center shadow-lg backdrop-blur-sm sm:min-w-[160px] ${
+                  isActive
+                    ? "border-2 border-amber-400/80 bg-[#14112e]/95 shadow-[0_0_20px_rgba(251,191,36,0.3)]"
+                    : isDone
+                      ? "border-purple-500/40 bg-[#14112e]/90"
+                      : "border-slate-700 bg-[#14112e]/90"
+                }`}
+              >
+                <p
+                  className={`truncate text-xs font-bold sm:text-sm ${
+                    isLocked ? "text-slate-300" : "text-white"
+                  }`}
+                >
+                  {idx + 1}. {mission.nama_modul}
+                </p>
+                <p
+                  className={`text-[10px] font-black ${
+                    isDone
+                      ? "text-emerald-400"
+                      : isActive
+                        ? "text-amber-300"
+                        : "text-slate-400"
+                  }`}
+                >
+                  {isDone && mission.nilai != null
+                    ? `( Selesai · ${Math.round(Number(mission.nilai))}% )`
+                    : `( ${statusLabel[mission.status]} )`}
+                </p>
+              </div>
             </div>
-            <div className="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-[#5d4db8]" />
-          </div>
-
-          {/* Kastil Glowing Aura Ring */}
-          <div className="relative flex items-center justify-center w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-amber-300 bg-amber-400/20 shadow-[0_0_40px_rgba(251,191,36,0.9)] ring-8 ring-amber-300/30 animate-pulse">
-            <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-gradient-to-br from-indigo-600 via-purple-700 to-amber-500 flex items-center justify-center border-2 border-white/80 shadow-inner">
-              <Compass className="w-9 h-9 text-amber-200 animate-spin-slow" />
-            </div>
-          </div>
-
-          {/* Label Card */}
-          <div className="mt-3 px-4 py-2 rounded-xl bg-[#14112e]/95 border-2 border-amber-400/80 text-center shadow-[0_0_20px_rgba(251,191,36,0.3)] backdrop-blur-md min-w-[190px]">
-            <p className="text-xs sm:text-sm font-black text-white truncate">
-              2. {displayList[1]?.nama_modul || "Akad dalam Transaksi"}
-            </p>
-            <p className="text-[11px] font-bold text-amber-300">
-              ( Sedang Dikerjakan )
-            </p>
-          </div>
-        </div>
-
-        {/* ========================================================
-            NODE 3: PULAU KANAN (Terkunci)
-        ======================================================== */}
-        <div
-          onClick={() => handleNodeClick(2)}
-          className={`absolute left-[85%] sm:left-[80%] top-[34%] sm:top-[32%] -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer group transition-all duration-300 ${
-            selectedIdx === 2 ? "scale-110" : "hover:scale-105"
-          }`}
-        >
-          {/* Icon Gembok Terkunci */}
-          <div className="relative mx-auto flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#181a38] border-2 border-slate-500 shadow-xl group-hover:scale-110 transition-transform">
-            <Lock className="w-6 h-6 text-slate-300" />
-          </div>
-
-          {/* Label Card */}
-          <div className="mt-2.5 px-3 py-1.5 rounded-xl bg-[#14112e]/90 border border-slate-700 text-center shadow-lg backdrop-blur-sm min-w-[150px]">
-            <p className="text-xs sm:text-sm font-bold text-slate-300 truncate">
-              3. {displayList[2]?.nama_modul || "Larangan Transaksi"}
-            </p>
-            <p className="text-[11px] font-semibold text-slate-400">
-              ( Terkunci )
-            </p>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
-      {/* 3. BOTTOM CARD: "MISI SAAT INI" (Sesuai Referensi) */}
-      <div className="relative w-full rounded-2xl sm:rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-[#1b173e] via-[#211c4c] to-[#1b173e] border border-purple-500/40 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Glow ambient */}
-        <div className="pointer-events-none absolute -left-10 -top-10 w-40 h-40 bg-purple-600/30 blur-2xl rounded-full" />
+      {/* 3. BOTTOM CARD: MISI SAAT INI */}
+      <div className="relative flex w-full flex-col items-center justify-between gap-4 rounded-2xl border border-purple-500/40 bg-gradient-to-r from-[#1b173e] via-[#211c4c] to-[#1b173e] p-4 shadow-2xl sm:rounded-3xl sm:p-5 md:flex-row">
+        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-purple-600/30 blur-2xl" />
 
-        {/* Kiri: Icon Buku Berkilau */}
-        <div className="relative flex items-center gap-4 w-full md:w-auto">
-          <div className="shrink-0 flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#5341b5] to-[#2f2275] border border-purple-400/50 shadow-[0_0_15px_rgba(99,81,212,0.4)]">
-            <BookOpen className="w-7 h-7 text-amber-300" />
+        <div className="relative flex w-full items-center gap-4 md:w-auto">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-purple-400/50 bg-gradient-to-br from-[#5341b5] to-[#2f2275] shadow-[0_0_15px_rgba(99,81,212,0.4)]">
+            <BookOpen className="h-7 w-7 text-amber-300" />
           </div>
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-purple-300">
                 Misi Saat Ini
               </span>
               <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                   currentMission.status === "selesai"
-                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                    ? "border-emerald-500/30 bg-emerald-500/20 text-emerald-300"
                     : currentMission.status === "aktif"
-                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                    : "bg-slate-700/40 text-slate-400 border border-slate-600"
+                      ? "border-amber-500/30 bg-amber-500/20 text-amber-300"
+                      : "border-slate-600 bg-slate-700/40 text-slate-400"
                 }`}
               >
                 {currentMission.status === "selesai"
                   ? "Selesai"
                   : currentMission.status === "aktif"
-                  ? "Bisa Dikerjakan"
-                  : "Terkunci"}
+                    ? "Bisa Dikerjakan"
+                    : "Terkunci"}
               </span>
+              <span className="flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-black text-amber-300">
+                <Zap className="h-3 w-3 fill-amber-300" />+{getModulXpReward(currentMission.id_level)} XP
+              </span>
+              {currentMission.nilai != null && (
+                <span className="flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+                  <Trophy className="h-3 w-3" />
+                  {Math.round(Number(currentMission.nilai))}%
+                </span>
+              )}
             </div>
 
-            <h3 className="text-lg sm:text-xl font-black text-white tracking-tight mt-0.5 truncate">
+            <h3 className="mt-0.5 truncate text-lg font-black tracking-tight text-white sm:text-xl">
               {currentMission.nama_modul}
             </h3>
-            <p className="text-xs sm:text-sm text-purple-200/70 line-clamp-1 mt-0.5">
+            <p className="mt-0.5 line-clamp-1 text-xs text-purple-200/70 sm:text-sm">
               {currentMission.deskripsi ||
                 "Bantu pelanggan memilih akad yang sesuai dengan prinsip syariah."}
             </p>
           </div>
         </div>
 
-        {/* Kanan: Tombol Masuk ke Game */}
-        <div className="w-full md:w-auto flex items-center justify-end">
-          <button
-            type="button"
-            onClick={handleEnterGame}
-            className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#6351d4] via-[#5b4cb8] to-[#4c3fa3] hover:from-[#725fe8] hover:to-[#5d4ec7] text-white font-black text-sm tracking-wide shadow-[0_4px_20px_rgba(99,81,212,0.5)] border border-purple-400/40 hover:scale-[1.03] active:scale-95 transition-all"
-          >
-            <span>Masuk ke Game</span>
-            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-          </button>
+        {/* Tombol masuk ke game */}
+        <div className="flex w-full items-center justify-end md:w-auto">
+          {currentMission.status === "terkunci" ? (
+            <div className="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-600 bg-[#14112e] px-6 py-3.5 text-sm font-black text-slate-400 md:w-auto">
+              <Lock className="h-4 w-4" />
+              <span>Selesaikan misi sebelumnya</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleEnterGame}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-purple-400/40 bg-gradient-to-r from-[#6351d4] via-[#5b4cb8] to-[#4c3fa3] px-6 py-3.5 text-sm font-black tracking-wide text-white shadow-[0_4px_20px_rgba(99,81,212,0.5)] transition-all hover:scale-[1.03] hover:from-[#725fe8] hover:to-[#5d4ec7] active:scale-95 md:w-auto"
+            >
+              <span>{currentMission.status === "selesai" ? "Tinjau Misi" : "Masuk ke Game"}</span>
+              <ArrowRight className="h-4 w-4 stroke-[2.5]" />
+            </button>
+          )}
         </div>
       </div>
     </div>

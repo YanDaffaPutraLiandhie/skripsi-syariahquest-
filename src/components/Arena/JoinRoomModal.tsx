@@ -120,17 +120,17 @@ export default function JoinRoomModal({ onClose }: { onClose: () => void }) {
   if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-[#5B5288] w-full max-w-[420px] rounded-3xl p-8 shadow-2xl relative animate-fade-in-up">
-        <h2 className="text-xl font-bold text-white text-center mb-2 px-4 leading-snug">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="animate-fade-in-up relative w-full max-w-[420px] rounded-3xl border border-purple-500/40 bg-gradient-to-b from-[#221641] to-[#160f2d] p-8 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
+        <h2 className="mb-2 px-4 text-center text-xl font-bold leading-snug text-white">
           Gabung ke Arena Teman
         </h2>
 
-        <p className="text-white/70 text-sm font-semibold text-center mb-6">
+        <p className="mb-6 text-center text-sm font-semibold text-purple-200/80">
           Masukkan PIN Arena
         </p>
 
-        <div className="flex justify-center gap-3 mb-4">
+        <div className="mb-4 flex justify-center gap-3">
           {pin.map((digit, index) => (
             <input
               key={index}
@@ -142,27 +142,27 @@ export default function JoinRoomModal({ onClose }: { onClose: () => void }) {
               value={digit}
               onChange={(e) => handlePinChange(index, e.target.value)}
               onKeyDown={(e) => handleKeyDown(index, e)}
-              className="w-14 h-14 bg-white rounded-xl text-center text-2xl font-black text-[#5B5288] shadow-inner focus:outline-none focus:ring-4 focus:ring-[#39C936]/50 transition-all placeholder-gray-300"
+              className="h-14 w-14 rounded-xl border-2 border-purple-500/40 bg-[#150f2a] text-center text-2xl font-black text-[#ffc94a] shadow-inner transition-all placeholder:text-purple-500/50 focus:border-[#ffc94a]/70 focus:outline-none focus:ring-4 focus:ring-[#ffc94a]/20"
               placeholder="X"
             />
           ))}
         </div>
 
         {errorMsg && (
-          <p className="text-red-200 text-sm text-center mb-4">{errorMsg}</p>
+          <p className="mb-4 text-center text-sm text-rose-300">{errorMsg}</p>
         )}
 
-        <div className="flex gap-4 mt-4">
+        <div className="mt-4 flex gap-4">
           <button
             onClick={handleGabung}
             disabled={isJoining}
-            className="flex-1 bg-[#39C936] text-white font-extrabold py-3.5 rounded-xl text-[15px] hover:brightness-110 transition-all shadow-lg disabled:opacity-50"
+            className="flex-1 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] py-3.5 text-[15px] font-black text-[#251a3d] shadow-[0_6px_24px_rgba(255,201,74,0.35)] transition-all hover:brightness-110 disabled:opacity-50"
           >
             {isJoining ? "Menghubungkan..." : "Gabung"}
           </button>
           <button
             onClick={onClose}
-            className="flex-1 bg-white text-[#5B5288] font-extrabold py-3.5 rounded-xl text-[15px] hover:bg-gray-100 transition-all shadow-lg"
+            className="flex-1 rounded-xl border border-purple-500/40 bg-[#1b1238] py-3.5 text-[15px] font-black text-purple-200 shadow-lg transition-all hover:bg-[#241748]"
           >
             Batal
           </button>

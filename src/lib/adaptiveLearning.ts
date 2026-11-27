@@ -83,25 +83,40 @@ export function getModuleAccess(
     0,
     Math.min(100, module.parameter_nilai ?? DEFAULT_REQUIRED_SCORE),
   );
-  const prerequisiteLevel = module.id_level > 1 ? module.id_level - 1 : null;
-  const prerequisiteModules = prerequisiteLevel
-    ? modules.filter((item) => item.id_level === prerequisiteLevel)
-    : [];
-  const prerequisiteProgress = progress.filter((item) =>
-    prerequisiteModules.some((moduleItem) => moduleItem.id_modul === item.id_modul),
+  const masteryScore = calculateMasteryScore(progress);
+
+  // Urutan bab ditentukan oleh id_modul (ascending), bukan id_level. Dengan
+  // begitu penambahan modul ke-7..20 dari dosen tetap tersusun berurutan.
+  const ordered = [...modules].sort((a, b) => a.id_modul - b.id_modul);
+  const index = ordered.findIndex((item) => item.id_modul === module.id_modul);
+
+  // Bab pertama (atau modul yang tidak ada di daftar) selalu terbuka.
+  if (index <= 0) {
+    return {
+      isUnlocked: true,
+      prerequisiteLevel: null,
+      masteryScore,
+      requiredScore,
+      reason: "Bab pertama perjalanan — siap dimulai.",
+    };
+  }
+
+  // Penguncian STRICTLY SEQUENTIAL: bab ini hanya terbuka bila bab tepat
+  // sebelumnya sudah selesai (lulus). Tidak peduli nilai/mastery bab lain.
+  const prerequisite = ordered[index - 1];
+  const isPrerequisiteDone = progress.some(
+    (item) => item.id_modul === prerequisite.id_modul && item.selesai,
   );
-  const masteryScore = calculateMasteryScore(prerequisiteProgress);
-  const hasPrerequisite = prerequisiteModules.length === 0 || prerequisiteProgress.some((item) => item.selesai);
-  const isUnlocked = module.id_level === 1 || (hasPrerequisite && masteryScore >= requiredScore);
+  const isUnlocked = isPrerequisiteDone;
 
   return {
     isUnlocked,
-    prerequisiteLevel,
+    prerequisiteLevel: prerequisite.id_level,
     masteryScore,
     requiredScore,
     reason: isUnlocked
-      ? "Modul terbuka berdasarkan penguasaan materi sebelumnya."
-      : `Selesaikan modul level ${prerequisiteLevel} dengan nilai minimal ${requiredScore}%.`,
+      ? "Bab sebelumnya sudah tuntas. Lanjutkan perjalananmu!"
+      : `Selesaikan Bab ${prerequisite.id_modul} terlebih dahulu untuk membuka bab ini.`,
   };
 }
 
@@ -132,15 +147,20 @@ type AdaptiveQuestion = {
 export function selectQuestionsForBktPlan<T extends AdaptiveQuestion>(
   questions: T[],
   plan: AdaptiveLearningPlan | null,
+  desiredCount?: number,
 ): T[] {
   if (questions.length === 0) return [];
 
   const shuffled = shuffleQuestions(questions);
   const total = shuffled.length;
+  // Bila dosen menetapkan jumlah soal (jumlah_soal_kuis), hormati angka itu
+  // (dibatasi total soal yang tersedia). Jika tidak, pakai heuristik lama.
   const count =
-    total <= 10
-      ? total
-      : Math.min(MAX_QUESTION_COUNT, Math.max(10, Math.ceil(total * 0.7)));
+    typeof desiredCount === "number" && Number.isFinite(desiredCount) && desiredCount > 0
+      ? Math.min(total, Math.max(1, Math.round(desiredCount)))
+      : total <= 10
+        ? total
+        : Math.min(MAX_QUESTION_COUNT, Math.max(10, Math.ceil(total * 0.7)));
   const target = plan?.nextLearningObject;
 
   if (!target || plan.learningObjects.length === 0) {

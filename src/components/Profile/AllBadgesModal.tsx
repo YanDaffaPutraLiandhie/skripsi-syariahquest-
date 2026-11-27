@@ -23,61 +23,61 @@ export default function AllBadgesModal({ isOpen, onClose, badges }: AllBadgesMod
   // Menggunakan createPortal agar modal benar-benar lepas dari kungkungan layout parent
   return createPortal(
     <div className="fixed inset-0 z-[99999] h-[100dvh] w-screen flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-[30px] w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        
+      <div className="animate-in zoom-in-95 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-[30px] border border-purple-500/40 bg-gradient-to-b from-[#221641] to-[#160f2d] shadow-[0_20px_60px_rgba(0,0,0,0.7)] duration-200">
+
         {/* HEADER MODAL */}
-        <div className="bg-[#5B5288] p-6 text-white flex items-center justify-between relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl transform translate-x-1/2 -translate-y-1/2"></div>
-          
-          <div className="flex items-center gap-3 relative z-10">
-            <div className="bg-white/20 p-3 rounded-2xl">
-              <Trophy className="w-8 h-8 text-yellow-400" />
+        <div className="relative flex items-center justify-between overflow-hidden border-b border-purple-500/30 bg-gradient-to-r from-[#5740a0] to-[#3a2a6b] p-6 text-white">
+          <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-[#ffc94a]/15 blur-2xl"></div>
+
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="rounded-2xl border border-[#ffc94a]/40 bg-[#ffc94a]/15 p-3">
+              <Trophy className="h-8 w-8 text-[#ffc94a]" />
             </div>
             <div>
               <h2 className="text-2xl font-black">Koleksi Badges</h2>
-              <p className="text-white/70 text-sm font-medium">
+              <p className="text-sm font-medium text-purple-200/80">
                 Kamu telah mengumpulkan {badges.length} pencapaian!
               </p>
             </div>
           </div>
 
-          <button 
+          <button
             onClick={onClose}
-            className="relative z-10 p-2 bg-white/10 hover:bg-white/20 rounded-xl transition-colors"
+            className="relative z-10 rounded-xl border border-purple-500/40 bg-[#1b1238] p-2 text-purple-200 transition-colors hover:bg-[#241748] hover:text-white"
           >
-            <X className="w-6 h-6" />
+            <X className="h-6 w-6" />
           </button>
         </div>
 
         {/* ISI MODAL (SCROLLABLE) */}
-        <div className="p-6 overflow-y-auto bg-gray-50 flex-1 no-scrollbar">
+        <div className="no-scrollbar flex-1 overflow-y-auto bg-[#140e28] p-6">
           {badges.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 opacity-50">
-              <Trophy className="w-16 h-16 mb-4 text-gray-400" />
-              <p className="font-bold text-lg text-gray-500">Belum ada Badge</p>
-              <p className="text-sm text-gray-400 text-center mt-2 max-w-xs">
+            <div className="flex flex-col items-center justify-center py-12 opacity-60">
+              <Trophy className="mb-4 h-16 w-16 text-purple-500" />
+              <p className="text-lg font-bold text-purple-200">Belum ada Badge</p>
+              <p className="mt-2 max-w-xs text-center text-sm text-purple-400">
                 Mainkan Arena dan selesaikan modul untuk mendapatkan badge pertamamu!
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {badges.map((badge) => (
-                <div 
-                  key={badge.id_badge} 
-                  className="bg-white border-2 border-purple-100 rounded-2xl p-4 flex flex-col items-center text-center shadow-sm hover:shadow-md hover:border-[#5B5288] transition-all group"
+                <div
+                  key={badge.id_badge}
+                  className="group flex flex-col items-center rounded-2xl border border-purple-500/30 bg-[#181133] p-4 text-center shadow-sm transition-all hover:border-[#ffc94a]/60 hover:shadow-[0_0_24px_rgba(255,201,74,0.15)]"
                 >
-                  <div className="w-20 h-20 bg-purple-100 rounded-full flex items-center justify-center p-2 mb-3 group-hover:scale-110 transition-transform">
-                    <img 
-                      src={badge.icon_url} 
-                      alt={badge.nama_badge} 
-                      className="w-full h-full object-contain drop-shadow-md"
+                  <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-full border border-[#ffc94a]/30 bg-[#ffc94a]/10 p-2 transition-transform group-hover:scale-110">
+                    <img
+                      src={badge.icon_url}
+                      alt={badge.nama_badge}
+                      className="h-full w-full object-contain drop-shadow-md"
                     />
                   </div>
-                  <h4 className="font-black text-[#5B5288] text-base">{badge.nama_badge}</h4>
-                  <p className="text-[10px] font-bold text-gray-400 mt-1 uppercase tracking-wider bg-gray-100 px-2 py-1 rounded-md">
+                  <h4 className="text-base font-black text-white">{badge.nama_badge}</h4>
+                  <p className="mt-1 rounded-md border border-purple-500/30 bg-purple-500/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-200">
                     {badge.jenis_syarat.replace('_', ' ')}
                   </p>
-                  <p className="text-xs text-gray-500 mt-2 font-medium line-clamp-2" title={badge.syarat}>
+                  <p className="mt-2 line-clamp-2 text-xs font-medium text-purple-300/70" title={badge.syarat}>
                     {badge.syarat}
                   </p>
                 </div>
@@ -87,10 +87,10 @@ export default function AllBadgesModal({ isOpen, onClose, badges }: AllBadgesMod
         </div>
 
         {/* FOOTER MODAL */}
-        <div className="p-4 bg-white border-t border-gray-100 flex justify-end">
-          <button 
+        <div className="flex justify-end border-t border-purple-500/25 bg-[#1b1238] p-4">
+          <button
             onClick={onClose}
-            className="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors"
+            className="rounded-xl border border-purple-500/40 bg-[#241748] px-6 py-2.5 font-bold text-purple-100 transition-colors hover:bg-[#2d1f52]"
           >
             Tutup
           </button>

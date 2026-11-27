@@ -2,6 +2,9 @@
 
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useGameAudio } from "@/hooks/useGameAudio";
+import { GameHUD } from "@/components/visual-novel";
+import { getPlayerLevel } from "@/lib/game/playerLevel";
 import Link from "next/link";
 import {
   Loader2,
@@ -10,32 +13,36 @@ import {
   Zap,
   RotateCcw,
   AlertCircle,
-  Medal,
-  Award,
   Crown,
   BookOpen,
+  Swords,
+  Map as MapIcon,
 } from "lucide-react";
 
 export default function LeaderboardPage() {
   const { profile } = useCurrentUser();
-  const { leaderboard, isLoading, error, refetch, myRankInfo } = useLeaderboard(profile?.idMahasiswa);
+  const { leaderboard, isLoading, error, refetch, myRankInfo } = useLeaderboard(
+    profile?.idMahasiswa,
+  );
+  const audio = useGameAudio({ bgmSrc: "/sounds/bgm-arena.mp3" });
 
   // Helper pembuat avatar kalau belum ada foto
   const getAvatar = (url?: string | null, name?: string | null) =>
-    url || `https://api.dicebear.com/7.x/micah/svg?seed=${name || "Mahasiswa"}&backgroundColor=transparent`;
+    url ||
+    `https://api.dicebear.com/7.x/micah/svg?seed=${name || "Mahasiswa"}&backgroundColor=transparent`;
 
-  // Loading Skeleton State
+  const levelInfo = getPlayerLevel(profile?.totalXp ?? 0);
+
+  // Loading State
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-5xl px-3 py-6 sm:px-4 sm:py-10">
-        <div className="relative mb-10 flex flex-col items-center overflow-hidden rounded-[24px] bg-gradient-to-br from-[#4a3f7a] to-[#2a224d] p-8 text-center text-white shadow-xl animate-pulse">
-          <div className="h-16 w-16 rounded-full bg-white/20 mb-4" />
-          <div className="h-8 w-48 rounded-xl bg-white/20 mb-2" />
-          <div className="h-4 w-64 rounded-xl bg-white/15" />
-        </div>
-        <div className="flex flex-col items-center justify-center py-16 gap-3">
-          <Loader2 className="w-10 h-10 text-[#5B5288] animate-spin" />
-          <p className="font-bold text-[#5B5288] text-sm">Menghitung Skor & Mempersiapkan Podium...</p>
+      <div className="mx-auto w-full max-w-5xl space-y-4 py-4">
+        <div className="h-36 animate-pulse rounded-3xl border border-purple-500/25 bg-[#181133]/80" />
+        <div className="flex flex-col items-center justify-center gap-3 py-16">
+          <Loader2 className="h-10 w-10 animate-spin text-[#ffc94a]" />
+          <p className="text-sm font-bold text-purple-200">
+            Menghitung Skor & Mempersiapkan Podium...
+          </p>
         </div>
       </div>
     );
@@ -44,16 +51,16 @@ export default function LeaderboardPage() {
   // Error State
   if (error) {
     return (
-      <div className="mx-auto w-full max-w-md px-4 py-20 text-center">
-        <div className="rounded-3xl border border-rose-200 bg-white p-8 shadow-sm">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+      <div className="mx-auto w-full max-w-md px-4 py-16 text-center">
+        <div className="rounded-3xl border border-rose-500/40 bg-[#1f1030] p-8">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-300">
             <AlertCircle className="h-8 w-8" />
           </div>
-          <h2 className="text-xl font-black text-slate-800 mb-2">Gagal Memuat Peringkat</h2>
-          <p className="text-sm text-slate-500 mb-6">{error}</p>
+          <h2 className="mb-2 text-xl font-black text-white">Gagal Memuat Peringkat</h2>
+          <p className="mb-6 text-sm text-purple-200/70">{error}</p>
           <button
             onClick={() => refetch()}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#5B5288] hover:bg-[#4A4172] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-6 py-2.5 text-sm font-black text-[#251a3d] shadow-md transition hover:brightness-110"
           >
             <RotateCcw className="h-4 w-4" />
             <span>Coba Lagi</span>
@@ -74,59 +81,102 @@ export default function LeaderboardPage() {
   const hasData = leaderboard.length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-3 py-6 relative z-10 sm:px-4 sm:py-10">
-      {/* JUDUL HALAMAN (GAMIFIED BANNER) */}
-      <div className="relative mb-8 flex flex-col items-center overflow-hidden rounded-[24px] bg-gradient-to-br from-[#4a3f7a] via-[#3d3466] to-[#2a224d] p-6 text-center shadow-lg shadow-[#3d3466]/25 sm:mb-12 sm:rounded-[28px] sm:p-8 lg:p-10">
-        <div className="absolute right-[28%] top-6 h-5 w-5 text-white/40">✨</div>
-        <div className="absolute right-[8%] top-10 h-4 w-4 text-[#f2c94c] animate-pulse">✨</div>
-        <div className="absolute left-[15%] top-12 h-6 w-6 text-white/20">🏆</div>
+    <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-5 py-2">
+      {/* ================= BANNER HALL OF FAME ================= */}
+      <div className="relative overflow-hidden rounded-3xl border border-purple-500/30 bg-gradient-to-br from-[#2a1d52] via-[#221641] to-[#1b1238] p-5 text-center shadow-[0_10px_30px_rgba(10,5,25,0.5)] sm:p-7">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#ffc94a]/12 blur-3xl" />
+        <div className="pointer-events-none absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
 
         <div className="relative z-10 flex flex-col items-center">
-          <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-white/10 shadow-xl backdrop-blur-sm sm:mb-4 sm:h-16 sm:w-16">
-            <Trophy className="h-7 w-7 text-[#FFC107] sm:h-8 sm:w-8" />
+          <div className="mb-3 inline-flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#ffc94a]/50 bg-[#ffc94a]/10 shadow-[0_0_28px_rgba(255,201,74,0.3)]">
+            <Trophy className="h-8 w-8 text-[#ffc94a]" />
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-black text-[#e2dcff] shadow-inner mb-2 border border-white/10">
-            <Sparkles className="h-3 w-3 text-amber-300" />
+
+          <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/15 px-3.5 py-1 text-[11px] font-black text-[#ffc94a]">
+            <Sparkles className="h-3 w-3" />
             Papan Peringkat Mahasiswa
           </span>
-          <h1 className="text-3xl font-black tracking-wide text-white sm:text-4xl">Hall of Fame</h1>
-          <p className="mt-2 max-w-md text-xs sm:text-sm font-medium leading-relaxed text-[#c9c3e6]">
-            Peringkat akumulasi poin XP mahasiswa Syariah-Quest berdasarkan aktivitas kuis, modul, dan evaluasi adaptif.
+
+          <h1 className="text-2xl font-black tracking-wide text-white sm:text-4xl">
+            Hall of Fame
+          </h1>
+
+          <p className="mt-2 max-w-md text-xs font-medium leading-relaxed text-purple-200/80 sm:text-sm">
+            Peringkat akumulasi poin XP mahasiswa Syariah-Quest berdasarkan aktivitas kuis,
+            modul, dan evaluasi adaptif.
           </p>
+
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <Link
+              href="/game/map"
+              className="flex items-center gap-1.5 rounded-xl border border-purple-400/40 bg-[#2b1f4d] px-3 py-2 text-[11px] font-black text-purple-100 transition hover:bg-[#382a63]"
+            >
+              <MapIcon className="h-3.5 w-3.5 text-[#ffc94a]" />
+              Peta Kota
+            </Link>
+            <Link
+              href="/mahasiswa/arena"
+              className="flex items-center gap-1.5 rounded-xl border border-purple-400/40 bg-[#2b1f4d] px-3 py-2 text-[11px] font-black text-purple-100 transition hover:bg-[#382a63]"
+            >
+              <Swords className="h-3.5 w-3.5 text-[#ffc94a]" />
+              Arena
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* STATUS RANK PEMAIN YANG SEDANG LOGIN (MY HUD CARD) */}
+      {/* ================= HUD PEMAIN ================= */}
+      <GameHUD
+        totalXp={profile?.totalXp ?? 0}
+        koin={profile?.totalPoin ?? 0}
+        chapterLabel={`Level ${levelInfo.level}`}
+        missionLabel={
+          myRankInfo
+            ? `Peringkat #${myRankInfo.rank} dari ${leaderboard.length} konsultan`
+            : "Peringkat belum tersedia"
+        }
+        progress={{
+          current: myRankInfo ? Math.max(0, leaderboard.length - myRankInfo.rank + 1) : 0,
+          total: Math.max(1, leaderboard.length),
+        }}
+        audio={audio}
+      />
+
+      {/* ================= KARTU PERINGKATKU ================= */}
       {profile?.idMahasiswa && myRankInfo && (
-        <div className="mb-8 rounded-2xl border border-amber-400/40 bg-gradient-to-r from-[#2e1d52] via-[#24173F] to-[#1a1230] p-4 text-white shadow-md">
+        <div className="rounded-2xl border border-[#ffc94a]/40 bg-gradient-to-r from-[#2e1d52] via-[#24173f] to-[#1a1230] p-4 shadow-[0_0_24px_rgba(255,201,74,0.12)]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-amber-400 bg-white/10">
+              <div className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-[#ffc94a] bg-[#2b1f4d]">
                 <img
                   src={getAvatar(profile.avatarUrl, profile.namaMahasiswa)}
                   alt="Avatar Anda"
-                  className="w-full h-full object-cover"
+                  className="h-full w-full object-cover"
                 />
               </div>
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
                   Peringkatmu Saat Ini
                 </span>
-                <h3 className="text-sm sm:text-base font-black text-white">{profile.namaMahasiswa}</h3>
+                <h3 className="text-sm font-black text-white sm:text-base">
+                  {profile.namaMahasiswa}
+                </h3>
               </div>
             </div>
 
             <div className="flex items-center gap-4 sm:gap-6">
               <div className="text-center">
-                <span className="text-[10px] text-purple-200 uppercase font-bold">Posisi</span>
-                <p className="text-lg sm:text-xl font-black text-amber-300">#{myRankInfo.rank}</p>
+                <span className="text-[10px] font-black uppercase text-purple-300/80">Posisi</span>
+                <p className="text-lg font-black text-[#ffc94a] sm:text-xl">
+                  #{myRankInfo.rank}
+                </p>
               </div>
 
               <div className="text-center">
-                <span className="text-[10px] text-purple-200 uppercase font-bold">Total XP</span>
-                <p className="text-lg sm:text-xl font-black text-emerald-400 flex items-center gap-1">
-                  <Zap className="h-4 w-4 fill-emerald-400" />
-                  {myRankInfo.total_xp}
+                <span className="text-[10px] font-black uppercase text-purple-300/80">Total XP</span>
+                <p className="flex items-center gap-1 text-lg font-black text-emerald-300 sm:text-xl">
+                  <Zap className="h-4 w-4 fill-emerald-300" />
+                  {myRankInfo.total_xp.toLocaleString("id-ID")}
                 </p>
               </div>
             </div>
@@ -134,19 +184,20 @@ export default function LeaderboardPage() {
         </div>
       )}
 
-      {/* JIKA DATA KOSONG */}
+      {/* ================= JIKA DATA KOSONG ================= */}
       {!hasData ? (
-        <div className="rounded-3xl border border-dashed border-gray-200 bg-white p-12 text-center shadow-sm">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+        <div className="rounded-3xl border border-dashed border-purple-500/30 bg-[#181133]/60 p-12 text-center">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ffc94a]/15 text-[#ffc94a]">
             <Trophy className="h-7 w-7" />
           </div>
-          <h3 className="text-lg font-black text-gray-800">Belum Ada Catatan Peringkat</h3>
-          <p className="mt-1 text-xs text-gray-500 max-w-sm mx-auto">
-            Jadilah mahasiswa pertama yang menyelesaikan kuis dan menempati puncak podium Hall of Fame!
+          <h3 className="text-lg font-black text-white">Belum Ada Catatan Peringkat</h3>
+          <p className="mx-auto mt-1 max-w-sm text-xs text-purple-200/70">
+            Jadilah mahasiswa pertama yang menyelesaikan kuis dan menempati puncak podium Hall of
+            Fame!
           </p>
           <Link
             href="/mahasiswa/modul"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#5B5288] hover:bg-[#4A4172] px-6 py-2.5 text-xs font-bold text-white shadow-md transition"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-6 py-2.5 text-xs font-black text-[#251a3d] shadow-md transition hover:brightness-110"
           >
             <BookOpen className="h-4 w-4" />
             <span>Mulai Pembelajaran Modul</span>
@@ -154,33 +205,33 @@ export default function LeaderboardPage() {
         </div>
       ) : (
         <>
-          {/* ARENA PODIUM TOP 3 */}
-          <div className="mb-10 grid grid-cols-3 items-end justify-center gap-2 sm:flex sm:gap-4 md:mb-16 md:gap-8">
+          {/* ================= PODIUM TOP 3 ================= */}
+          <div className="grid grid-cols-3 items-end justify-center gap-2 sm:flex sm:gap-4 md:gap-8">
             {/* JUARA 2 (KIRI) */}
             {rank2 ? (
               <div className="order-1 flex min-w-0 flex-col items-center sm:order-none">
                 <div className="relative mb-3">
-                  <div className="relative z-10 h-16 w-16 overflow-hidden rounded-full border-4 border-slate-300 bg-slate-100 shadow-xl sm:h-20 sm:w-20 md:h-24 md:w-24">
+                  <div className="relative z-10 h-16 w-16 overflow-hidden rounded-full border-4 border-slate-300/70 bg-[#2b1f4d] shadow-[0_0_18px_rgba(203,213,225,0.25)] sm:h-20 sm:w-20 md:h-24 md:w-24">
                     <img
                       src={getAvatar(rank2.avatar_url, rank2.nama_mahasiswa)}
                       alt={rank2.nama_mahasiswa}
-                      className="w-full h-full object-cover p-1"
+                      className="h-full w-full object-cover p-1"
                     />
                   </div>
-                  <div className="absolute -bottom-2.5 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-white bg-slate-400 px-2.5 py-0.5 text-[10px] font-black text-white shadow-md">
+                  <div className="absolute -bottom-2.5 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-[#160f2d] bg-slate-400 px-2.5 py-0.5 text-[10px] font-black text-slate-900 shadow-md">
                     #2
                   </div>
                 </div>
                 <div className="mb-2 w-full min-w-0 text-center">
-                  <p className="mx-auto w-full max-w-[88px] truncate text-xs font-bold text-[#5B5288] sm:max-w-[128px] sm:text-sm">
+                  <p className="mx-auto w-full max-w-[88px] truncate text-xs font-bold text-purple-100 sm:max-w-[128px] sm:text-sm">
                     {rank2.nama_mahasiswa}
                   </p>
-                  <p className="text-emerald-600 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-0.5">
-                    <Zap className="h-3 w-3 fill-emerald-600 shrink-0" />
-                    {rank2.total_xp} XP
+                  <p className="flex items-center justify-center gap-0.5 text-xs font-extrabold text-emerald-300 sm:text-sm">
+                    <Zap className="h-3 w-3 shrink-0 fill-emerald-300" />
+                    {rank2.total_xp.toLocaleString("id-ID")} XP
                   </p>
                 </div>
-                <div className="h-20 w-full max-w-[88px] rounded-t-2xl border border-slate-300 bg-gradient-to-t from-slate-300 to-slate-200 shadow-lg sm:h-24 sm:max-w-[128px] md:h-28 flex items-center justify-center text-slate-500 font-black text-sm">
+                <div className="flex h-20 w-full max-w-[88px] items-center justify-center rounded-t-2xl border border-slate-300/40 bg-gradient-to-t from-slate-600/60 to-slate-400/40 text-sm font-black text-slate-100 shadow-lg sm:h-24 sm:max-w-[128px] md:h-28">
                   2
                 </div>
               </div>
@@ -190,30 +241,30 @@ export default function LeaderboardPage() {
             {rank1 ? (
               <div className="order-2 z-10 flex min-w-0 flex-col items-center sm:order-none">
                 <div className="relative mb-3">
-                  <div className="absolute -top-5 left-1/2 z-30 -translate-x-1/2 text-3xl drop-shadow-md sm:-top-6 sm:text-4xl animate-bounce">
+                  <div className="absolute -top-5 left-1/2 z-30 -translate-x-1/2 animate-bounce text-3xl drop-shadow-[0_0_10px_rgba(255,201,74,0.7)] sm:-top-6 sm:text-4xl">
                     👑
                   </div>
-                  <div className="relative z-10 h-20 w-20 overflow-hidden rounded-full border-[5px] border-amber-400 bg-yellow-50 shadow-2xl sm:h-28 sm:w-28 md:h-32 md:w-32">
+                  <div className="relative z-10 h-20 w-20 overflow-hidden rounded-full border-[5px] border-[#ffc94a] bg-[#2b1f4d] shadow-[0_0_30px_rgba(255,201,74,0.45)] sm:h-28 sm:w-28 md:h-32 md:w-32">
                     <img
                       src={getAvatar(rank1.avatar_url, rank1.nama_mahasiswa)}
                       alt={rank1.nama_mahasiswa}
-                      className="w-full h-full object-cover p-1.5"
+                      className="h-full w-full object-cover p-1.5"
                     />
                   </div>
-                  <div className="absolute -bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-white bg-amber-400 px-3 py-0.5 text-xs font-black text-slate-900 shadow-md">
+                  <div className="absolute -bottom-3 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-[#160f2d] bg-gradient-to-r from-[#ffc94a] to-[#d99a1e] px-3 py-0.5 text-xs font-black text-[#2a1c0a] shadow-md">
                     #1
                   </div>
                 </div>
                 <div className="mb-2 w-full min-w-0 text-center">
-                  <p className="mx-auto w-full max-w-[100px] truncate text-xs font-black text-[#5B5288] sm:max-w-[160px] sm:text-base">
+                  <p className="mx-auto w-full max-w-[100px] truncate text-xs font-black text-white sm:max-w-[160px] sm:text-base">
                     {rank1.nama_mahasiswa}
                   </p>
-                  <p className="text-emerald-600 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-0.5">
-                    <Zap className="h-3 w-3 fill-emerald-600 shrink-0" />
-                    {rank1.total_xp} XP
+                  <p className="flex items-center justify-center gap-0.5 text-xs font-extrabold text-emerald-300 sm:text-sm">
+                    <Zap className="h-3 w-3 shrink-0 fill-emerald-300" />
+                    {rank1.total_xp.toLocaleString("id-ID")} XP
                   </p>
                 </div>
-                <div className="h-28 w-full max-w-[100px] rounded-t-2xl border border-amber-300 bg-gradient-to-t from-amber-400 to-yellow-300 shadow-xl sm:h-32 sm:max-w-[160px] md:h-40 flex items-center justify-center text-amber-900 font-black text-base">
+                <div className="flex h-28 w-full max-w-[100px] items-center justify-center rounded-t-2xl border border-[#ffc94a]/50 bg-gradient-to-t from-[#c99a1e]/70 to-[#ffc94a]/60 text-base font-black text-[#2a1c0a] shadow-[0_-4px_24px_rgba(255,201,74,0.25)] sm:h-32 sm:max-w-[160px] md:h-40">
                   1
                 </div>
               </div>
@@ -223,36 +274,37 @@ export default function LeaderboardPage() {
             {rank3 ? (
               <div className="order-3 flex min-w-0 flex-col items-center sm:order-none">
                 <div className="relative mb-3">
-                  <div className="relative z-10 h-16 w-16 overflow-hidden rounded-full border-4 border-amber-700/50 bg-orange-50 shadow-xl sm:h-20 sm:w-20 md:h-24 md:w-24">
+                  <div className="relative z-10 h-16 w-16 overflow-hidden rounded-full border-4 border-amber-700/70 bg-[#2b1f4d] shadow-[0_0_18px_rgba(180,83,9,0.3)] sm:h-20 sm:w-20 md:h-24 md:w-24">
                     <img
                       src={getAvatar(rank3.avatar_url, rank3.nama_mahasiswa)}
                       alt={rank3.nama_mahasiswa}
-                      className="w-full h-full object-cover p-1"
+                      className="h-full w-full object-cover p-1"
                     />
                   </div>
-                  <div className="absolute -bottom-2.5 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-white bg-amber-700 px-2.5 py-0.5 text-[10px] font-black text-white shadow-md">
+                  <div className="absolute -bottom-2.5 left-1/2 z-20 -translate-x-1/2 rounded-full border-2 border-[#160f2d] bg-amber-700 px-2.5 py-0.5 text-[10px] font-black text-white shadow-md">
                     #3
                   </div>
                 </div>
                 <div className="mb-2 w-full min-w-0 text-center">
-                  <p className="mx-auto w-full max-w-[88px] truncate text-xs font-bold text-[#5B5288] sm:max-w-[128px] sm:text-sm">
+                  <p className="mx-auto w-full max-w-[88px] truncate text-xs font-bold text-purple-100 sm:max-w-[128px] sm:text-sm">
                     {rank3.nama_mahasiswa}
                   </p>
-                  <p className="text-emerald-600 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-0.5">
-                    <Zap className="h-3 w-3 fill-emerald-600 shrink-0" />
-                    {rank3.total_xp} XP
+                  <p className="flex items-center justify-center gap-0.5 text-xs font-extrabold text-emerald-300 sm:text-sm">
+                    <Zap className="h-3 w-3 shrink-0 fill-emerald-300" />
+                    {rank3.total_xp.toLocaleString("id-ID")} XP
                   </p>
                 </div>
-                <div className="h-16 w-full max-w-[88px] rounded-t-2xl border border-amber-700/30 bg-gradient-to-t from-amber-600/70 to-amber-500/70 shadow-lg sm:h-20 sm:max-w-[128px] md:h-24 flex items-center justify-center text-amber-950 font-black text-sm">
+                <div className="flex h-16 w-full max-w-[88px] items-center justify-center rounded-t-2xl border border-amber-700/40 bg-gradient-to-t from-amber-800/60 to-amber-600/40 text-sm font-black text-amber-100 shadow-lg sm:h-20 sm:max-w-[128px] md:h-24">
                   3
                 </div>
               </div>
             ) : null}
           </div>
 
-          {/* DAFTAR PERINGKAT 4 DST */}
-          <div className="mx-auto flex w-full max-w-2xl flex-col gap-2.5">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 mb-1 px-2">
+          {/* ================= DAFTAR PERINGKAT 4+ ================= */}
+          <div className="mx-auto flex w-full max-w-2xl flex-col gap-2">
+            <h3 className="mb-1 flex items-center gap-2 px-2 text-[11px] font-black uppercase tracking-wider text-purple-300/80">
+              <Crown className="h-3.5 w-3.5 text-[#ffc94a]" />
               Daftar Penantang (Peringkat 4+)
             </h3>
             {rest.length > 0 ? (
@@ -261,42 +313,49 @@ export default function LeaderboardPage() {
                 return (
                   <div
                     key={player.id_mahasiswa}
-                    className={`flex min-w-0 items-center justify-between gap-2 rounded-2xl p-3.5 shadow-xs transition-all ${isMe
-                        ? "border-2 border-amber-400 bg-amber-50/60 shadow-sm"
-                        : "border border-gray-100 bg-white hover:border-gray-200 hover:shadow-sm"
-                      }`}
+                    className={`flex min-w-0 items-center justify-between gap-2 rounded-2xl p-3 transition-all ${
+                      isMe
+                        ? "border border-[#ffc94a]/50 bg-[#ffc94a]/10 shadow-[0_0_18px_rgba(255,201,74,0.12)]"
+                        : "border border-purple-500/25 bg-[#181133]/80 hover:border-purple-400/50"
+                    }`}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <span className="w-6 shrink-0 text-center text-xs font-black text-slate-400">
+                      <span className="w-7 shrink-0 text-center text-xs font-black text-purple-400">
                         #{player.rank}
                       </span>
-                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-gray-200 bg-slate-50">
+                      <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-purple-500/40 bg-[#2b1f4d]">
                         <img
                           src={getAvatar(player.avatar_url, player.nama_mahasiswa)}
                           alt={player.nama_mahasiswa}
-                          className="w-full h-full object-cover"
+                          className="h-full w-full object-cover"
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className={`truncate text-xs sm:text-sm font-bold ${isMe ? "text-amber-950" : "text-slate-800"}`}>
+                        <p
+                          className={`truncate text-xs font-bold sm:text-sm ${
+                            isMe ? "text-[#ffc94a]" : "text-purple-100"
+                          }`}
+                        >
                           {player.nama_mahasiswa}
                           {isMe && (
-                            <span className="ml-2 inline-block rounded-md bg-amber-400 px-1.5 py-0.2 text-[10px] font-black text-slate-900">
+                            <span className="ml-2 inline-block rounded-md bg-[#ffc94a] px-1.5 py-0.5 text-[10px] font-black text-[#2a1c0a]">
                               Kamu
                             </span>
                           )}
                         </p>
                       </div>
                     </div>
-                    <span className="shrink-0 rounded-xl bg-slate-50 border border-slate-100 px-3 py-1.5 text-xs font-black text-emerald-600 flex items-center gap-1">
-                      <Zap className="h-3 w-3 fill-emerald-600" />
-                      {player.total_xp} XP
+                    <span className="flex shrink-0 items-center gap-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-black text-emerald-300">
+                      <Zap className="h-3 w-3 fill-emerald-300" />
+                      {player.total_xp.toLocaleString("id-ID")} XP
                     </span>
                   </div>
                 );
               })
             ) : (
-              <p className="text-center text-xs text-gray-400 py-4">Belum ada penantang lainnya di daftar ini.</p>
+              <p className="py-4 text-center text-xs text-purple-300/60">
+                Belum ada penantang lainnya di daftar ini.
+              </p>
             )}
           </div>
         </>

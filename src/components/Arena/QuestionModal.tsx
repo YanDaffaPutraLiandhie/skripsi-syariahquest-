@@ -16,30 +16,37 @@ interface QuestionModalProps {
 
 export default function QuestionModal({ currentSoal, onAnswer }: QuestionModalProps) {
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-fade-in-up">
-      <div className="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl relative text-center border-4 border-red-100">
-        <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+    <div className="animate-fade-in-up fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+      <div className="relative w-full max-w-md rounded-3xl border-4 border-rose-500/40 bg-gradient-to-b from-[#221641] to-[#160f2d] p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
+        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full border-2 border-rose-500/40 bg-rose-500/15 shadow-inner">
           <span className="text-5xl">💣</span>
         </div>
-        
-        <h3 className="text-[#5B5288] text-2xl font-black mb-2 uppercase tracking-wide">Jawab & Selamatkan Diri!</h3>
-        <p className="text-gray-500 mb-6 font-medium text-sm">Benar = Maju 1 Langkah | Salah = Mundur 2 Langkah</p>
-        
-        <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 mb-8 text-left shadow-sm">
-          <p className="text-gray-800 font-bold mb-5 text-[15px] leading-relaxed">
+
+        <h3 className="mb-2 text-2xl font-black uppercase tracking-wide text-white">
+          Jawab &amp; Selamatkan Diri!
+        </h3>
+        <p className="mb-6 text-sm font-medium text-purple-200/80">
+          Benar = Maju 1 Langkah | Salah = Mundur 2 Langkah
+        </p>
+
+        <div className="mb-8 rounded-2xl border border-purple-500/30 bg-[#150f2a] p-6 text-left shadow-sm">
+          <p className="mb-5 text-[15px] font-bold leading-relaxed text-white">
             {currentSoal.soal}
           </p>
-          
+
           <div className="space-y-3">
             {currentSoal.jawaban?.map((opsi, index) => {
               const label = ["A", "B", "C", "D"][index] || "-";
               return (
-                <button 
-                  key={opsi.id_jawaban} 
-                  onClick={() => onAnswer(opsi.id_jawaban)} 
-                  className="w-full text-left px-5 py-3.5 rounded-xl border-2 border-gray-200 hover:border-[#39C936] hover:bg-green-50 hover:text-green-700 font-bold text-gray-500 transition-all shadow-sm"
+                <button
+                  key={opsi.id_jawaban}
+                  onClick={() => onAnswer(opsi.id_jawaban)}
+                  className="flex w-full items-start gap-3 rounded-xl border-2 border-purple-500/30 bg-[#1b1238] px-4 py-3.5 text-left text-sm font-bold text-purple-100 transition-all hover:border-emerald-400/70 hover:bg-emerald-500/15 hover:text-emerald-200"
                 >
-                  {label}. {opsi.jawaban}
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-purple-500/25 text-[11px] font-black text-[#ffc94a]">
+                    {label}
+                  </span>
+                  <span className="leading-snug">{opsi.jawaban}</span>
                 </button>
               );
             })}

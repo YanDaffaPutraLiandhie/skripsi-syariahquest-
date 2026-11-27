@@ -14,19 +14,19 @@ export default function GuideModal({ onClose }: { onClose: () => void }) {
   if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-[#5B5288] w-full max-w-[450px] rounded-3xl p-6 shadow-2xl relative animate-fade-in-up flex flex-col max-h-[90vh]">
-        
-        <button onClick={onClose} className="absolute top-4 right-4 text-red-500 bg-white rounded-lg p-1 hover:bg-red-50 transition-colors shadow-sm">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+      <div className="animate-fade-in-up relative flex max-h-[90vh] w-full max-w-[450px] flex-col rounded-3xl border border-purple-500/40 bg-[#221641] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.7)]">
+
+        <button onClick={onClose} className="absolute right-4 top-4 rounded-lg border border-rose-500/40 bg-rose-500/15 p-1 text-rose-300 shadow-sm transition-colors hover:bg-rose-500/25">
           <X className="w-5 h-5 font-bold" />
         </button>
 
-        <h2 className="text-2xl font-bold text-white text-center mb-6 mt-2">
+        <h2 className="mb-6 mt-2 text-center text-2xl font-bold text-white">
           Panduan Bermain
         </h2>
 
         {/* KONTEN PANDUAN MENGGUNAKAN IMAGE CUSTOM */}
-        <div className="overflow-y-auto no-scrollbar flex flex-col gap-3 pb-4">
+        <div className="no-scrollbar flex flex-col gap-3 overflow-y-auto pb-4">
           {[
             { img: "/images/guide-lempar.png", title: "Lempar & Melangkah", desc: "Tekan tombol ROLL saat giliranmu tiba. Bidakmu akan maju sesuai angka dadu." },
             { img: "/images/guide-jebakan.png", title: "Jebakan Kuis", desc: "Jika bidakmu berhenti di petak Bom, kamu wajib menjawab kuis!" },
@@ -36,13 +36,13 @@ export default function GuideModal({ onClose }: { onClose: () => void }) {
             { img: "/images/ramuan-pembeku.png", title: "Ramuan Waktu (50 Poin)", desc: "Ajaib! Memberikanmu 1 kali giliran ekstra secara instan." },
             { img: "/images/skill-tukar.png", title: "Jubah Teleportasi (70 Poin)", desc: "Menyalin posisi musuh yang berada paling depan. (Gagal jika kamu sudah di posisi terdepan)." },
           ].map((item, i) => (
-            <div key={i} className="bg-white rounded-xl p-4 flex gap-4 items-center shadow-sm">
-              <div className="w-12 h-12 flex-shrink-0 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-100 p-1">
-                <img src={item.img} alt={item.title} className="w-full h-full object-contain" />
+            <div key={i} className="flex items-center gap-4 rounded-xl border border-purple-500/25 bg-[#1b1238] p-4 shadow-sm">
+              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg border border-purple-500/30 bg-[#150f2a] p-1">
+                <img src={item.img} alt={item.title} className="h-full w-full object-contain" />
               </div>
               <div>
-                <h4 className="font-bold text-[#5B5288] text-sm">{item.title}</h4>
-                <p className="text-xs text-gray-500 leading-snug mt-1">{item.desc}</p>
+                <h4 className="text-sm font-bold text-[#ffc94a]">{item.title}</h4>
+                <p className="mt-1 text-xs leading-snug text-purple-200/80">{item.desc}</p>
               </div>
             </div>
           ))}

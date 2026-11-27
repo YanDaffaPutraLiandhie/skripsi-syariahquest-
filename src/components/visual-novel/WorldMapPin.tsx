@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -18,6 +18,10 @@ type Props = {
   onClick?: () => void;
   onMouseEnter?: () => void;
   className?: string;
+  /** Avatar karakter yang menunggu di lokasi tujuan (mis. Ahmad). */
+  waitingAvatarSrc?: string;
+  /** Label gelembung, mis. "Ahmad menunggumu di sini". */
+  waitingLabel?: string;
 };
 
 export default function WorldMapPin({
@@ -32,34 +36,63 @@ export default function WorldMapPin({
   onClick,
   onMouseEnter,
   className = "",
+  waitingAvatarSrc,
+  waitingLabel,
 }: Props) {
   const isLocked = status === "locked";
   const isCompleted = status === "completed";
-  const isActive = status === "active" || isSelected;
+  // Pin aktif (modul berikutnya) diberi aksen emas supaya menonjol di peta,
+  // terutama di ponsel yang labelnya disembunyikan.
+  const isNextMission = status === "active" && !isSelected;
 
   const innerContent = (
     <>
-      {/* Ripple Radar Wave for Active/Selected Pin */}
-      {!isLocked && (
-        <span
-          className={`absolute inset-0 rounded-full animate-ping opacity-35 pointer-events-none ${
-            isSelected ? "bg-[#ffc94a] duration-1000" : "bg-[#7858ca] duration-1500"
-          }`}
-        />
+      {/* Karakter yang menunggu di lokasi tujuan berikutnya — muncul di atas
+          pin modul aktif (baik terpilih maupun tidak) agar pemain tahu ke mana
+          harus pergi. */}
+      {status === "active" && waitingAvatarSrc && (
+        <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 flex -translate-x-1/2 flex-col items-center">
+          <div className="relative animate-bounce [animation-duration:2s]">
+            <img
+              src={waitingAvatarSrc}
+              alt=""
+              aria-hidden="true"
+              className="h-11 w-11 rounded-full border-2 border-[#ffc94a] bg-[#eee8ff] object-contain shadow-[0_0_18px_rgba(255,201,74,0.65)] sm:h-12 sm:w-12"
+            />
+            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-[#ffc94a] text-[9px] font-black text-[#251a3d] shadow">
+              !
+            </span>
+          </div>
+          {waitingLabel && (
+            <span className="mt-1 max-w-[6.5rem] truncate rounded-full border border-[#ffc94a]/70 bg-[#1b1238]/95 px-2 py-0.5 text-[7px] font-black leading-tight text-[#ffc94a] shadow-md sm:max-w-[8rem] sm:text-[8px]">
+              {waitingLabel}
+            </span>
+          )}
+        </div>
       )}
 
       {/* Pin Badge Circle */}
       <div
-        className={`relative flex items-center justify-center w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full border-2 transition-all duration-300 shadow-xl backdrop-blur-md ${
+        className={`relative flex items-center justify-center w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full border-2 transition-all duration-300 shadow-xl backdrop-blur-md ${
           isLocked
             ? "bg-[#1f173a]/90 border-purple-900/60 text-purple-400/40 shadow-purple-950/40"
             : isCompleted
             ? "bg-gradient-to-br from-emerald-500 to-teal-700 border-emerald-300 text-white shadow-[0_0_20px_rgba(16,185,129,0.7)] ring-2 ring-emerald-400/40"
             : isSelected
             ? "bg-gradient-to-br from-[#7858ca] via-[#6345b5] to-[#442c8d] border-[#ffc94a] text-white shadow-[0_0_25px_rgba(255,201,74,0.75)] ring-4 ring-[#ffc94a]/60 scale-105"
-            : "bg-gradient-to-br from-[#ffffff] to-[#ede5ff] border-[#7858ca] text-[#5740a0] shadow-[0_4px_16px_rgba(87,64,160,0.3)] group-hover:border-[#ffc94a] group-hover:text-[#7858ca]"
+            : isNextMission
+            ? "bg-gradient-to-br from-[#3a2a6b] to-[#241748] border-[#ffc94a] text-[#ffc94a] shadow-[0_0_18px_rgba(255,201,74,0.5)] ring-2 ring-[#ffc94a]/35 group-hover:scale-105"
+            : "bg-gradient-to-br from-[#3a2a6b] to-[#241748] border-[#7858ca] text-[#ffc94a] shadow-[0_4px_16px_rgba(87,64,160,0.4)] group-hover:border-[#ffc94a] group-hover:text-[#ffc94a]"
         }`}
       >
+        {/* Ripple radar hanya di lingkaran pin, bukan menutupi label. */}
+        {!isLocked && (
+          <span
+            className={`absolute inset-0 rounded-full animate-ping opacity-30 pointer-events-none ${
+              isSelected || isNextMission ? "bg-[#ffc94a]" : "bg-[#7858ca]"
+            }`}
+          />
+        )}
         {isLocked ? (
           <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-300/50" />
         ) : isCompleted ? (
@@ -79,18 +112,22 @@ export default function WorldMapPin({
         )}
       </div>
 
-      {/* Sleek Label Pill Box */}
+      {/* Label peta: di ponsel/tablet hanya pin yang sedang dipilih yang diberi
+          nama agar tidak saling menimpa; semua nama muncul sejak xl. Daftar
+          pintasan di bawah peta tetap menyebut semua lokasi. */}
       <div
-        className={`mt-1 sm:mt-1.5 px-2 sm:px-3 py-1 rounded-xl text-center shadow-xl backdrop-blur-md border transition-all whitespace-nowrap ${
+        className={`mt-1 px-1.5 py-0.5 rounded-lg text-center shadow-xl backdrop-blur-md border transition-all whitespace-nowrap xl:mt-1.5 xl:rounded-xl xl:px-3 xl:py-1 ${
+          isSelected ? "block" : "hidden xl:block"
+        } ${
           isLocked
             ? "bg-[#140e28]/90 border-purple-900/50 text-purple-300/50"
             : isSelected
-            ? "bg-gradient-to-r from-[#2a1d4f]/95 to-[#1c1339]/95 border-[#ffc94a] text-white shadow-[0_0_20px_rgba(255,201,74,0.35)] scale-105 ring-2 ring-[#ffc94a]/30"
-            : "bg-[#ffffff]/95 border-[#ded3f4] text-[#30274d] hover:bg-white group-hover:border-[#7858ca] group-hover:shadow-lg"
+            ? "bg-gradient-to-r from-[#2a1d4f]/95 to-[#1c1339]/95 border-[#ffc94a] text-white shadow-[0_0_20px_rgba(255,201,74,0.35)] ring-2 ring-[#ffc94a]/30"
+            : "bg-[#181133]/95 border-purple-500/35 text-purple-100 hover:bg-[#241748] group-hover:border-[#ffc94a]/60 group-hover:shadow-lg"
         }`}
       >
-        <p className="text-[10px] sm:text-xs font-black tracking-tight leading-tight flex items-center justify-center gap-1">
-          <span>{label}</span>
+        <p className="flex items-center justify-center gap-1 text-[9px] font-black leading-tight tracking-tight xl:text-xs">
+          <span className="max-w-[4.25rem] truncate xl:max-w-[7.5rem]">{label}</span>
           {!isLocked && (
             <ArrowRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#ffc94a] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
           )}
@@ -103,13 +140,21 @@ export default function WorldMapPin({
                 ? "text-purple-400/50"
                 : isSelected
                 ? "text-[#ffc94a]"
-                : "text-[#7858ca]"
+                : "text-purple-300/80"
             }`}
           >
             {sublabel}
           </p>
         )}
       </div>
+
+      {/* Penanda kecil di ponsel/tablet pengganti label: pin tujuan cerita
+          diberi nama singkat (avatar karakter sudah menjadi penanda utama). */}
+      {isNextMission && !waitingAvatarSrc && (
+        <span className="mt-1 max-w-[5.5rem] truncate rounded-full border border-[#ffc94a]/70 bg-[#1b1238]/95 px-1.5 py-0.5 text-[7px] font-black uppercase tracking-wider text-[#ffc94a] shadow-md xl:hidden">
+          Berikutnya
+        </span>
+      )}
     </>
   );
 
@@ -146,3 +191,4 @@ export default function WorldMapPin({
     </button>
   );
 }
+

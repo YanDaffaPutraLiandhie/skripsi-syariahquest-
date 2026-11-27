@@ -6,7 +6,10 @@ import JoinRoomModal from "@/components/Arena/JoinRoomModal";
 import ThemeCard from "@/components/Arena/ThemeCard";
 import { supabase } from "@/lib/supabase";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { Loader2 } from "lucide-react";
+import { useGameAudio } from "@/hooks/useGameAudio";
+import { GameHUD } from "@/components/visual-novel";
+import { getPlayerLevel } from "@/lib/game/playerLevel";
+import { Swords, Trophy } from "lucide-react";
 
 type GameTema = {
   id_game: number;
@@ -17,6 +20,8 @@ type GameTema = {
 
 export default function ArenaKelas() {
   const { profile } = useCurrentUser();
+  const audio = useGameAudio({ bgmSrc: "/sounds/bgm-arena.mp3" });
+  const levelInfo = getPlayerLevel(profile?.totalXp ?? 0);
 
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
@@ -158,9 +163,23 @@ export default function ArenaKelas() {
           </svg>
         </div>
       </div>
-      <div id="pilihan-tema" className="grid grid-cols-1 lg:grid-cols-3 gap-8 pt-4">
-        <div className="lg:col-span-2 flex flex-col">
-          <h3 className="text-2xl font-bold text-[#5B5288] mb-4">
+      {/* ============ HUD PEMAIN ARENA ============ */}
+      <GameHUD
+        totalXp={profile?.totalXp ?? 0}
+        koin={profile?.totalPoin ?? 0}
+        chapterLabel={`Level ${levelInfo.level}`}
+        missionLabel={`${stats.menang} kemenangan · ${stats.main} pertandingan`}
+        progress={{
+          current: stats.menang,
+          total: Math.max(1, stats.main || 1),
+        }}
+        audio={audio}
+      />
+
+      <div id="pilihan-tema" className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
+        <div className="flex flex-col lg:col-span-2">
+          <h3 className="mb-4 flex items-center gap-2 text-xl font-black text-white">
+            <Swords className="h-5 w-5 text-[#ffc94a]" />
             Pilihan Tema Papan
           </h3>
           <div
@@ -169,10 +188,10 @@ export default function ArenaKelas() {
             onMouseLeave={handleMouseLeave}
             onMouseUp={handleMouseUp}
             onMouseMove={handleMouseMove}
-            className={`flex gap-6 overflow-x-auto no-scrollbar pb-4 select-none ${isDragging ? "cursor-grabbing snap-none" : "cursor-grab snap-x"}`}
+            className={`no-scrollbar flex select-none gap-6 overflow-x-auto pb-4 ${isDragging ? "cursor-grabbing snap-none" : "cursor-grab snap-x"}`}
           >
             {isLoading ? (
-              <p className="text-gray-400 italic">Memuat tema permainan...</p>
+              <p className="text-sm font-bold italic text-purple-300">Memuat tema permainan...</p>
             ) : papanTema.length > 0 ? (
               papanTema.map((papan) => (
                 <div key={papan.id_game} className="snap-start pointer-events-auto">
@@ -186,25 +205,26 @@ export default function ArenaKelas() {
                 </div>
               ))
             ) : (
-              <p className="text-gray-400 italic">Belum ada tema permainan yang aktif.</p>
+              <p className="text-sm font-bold italic text-purple-300">Belum ada tema permainan yang aktif.</p>
             )}
           </div>
         </div>
         <div className="flex flex-col">
-          <h3 className="text-2xl font-bold text-[#5B5288] mb-4">
+          <h3 className="mb-4 flex items-center gap-2 text-xl font-black text-white">
+            <Trophy className="h-5 w-5 text-[#ffc94a]" />
             Statistik Pertempuran
           </h3>
-          <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 flex-1 flex flex-col items-center justify-center">
+          <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-purple-500/30 bg-[#181133]/80 p-8 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
             {isStatsLoading ? (
-              <div className="animate-pulse flex flex-col items-center gap-4">
-                <div className="w-40 h-40 rounded-full border-[20px] border-gray-100"></div>
-                <div className="w-24 h-4 bg-gray-100 rounded"></div>
+              <div className="flex animate-pulse flex-col items-center gap-4">
+                <div className="h-40 w-40 rounded-full border-[20px] border-purple-500/15"></div>
+                <div className="h-4 w-24 rounded bg-purple-500/20"></div>
               </div>
             ) : (
               <>
-                <div className="relative w-48 h-48 mb-6 flex items-center justify-center">
-                  <svg className="w-full h-full transform -rotate-90 drop-shadow-md" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r={radius} fill="transparent" stroke="#F3F4F6" strokeWidth="20" />
+                <div className="relative mb-6 flex h-48 w-48 items-center justify-center">
+                  <svg className="h-full w-full -rotate-90 transform drop-shadow-md" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r={radius} fill="transparent" stroke="#251c4a" strokeWidth="20" />
                     {totalStats > 0 && statsData.map((stat) => {
                       if (stat.value === 0) return null;
                       const strokeDasharray = `${(stat.value / totalStats) * circumference} ${circumference}`;
@@ -221,35 +241,35 @@ export default function ArenaKelas() {
                           strokeWidth="20"
                           strokeDasharray={strokeDasharray}
                           strokeDashoffset={strokeDashoffset}
-                          className="transition-all duration-300 cursor-pointer hover:stroke-[24px]"
+                          className="cursor-pointer transition-all duration-300 hover:stroke-[24px]"
                           onMouseEnter={() => setHoveredStat(stat)}
                           onMouseLeave={() => setHoveredStat(null)}
                         />
                       );
                     })}
                   </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
                     {hoveredStat ? (
                       <>
                         <span className="text-3xl font-black" style={{ color: hoveredStat.color }}>
                           {hoveredStat.value}
                         </span>
-                        <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider px-2">
+                        <span className="px-2 text-[10px] font-black uppercase tracking-wider text-purple-300/80">
                           {hoveredStat.label}
                         </span>
                       </>
                     ) : totalStats === 0 ? (
-                      <span className="text-xs font-bold text-gray-400">
+                      <span className="text-xs font-bold text-purple-400">
                         Belum <br /> Pernah Main
                       </span>
                     ) : (
-                      <span className="text-xs font-bold text-gray-400">
+                      <span className="text-xs font-bold text-purple-400">
                         Arahkan <br /> Mouse
                       </span>
                     )}
                   </div>
                 </div>
-                <div className="flex flex-wrap justify-center gap-4 w-full">
+                <div className="flex w-full flex-wrap justify-center gap-4">
                   {statsData.map((stat) => (
                     <div
                       key={`legend-${stat.id}`}
@@ -257,8 +277,8 @@ export default function ArenaKelas() {
                       onMouseEnter={() => stat.value > 0 && setHoveredStat(stat)}
                       onMouseLeave={() => setHoveredStat(null)}
                     >
-                      <span className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: stat.color }}></span>
-                      <span className="text-xs font-bold text-gray-500">{stat.label}</span>
+                      <span className="h-3 w-3 rounded-full shadow-sm" style={{ backgroundColor: stat.color }}></span>
+                      <span className="text-xs font-bold text-purple-200/80">{stat.label}</span>
                     </div>
                   ))}
                 </div>

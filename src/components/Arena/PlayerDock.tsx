@@ -40,7 +40,7 @@ export default function PlayerDock({
 
         <button
           onClick={onToggleSkills}
-          className="w-14 h-14 lg:w-16 lg:h-16 bg-[#5B5288] rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition-transform p-3 relative z-10"
+          className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border border-[#ffc94a]/40 bg-gradient-to-br from-[#5740a0] to-[#3a2a6b] p-3 shadow-[0_6px_20px_rgba(120,88,202,0.45)] transition-transform hover:scale-105 lg:h-16 lg:w-16"
         >
           <img
             src="/images/icon-pedang.png"
@@ -50,7 +50,7 @@ export default function PlayerDock({
         </button>
       </div>
 
-      <div className="bg-white px-3 lg:px-4 py-2 lg:py-3 rounded-2xl shadow-lg border border-gray-100 flex gap-2">
+      <div className="flex gap-2 rounded-2xl border border-purple-500/30 bg-[#1b1238]/85 px-3 py-2 shadow-[0_10px_30px_rgba(8,4,18,0.45)] backdrop-blur-sm lg:px-4 lg:py-3">
         {activePlayers.map((player) => {
           const finalAvatarUrl = player.avatarUrl || `https://api.dicebear.com/7.x/micah/svg?seed=${encodeURIComponent(player.name)}`;
 
@@ -58,9 +58,11 @@ export default function PlayerDock({
             <div
               key={player.id}
               title={player.name}
-              className={`w-10 h-10 xl:w-12 xl:h-12 bg-blue-100 rounded-full overflow-hidden border-2 ${
-                player.isMe ? "border-[#39C936]" : "border-transparent"
-              } relative group cursor-pointer`}
+              className={`group relative h-10 w-10 cursor-pointer overflow-hidden rounded-full bg-[#2b1f4d] border-2 xl:h-12 xl:w-12 ${
+                player.isMe
+                  ? "border-[#39C936] shadow-[0_0_14px_rgba(57,201,54,0.55)]"
+                  : "border-purple-500/40"
+              }`}
             >
               <img
                 src={finalAvatarUrl}
