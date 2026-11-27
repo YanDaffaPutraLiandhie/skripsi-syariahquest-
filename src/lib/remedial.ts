@@ -14,7 +14,7 @@ import {
 import {
   getMateriRemedialDariSoalSalah,
   type MateriRemedialLO,
-} from "@/lib/remedialChunk";
+} from "@/lib/RemedialChunk";
 
 /** Standar lulus modul jika kolom parameter_nilai kosong. */
 export const DEFAULT_PASS_SCORE = 80;

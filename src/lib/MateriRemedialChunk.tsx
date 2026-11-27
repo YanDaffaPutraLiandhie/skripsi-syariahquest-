@@ -4,7 +4,7 @@
 // Menampilkan materi remedial dari potongan materi dosen, dikelompokkan per LO,
 // dan hanya untuk soal yang DIJAWAB SALAH. Teks tampil sebagai paragraf, bukan poin.
 import { Brain, XCircle } from "lucide-react";
-import type { MateriRemedialLO } from "@/lib/remedialChunk";
+import type { MateriRemedialLO } from "@/lib/RemedialChunk";
 
 type Props = {
   materi: MateriRemedialLO[];
