@@ -42,9 +42,9 @@ export default function CharacterSprite({
 
   const spotlightContainerClasses =
     spotlight === "active"
-      ? "z-20 opacity-100 scale-[1.06] sm:scale-[1.07]"
+      ? "z-20 opacity-100 scale-[1.04] sm:scale-[1.05]"
       : spotlight === "dim"
-        ? "z-10 opacity-65 scale-[0.93]"
+        ? "z-10 opacity-60 scale-[0.94]"
         : "z-10 opacity-100 scale-100";
 
   const spotlightFilterClasses =
@@ -69,7 +69,7 @@ export default function CharacterSprite({
   return (
     <div
       className={`absolute bottom-0 ${posClasses[position]} h-full ${
-        isHalfBody ? "" : "max-h-[760px] max-w-[95%] sm:max-w-[60%]"
+        isHalfBody ? "pt-2 sm:pt-3" : "max-h-[760px] max-w-[95%] sm:max-w-[60%]"
       } pointer-events-none flex origin-bottom flex-col items-center justify-end transition-all duration-300 ${spotlightContainerClasses} ${className}`}
     >
       {/* Sorotan lembut di belakang karakter yang sedang berbicara */}
@@ -80,14 +80,14 @@ export default function CharacterSprite({
         />
       )}
 
-      {/* Character Sprite Image — responsive height via className prop */}
+      {/* Character Sprite Image — setengah badan ke atas (pinggang ke atas) */}
       {isHalfBody ? (
-        <div className="relative flex h-full w-[145%] items-start justify-center overflow-hidden sm:w-[140%]">
+        <div className="relative flex h-[92%] max-h-[540px] w-[145%] items-start justify-center overflow-hidden sm:w-[140%]">
           <img
             src={src}
             alt={alt}
             data-expression={expression}
-            className={`h-full w-auto max-w-none transition-[filter] duration-300 object-contain ${spotlightFilterClasses} ${expressionClasses[expression]}`}
+            className={`h-[200%] w-auto max-w-none transition-[filter] duration-300 [@media(max-height:540px)]:h-[225%] ${spotlightFilterClasses} ${expressionClasses[expression]}`}
             style={{ imageRendering: "auto" }}
           />
         </div>

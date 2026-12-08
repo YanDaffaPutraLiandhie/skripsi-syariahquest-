@@ -944,17 +944,12 @@ export default function VisualNovelGame({
       </div>
 
       {/* ========================================================
-          2. PANGGUNG KARAKTER (SPRITE STAGE) - Responsive positioning
+          2. PANGGUNG KARAKTER — setengah badan ke atas, seragam dengan semua VN
       ======================================================== */}
       <div
-        className={`pointer-events-none relative z-10 mx-auto w-full max-w-6xl flex-1 overflow-hidden flex items-end justify-center ${
+        className={`pointer-events-none relative z-10 mx-auto -mb-7 min-h-0 w-full max-w-5xl flex-1 overflow-hidden sm:-mb-9 [@media(max-height:540px)]:-mb-5 ${
           flash === "wrong" ? "animate-hit" : ""
         }`}
-        style={{
-          // HP Portrait: bottom 34dvh, height 56dvh
-          // HP Landscape (max-h-500px): bottom 30dvh, height 72dvh
-          // Desktop: bottom 26dvh, height 75dvh
-        }}
       >
         {/* Karakter Tambahan — figuran latar (kelas, masjid, keramaian) */}
         {showClient && extraChars.map((ec, idx) => {
@@ -966,11 +961,11 @@ export default function VisualNovelGame({
               className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[26%] flex-col items-center justify-end transition-all duration-500 sm:w-[22%] ${extraSpotClass}`}
               aria-hidden="true"
             >
-              <div className="relative flex h-full max-h-[460px] w-[140%] items-start justify-center overflow-hidden">
+              <div className="relative flex h-[92%] max-h-[460px] w-[140%] items-start justify-center overflow-hidden">
                 <img
                   src={ecSrc}
                   alt={ec.name}
-                  className="h-[195%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[235%]"
+                  className="h-[200%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[225%]"
                   style={{ imageRendering: "auto" }}
                 />
               </div>
@@ -989,7 +984,6 @@ export default function VisualNovelGame({
             spotlight={clientSpotlight}
             expression={clientExpression}
             portraitSrc={getExpressionPortraitSrc(clientCharacterId, clientExpression)}
-            className="h-[56dvh] [@media(max-height:500px)]:h-[72dvh] lg:h-[75dvh] w-auto object-contain"
           />
         )}
 
@@ -1003,7 +997,6 @@ export default function VisualNovelGame({
           spotlight={mentorSpotlight}
           expression={mentorExpression}
           portraitSrc={getExpressionPortraitSrc(mentorCharacterId, mentorExpression)}
-          className="h-[56dvh] [@media(max-height:500px)]:h-[72dvh] lg:h-[75dvh] w-auto object-contain"
         />
       </div>
 
