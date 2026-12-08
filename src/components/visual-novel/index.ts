@@ -16,3 +16,4 @@ export { default as PauseMenu } from "./PauseMenu";
 export { default as MissionResultPanel } from "./MissionResultPanel";
 export type { MissionResultData } from "./MissionResultPanel";
 export { default as StoryBriefing } from "./StoryBriefing";
+export { default as VnDialogCard } from "./VnDialogCard";

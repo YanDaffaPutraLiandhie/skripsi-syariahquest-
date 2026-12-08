@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, useRef, Suspense } from "react";
 import { createPortal } from "react-dom";
@@ -7,6 +7,12 @@ import Link from "next/link";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useGameAudio } from "@/hooks/useGameAudio";
 import { supabase } from "@/lib/supabase";
+import {
+  DEFAULT_MENTOR,
+  getMentorByAvatar,
+  getMentorCharacterId,
+  getSelectedMentor,
+} from "@/constants/mentors";
 import {
   getCharacter,
   getExpressionPortraitSrc,
@@ -26,10 +32,8 @@ import {
   type ModulState,
 } from "@/lib/remedial";
 import {
-  VisualNovelScene,
   CharacterSprite,
-  DialogueBox,
-  ChoiceButton,
+  VnDialogCard,
   GameHUD,
   PauseMenu,
   MissionResultPanel,
@@ -41,9 +45,9 @@ import {
   BookOpen,
   Brain,
   ArrowLeft,
+  ArrowRight,
   RefreshCw,
   Heart,
-  Zap,
   Flame,
   CheckCircle2,
   XCircle,
@@ -154,16 +158,21 @@ function GamePageContent() {
   const keyboardHandlerRef = useRef<((e: KeyboardEvent) => void) | null>(null);
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Ambil Avatar Tersimpan
+  // Ambil Avatar Tersimpan (prioritaskan foto profil / pilihan mentor login, default pengajar laki-laki)
   useEffect(() => {
+    const fromProfile = getMentorByAvatar(profile?.avatarUrl);
+    if (fromProfile) {
+      setAvatar(getMentorCharacterId(fromProfile.id));
+      return;
+    }
     if (profile?.authUserId) {
       const saved = localStorage.getItem(`${AVATAR_KEY}_${profile.authUserId}`) as CharacterId | null;
       if (saved) {
         setAvatar(saved);
-      } else {
-        setAvatar("teacher_female"); // default Aisyah
+        return;
       }
     }
+    setAvatar(getMentorCharacterId(getSelectedMentor().id || DEFAULT_MENTOR.id));
   }, [profile]);
 
   // Muat Modul, Gate Materi, Remedial, dan Bank Soal Aktual dari Supabase
@@ -434,8 +443,8 @@ function GamePageContent() {
   }
 
   // Karakter & Dialog Data
-  const teacher = getCharacter(avatar || "teacher_female");
-  const teacherName = teacher?.name || "Aisyah (Mentor Konsultan)";
+  const teacher = getCharacter(avatar || "teacher_male");
+  const teacherName = teacher?.name || "Ustadz Rayhan (Mentor Fiqih)";
   const playerName = profile.namaMahasiswa || "Mahasiswa";
   const currentQ = questions[currentQuestionIndex];
 
@@ -682,23 +691,132 @@ function GamePageContent() {
 
   const passGrade = activeModul?.parameter_nilai ?? DEFAULT_PASS_SCORE;
 
+  const kepuasanMeterSlot = (
+    <div
+      key={`meter-${hitTick}`}
+      className={`rounded-2xl border border-purple-500/40 bg-[#0d0820]/90 px-3.5 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5 ${
+        flash === "wrong" ? "animate-hit" : ""
+      }`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <Heart
+            className={`h-3.5 w-3.5 shrink-0 ${
+              satisfaction >= 67 ? "text-rose-400" : satisfaction >= 34 ? "text-amber-400" : "text-rose-500"
+            }`}
+            aria-hidden="true"
+          />
+          <span className="truncate text-[10px] font-black uppercase tracking-wider text-purple-100 sm:text-[11px]">
+            Kepuasan Klien
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-0.5">
+            {Array.from({ length: MAX_HEARTS }).map((_, idx) => (
+              <Heart
+                key={idx}
+                aria-hidden="true"
+                className={`h-3 w-3 transition-all ${
+                  idx < hearts ? "fill-rose-500 text-rose-400" : "fill-transparent text-purple-500/40"
+                }`}
+              />
+            ))}
+          </div>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
+              satisfaction >= 67
+                ? "bg-emerald-400/15 text-emerald-300"
+                : satisfaction >= 34
+                  ? "bg-amber-400/15 text-amber-300"
+                  : "bg-rose-400/15 text-rose-300"
+            }`}
+          >
+            {satisfaction}%
+          </span>
+        </div>
+      </div>
+      <div className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-slate-950/90">
+        <div
+          className="h-full rounded-full transition-all duration-700 ease-out"
+          style={{
+            width: `${satisfaction}%`,
+            background:
+              satisfaction >= 67
+                ? "linear-gradient(90deg,#16a34a,#4ade80)"
+                : satisfaction >= 34
+                  ? "linear-gradient(90deg,#d97706,#fbbf24)"
+                  : "linear-gradient(90deg,#dc2626,#fb7185)",
+          }}
+        />
+      </div>
+      {damagePopup && (
+        <span className="animate-float-up absolute right-3 top-1 text-xs font-black text-rose-400">
+          {damagePopup}
+        </span>
+      )}
+    </div>
+  );
+
   const gameScreen = (
     <div
       role={isQuizActive && isPortalReady ? "dialog" : undefined}
       aria-modal={isQuizActive && isPortalReady ? true : undefined}
       aria-label={isQuizActive && isPortalReady ? "Visual Novel Kuis" : undefined}
-      className={`min-h-screen bg-[#140e28] text-white p-3 sm:p-6 flex flex-col justify-between mx-auto ${
-        isQuizActive && isPortalReady
-          ? "fixed inset-0 z-[10000] h-[100dvh] w-screen max-w-none overflow-y-auto"
-          : "max-w-5xl"
+      className={`relative flex w-full flex-col select-none text-white ${
+        phase === "result"
+          ? `min-h-screen justify-between bg-[#140e28] p-3 sm:p-6 mx-auto ${
+              isQuizActive && isPortalReady
+                ? "fixed inset-0 z-[10000] h-[100dvh] w-screen max-w-none overflow-y-auto"
+                : "max-w-5xl"
+            }`
+          : `${
+              isQuizActive && isPortalReady
+                ? "fixed inset-0 z-[10000] h-[100dvh] w-screen"
+                : "h-[calc(100dvh-96px)] min-h-[460px] rounded-3xl border-2 border-purple-500/40 shadow-2xl"
+            } justify-end overflow-hidden bg-[#0b0618]`
       }`}
     >
+      {phase !== "result" && (
+        <>
+          <img
+            src={sceneBackground}
+            alt="Latar Visual Novel Syariah Quest"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-50 brightness-[1.0] contrast-[1.06]"
+            style={{ imageRendering: "auto" }}
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0618] via-[#0b0618]/75 to-[#0b0618]/35" />
+
+          {flash && (
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 z-20 ${
+                flash === "correct" ? "animate-flash-correct" : "animate-flash-wrong"
+              }`}
+            />
+          )}
+
+          {(phase === "narration" || phase === "question") && (
+            <div
+              key={`wipe-${currentQuestionIndex}-${phase}`}
+              aria-hidden="true"
+              className="animate-scene-wipe pointer-events-none absolute inset-0 z-20"
+            />
+          )}
+        </>
+      )}
+
       {/* ======================= HUD ======================= */}
-      <div className="mb-3 flex flex-col gap-2">
+      <div
+        className={
+          phase === "result"
+            ? "mb-3 flex flex-col gap-2"
+            : "relative z-30 shrink-0 px-3 pt-2.5 lg:px-5 lg:pt-4 [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:pt-1.5"
+        }
+      >
         <div className="flex items-center gap-2">
           <Link
             href="/game/map"
-            className="flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-500/30 bg-[#21173d] px-2.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#2d1f52] sm:px-3"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl border border-purple-500/30 bg-[#21173d]/90 px-2.5 py-1.5 text-xs font-bold text-white backdrop-blur-md transition hover:bg-[#2d1f52] sm:px-3"
           >
             <ArrowLeft className="h-4 w-4 text-[#ffc94a]" />
             <span className="hidden sm:inline">Peta Kota</span>
@@ -739,7 +857,7 @@ function GamePageContent() {
               chapterTitle: moduleArc?.chapterTitle ?? activeModul?.nama_modul ?? "Misi",
               mentorName: teacherName,
               mentorPortraitSrc: getExpressionPortraitSrc(
-                avatar || "teacher_female",
+                avatar || "teacher_male",
                 finalResult.lulus ? "happy" : "thinking",
               ),
               message: finalResult.lulus
@@ -768,264 +886,257 @@ function GamePageContent() {
           </div>
         </div>
       ) : (
-        /* ======================= PANGGUNG VN ======================= */
-        <VisualNovelScene
-          backgroundSrc={sceneBackground}
-          locationLabel={moduleArc?.chapterTitle?.toUpperCase() ?? "KAMPUS MADANI"}
-          sceneCaption={`ADEGAN 0${Math.min(currentQuestionIndex + 1, 9)} • STUDI KASUS`}
-          className="flex-1"
-          heightMode={phase === "question" ? "tall" : "normal"}
-        >
-          {/* Efek kilat benar / salah */}
-          {flash && (
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 z-30 ${
-                flash === "correct" ? "animate-flash-correct" : "animate-flash-wrong"
-              }`}
-            />
-          )}
-
-          {/* Transisi adegan saat kasus baru dimulai */}
-          {(phase === "narration" || phase === "question") && (
-            <div
-              key={`wipe-${currentQuestionIndex}`}
-              aria-hidden="true"
-              className="animate-scene-wipe pointer-events-none absolute inset-0 z-40"
-            />
-          )}
-
-          {/* Sprite Karakter Siswa & Mentor Pengajar */}
-          {phase === "intro" ? (
-            <CharacterSprite
-              src={getExpressionSrc(avatar, teacherExpression)}
-              alt={teacherName}
-              name={teacherName}
-              position="center"
-              expression={teacherExpression}
-              portraitSrc={getExpressionPortraitSrc(avatar || "teacher_female", teacherExpression)}
-            />
-          ) : (
-            <div
-              key={`stage-${hitTick}`}
-              className={`pointer-events-none absolute inset-0 ${
-                flash === "wrong" ? "animate-hit" : ""
-              }`}
-            >
-              {/* Karakter Klien (Kiri) — arc-based */}
-              <CharacterSprite
-                src={clientAvatarSrc}
-                alt={clientDisplayName}
-                name={clientDisplayName}
-                position="left"
-                expression={clientExpression}
-                portraitSrc={getExpressionPortraitSrc(clientCharId as CharacterId, clientExpression)}
-              />
-
-              {/* Karakter Figuran Latar — kelas, masjid, keramaian */}
-              {extraCharsGame.map((ec, idx) => (
-                <CharacterSprite
-                  key={ec.characterId + idx}
-                  src={clientCharacterSrcMap[ec.characterId] ?? "/game/student-1.png"}
-                  alt={ec.name}
-                  position="left"
-                  expression="normal"
-                  className={`pointer-events-none opacity-50 saturate-[0.65] brightness-[0.7] blur-[0.4px] h-[75%] ${EXTRA_POS_GAME[idx] ?? "left-[42%]"} !left-auto`}
-                />
-              ))}
-
-              {/* Karakter Mentor Pengajar (Kanan) */}
+        /* ======================= PANGGUNG VN SERAGAM ======================= */
+        <>
+          <div
+            key={`stage-${hitTick}`}
+            className={`pointer-events-none relative z-10 mx-auto -mb-7 min-h-0 w-full max-w-5xl flex-1 overflow-hidden sm:-mb-9 [@media(max-height:540px)]:-mb-5 ${
+              flash === "wrong" ? "animate-hit" : ""
+            }`}
+          >
+            {phase === "intro" ? (
               <CharacterSprite
                 src={getExpressionSrc(avatar, teacherExpression)}
                 alt={teacherName}
                 name={teacherName}
-                position="right"
+                position="center"
+                framing="half"
+                spotlight="active"
                 expression={teacherExpression}
-                portraitSrc={getExpressionPortraitSrc(avatar || "teacher_female", teacherExpression)}
+                portraitSrc={getExpressionPortraitSrc(avatar || "teacher_male", teacherExpression)}
               />
-            </div>
-          )}
-
-          {/* Panel Bawah: Dialog + Choices + Meter Kepuasan */}
-          <div className="absolute inset-x-3 bottom-3 z-20 sm:inset-x-4 sm:bottom-4 flex flex-col gap-2">
-            {/* Meter kepuasan / nyawa — di atas DialogueBox */}
-            {phase !== "intro" && (
-              <div
-                key={`meter-${hitTick}`}
-                className={`relative flex items-center gap-2 rounded-xl border border-purple-300/20 bg-[#17102f]/90 px-3 py-1.5 backdrop-blur-md ${
-                  flash === "wrong" ? "animate-hit" : ""
-                }`}
-              >
-                <Heart
-                  className={`h-4 w-4 shrink-0 ${
-                    satisfaction >= 67 ? "text-rose-400" : satisfaction >= 34 ? "text-amber-400" : "text-rose-500"
-                  }`}
-                />
-                <span className="shrink-0 text-[11px] font-black text-purple-100">Kepuasan Klien</span>
-                <div className="relative flex-1 h-2.5 overflow-hidden rounded-full bg-slate-950/80">
-                  <div
-                    className="h-full rounded-full transition-all duration-700"
-                    style={{
-                      width: `${satisfaction}%`,
-                      background:
-                        satisfaction >= 67
-                          ? "linear-gradient(90deg,#16a34a,#4ade80)"
-                          : satisfaction >= 34
-                            ? "linear-gradient(90deg,#d97706,#fbbf24)"
-                            : "linear-gradient(90deg,#dc2626,#fb7185)",
-                    }}
-                  />
-                </div>
-                <div className="flex shrink-0 items-center gap-0.5">
-                  {Array.from({ length: MAX_HEARTS }).map((_, idx) => (
-                    <Heart
-                      key={idx}
+            ) : (
+              <>
+                {extraCharsGame.map((ec, idx) => {
+                  const ecSrc = clientCharacterSrcMap[ec.characterId] ?? "/game/student-1.png";
+                  const ecPos = EXTRA_POS_GAME[idx] ?? "left-[42%]";
+                  return (
+                    <div
+                      key={ec.characterId + idx}
+                      className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[26%] flex-col items-center justify-end opacity-40 saturate-[0.65] brightness-[0.72] blur-[0.5px] transition-all duration-500 sm:w-[22%]`}
                       aria-hidden="true"
-                      className={`h-3 w-3 transition-all ${
-                        idx < hearts ? "fill-rose-500 text-rose-400" : "fill-transparent text-purple-500/40"
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span
-                  className={`text-xs font-black tabular-nums ${
-                    satisfaction >= 67 ? "text-emerald-300" : satisfaction >= 34 ? "text-amber-300" : "text-rose-300"
-                  }`}
-                >
-                  {satisfaction}%
-                </span>
-                {damagePopup && (
-                  <span className="animate-float-up absolute right-3 top-0 text-sm font-black text-rose-400">
-                    {damagePopup}
-                  </span>
-                )}
-              </div>
-            )}
+                    >
+                      <div className="relative flex h-full max-h-[460px] w-[140%] items-start justify-center overflow-hidden">
+                        <img
+                          src={ecSrc}
+                          alt={ec.name}
+                          className="h-[195%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[165%]"
+                          style={{ imageRendering: "auto" }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
 
-            {/* Narasi — teks latar cerita sebelum soal */}
-            {phase === "narration" && (
-              <div key={`narration-${currentQuestionIndex}`} className="animate-fade-in">
-                <DialogueBox
-                  speaker="— Narasi —"
-                  text={dialogText}
-                  showNextButton={true}
-                  nextLabel="Lihat Pertanyaan →"
-                  speakerPortrait={getExpressionPortraitSrc(avatar || "teacher_female", "normal")}
-                  speakerExpression="normal"
-                  onNext={() => setPhase("question")}
+                <CharacterSprite
+                  src={clientAvatarSrc}
+                  alt={clientDisplayName}
+                  name={clientDisplayName}
+                  position="left"
+                  framing="half"
+                  spotlight={phase === "narration" ? "neutral" : "active"}
+                  expression={clientExpression}
+                  portraitSrc={getExpressionPortraitSrc(clientCharId as CharacterId, clientExpression)}
                 />
-              </div>
-            )}
 
-            {/* Kotak Dialog — tampil di intro dan feedback */}
-            {(phase === "intro" || phase === "feedback") && (
-              <div key={`dialog-${phase}-${currentQuestionIndex}`} className="animate-fade-in">
-                <DialogueBox
-                  speaker={speakerLabel}
-                  text={formatDialogue(dialogText, playerName)}
-                  counter={phase === "feedback" ? `${currentQuestionIndex + 1} / ${questions.length}` : undefined}
-                  isFinal={phase === "feedback" && currentQuestionIndex === questions.length - 1}
-                  nextLabel={
-                    phase === "intro"
-                      ? "Mulai Kasus →"
-                      : currentQuestionIndex === questions.length - 1
-                        ? "Selesaikan Bab ✓"
-                        : "Lanjutkan →"
-                  }
-                  showNextButton={phase === "intro" || phase === "feedback"}
-                  speakerPortrait={getExpressionPortraitSrc(avatar || "teacher_female", teacherExpression)}
-                  speakerExpression={teacherExpression}
-                  onNext={() => {
-                    if (phase === "intro") {
-                      const firstNarration = moduleArc?.caseNarrations?.[0];
-                      setPhase(firstNarration ? "narration" : "question");
-                    } else if (phase === "feedback") {
-                      handleNextStep();
-                    }
-                  }}
+                <CharacterSprite
+                  src={getExpressionSrc(avatar, teacherExpression)}
+                  alt={teacherName}
+                  name={teacherName}
+                  position="right"
+                  framing="half"
+                  spotlight={phase === "narration" ? "neutral" : "dim"}
+                  expression={teacherExpression}
+                  portraitSrc={getExpressionPortraitSrc(avatar || "teacher_male", teacherExpression)}
                 />
-              </div>
-            )}
-
-            {/* Chip hasil jawaban + combo (di bawah dialog feedback) */}
-            {phase === "feedback" && (
-              <div
-                className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-[11px] font-black backdrop-blur-md ${
-                  lastAnswerWasCorrect
-                    ? "border-emerald-500/40 bg-emerald-950/60 text-emerald-200"
-                    : "border-rose-500/40 bg-rose-950/60 text-rose-200"
-                }`}
-              >
-                <span className="flex items-center gap-1.5">
-                  {lastAnswerWasCorrect ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  ) : (
-                    <XCircle className="h-3.5 w-3.5" />
-                  )}
-                  {lastAnswerWasCorrect ? "Analisis tepat!" : "Analisis kurang tepat"}
-                </span>
-                {lastAnswerWasCorrect && combo >= 2 && (
-                  <span className="animate-combo flex items-center gap-1 rounded-full bg-[#ffc94a] px-2 py-0.5 text-[10px] font-black text-[#2a1c0a]">
-                    <Flame className="h-3 w-3 fill-current" />
-                    COMBO x{combo}
-                  </span>
-                )}
-                {!lastAnswerWasCorrect && (
-                  <span className="text-[10px] font-bold opacity-80">Sisa nyawa {hearts}/{MAX_HEARTS}</span>
-                )}
-              </div>
-            )}
-
-            {/* Panel Soal + Pilihan */}
-            {phase === "question" && currentQ && (
-              <div
-                key={`q-${currentQuestionIndex}`}
-                className="animate-fade-in rounded-xl border border-purple-400/40 bg-[#140e28]/92 p-3 shadow-2xl backdrop-blur-md"
-              >
-                {/* Teks soal */}
-                <div className="mb-2 overflow-hidden rounded-xl border border-indigo-500/40 bg-[#0d0820]/90">
-                  <div className="flex items-center gap-2 border-b border-[#ffc94a]/25 bg-gradient-to-r from-[#312465] via-[#3d2b7a] to-[#4a3390] px-3 py-1.5">
-                    <Sparkles className="h-3 w-3 text-[#ffc94a]" />
-                    <span className="text-xs font-black tracking-wide text-white">{clientDisplayName}</span>
-                    <span className="ml-auto text-[10px] font-black text-[#ffc94a]">
-                      {currentQuestionIndex + 1} / {questions.length}
-                    </span>
-                  </div>
-                  <p className="px-3 pt-2 pb-2.5 text-sm font-semibold leading-relaxed text-white">{currentQ.soal}</p>
-                </div>
-
-                <div className="mb-1.5 flex items-center justify-between text-[11px] font-black text-purple-300">
-                  <span className="flex items-center gap-1 text-[#ffc94a]">
-                    <Zap className="h-3 w-3" />
-                    <span>Pilih jawabanmu:</span>
-                  </span>
-                  <span className="hidden opacity-70 sm:inline">tekan 1–{Math.min(9, currentQ.jawaban.length)}</span>
-                </div>
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  {currentQ.jawaban.map((opt, idx) => (
-                    <ChoiceButton
-                      key={opt.id_jawaban}
-                      indexLetter={letters[idx] || `${idx + 1}`}
-                      text={opt.jawaban}
-                      isSelected={selectedOptionId === opt.id_jawaban}
-                      onClick={() => handleSelectAnswer(opt)}
-                    />
-                  ))}
-                </div>
-              </div>
+              </>
             )}
           </div>
-        </VisualNovelScene>
+
+          {phase === "intro" && (
+            <VnDialogCard
+              speaker={speakerLabel}
+              speakerPortrait={getExpressionPortraitSrc(avatar || "teacher_male", teacherExpression)}
+              headerBadge={
+                moduleArc?.chapterTitle && (
+                  <span className="hidden rounded-full border border-[#ffc94a]/40 bg-[#1b1238]/60 px-2 py-0.5 text-[10px] font-black text-[#ffc94a] sm:inline-block">
+                    {moduleArc.chapterTitle}
+                  </span>
+                )
+              }
+              hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
+              footerLeft={
+                <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
+                  <Sparkles className="h-3 w-3 shrink-0 text-[#ffc94a]" />
+                  <span className="truncate">{activeModul?.nama_modul || "Misi Belajar"}</span>
+                </span>
+              }
+              footerRight={
+                <button
+                  type="button"
+                  onClick={() => {
+                    const firstNarration = moduleArc?.caseNarrations?.[0];
+                    setPhase(firstNarration ? "narration" : "question");
+                  }}
+                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95"
+                >
+                  <span>Mulai Kasus</span>
+                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
+                </button>
+              }
+            >
+              <p className="min-h-[3.5rem] text-sm font-semibold leading-relaxed text-white sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                {formatDialogue(dialogText, playerName)}
+              </p>
+            </VnDialogCard>
+          )}
+
+          {phase === "narration" && (
+            <VnDialogCard
+              speaker="— Narasi —"
+              speakerPortrait={getExpressionPortraitSrc(avatar || "teacher_male", "normal")}
+              headerRight={
+                <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
+                  Kasus {currentQuestionIndex + 1} / {questions.length}
+                </span>
+              }
+              stepCount={questions.length}
+              activeStep={currentQuestionIndex}
+              topSlot={kepuasanMeterSlot}
+              hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
+              footerRight={
+                <button
+                  type="button"
+                  onClick={() => setPhase("question")}
+                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:brightness-110 active:scale-95"
+                >
+                  <span>Lihat Pertanyaan</span>
+                  <ArrowRight className="h-4 w-4 stroke-[3] text-[#ffc94a] transition group-hover:translate-x-0.5" />
+                </button>
+              }
+            >
+              <p className="min-h-[4.5rem] text-sm italic leading-relaxed text-purple-200/90 sm:min-h-[4rem] sm:text-base [@media(max-height:540px)]:min-h-[2.5rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                {formatDialogue(dialogText, playerName)}
+              </p>
+            </VnDialogCard>
+          )}
+
+          {phase === "question" && currentQ && (
+            <VnDialogCard
+              speaker={clientDisplayName}
+              speakerPortrait={getExpressionPortraitSrc(clientCharId as CharacterId, clientExpression)}
+              headerRight={
+                <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
+                  Kasus {currentQuestionIndex + 1} / {questions.length}
+                </span>
+              }
+              stepCount={questions.length}
+              activeStep={currentQuestionIndex}
+              bodyClassName="max-h-[46dvh] overflow-y-auto [@media(max-height:540px)]:max-h-[36dvh]"
+              topSlot={kepuasanMeterSlot}
+              footerLeft={
+                <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
+                  Pilih jawaban · atau tekan tombol 1–{Math.min(9, currentQ.jawaban.length)}
+                </span>
+              }
+            >
+              <div className="flex flex-col gap-2.5 [@media(max-height:540px)]:gap-1.5">
+                <div className="rounded-2xl border border-purple-500/30 bg-[#1b1238]/70 p-3 [@media(max-height:540px)]:p-2">
+                  <p className="text-sm font-bold leading-snug text-white sm:text-base [@media(max-height:540px)]:text-xs">
+                    {currentQ.soal}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 [@media(max-height:540px)]:gap-1.5">
+                  {currentQ.jawaban.map((opt, idx) => (
+                    <button
+                      key={opt.id_jawaban}
+                      type="button"
+                      onClick={() => handleSelectAnswer(opt)}
+                      className={`group flex items-start gap-2.5 rounded-xl border p-2.5 text-left transition-all active:scale-[0.99] sm:p-3 [@media(max-height:540px)]:gap-2 [@media(max-height:540px)]:p-1.5 ${
+                        selectedOptionId === opt.id_jawaban
+                          ? "border-[#ffc94a] bg-[#2a1d54] text-white"
+                          : "border-purple-500/35 bg-[#1b1238]/80 text-purple-100 hover:border-[#ffc94a]/70 hover:bg-[#2a1d54]"
+                      }`}
+                    >
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#5740a0] text-xs font-black text-[#ffc94a] transition group-hover:bg-[#ffc94a] group-hover:text-[#251a3d] [@media(max-height:540px)]:h-5 [@media(max-height:540px)]:w-5 [@media(max-height:540px)]:text-[11px]">
+                        {letters[idx] || `${idx + 1}`}
+                      </span>
+                      <span className="text-xs font-semibold leading-snug sm:text-sm [@media(max-height:540px)]:text-[11px]">
+                        {opt.jawaban}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </VnDialogCard>
+          )}
+
+          {phase === "feedback" && (
+            <VnDialogCard
+              speaker={speakerLabel}
+              speakerPortrait={getExpressionPortraitSrc(clientCharId as CharacterId, clientExpression)}
+              headerRight={
+                <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
+                  {currentQuestionIndex + 1} / {questions.length}
+                </span>
+              }
+              stepCount={questions.length}
+              activeStep={currentQuestionIndex}
+              topSlot={kepuasanMeterSlot}
+              hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
+              footerLeft={
+                <div
+                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1 text-[10px] font-black ${
+                    lastAnswerWasCorrect
+                      ? "border-emerald-500/40 bg-emerald-950/60 text-emerald-200"
+                      : "border-rose-500/40 bg-rose-950/60 text-rose-200"
+                  }`}
+                >
+                  {lastAnswerWasCorrect ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <XCircle className="h-3.5 w-3.5 shrink-0" />
+                  )}
+                  <span>{lastAnswerWasCorrect ? "Analisis tepat!" : "Analisis kurang tepat"}</span>
+                  {lastAnswerWasCorrect && combo >= 2 && (
+                    <span className="flex items-center gap-0.5 rounded-full bg-[#ffc94a] px-1.5 py-0.5 text-[9px] text-[#2a1c0a]">
+                      <Flame className="h-2.5 w-2.5 fill-current" />
+                      x{combo}
+                    </span>
+                  )}
+                </div>
+              }
+              footerRight={
+                <button
+                  type="button"
+                  onClick={() => void handleNextStep()}
+                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95"
+                >
+                  <span>
+                    {currentQuestionIndex === questions.length - 1 ? "Selesaikan Bab" : "Lanjutkan"}
+                  </span>
+                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
+                </button>
+              }
+            >
+              <p className="min-h-[3.5rem] text-sm font-semibold leading-relaxed text-white sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                {formatDialogue(dialogText, playerName)}
+              </p>
+            </VnDialogCard>
+          )}
+        </>
       )}
 
-      {/* Footer Info */}
-      <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-purple-900/40 pt-2 text-[10px] font-black uppercase tracking-widest text-purple-300/60">
-        <span>SYARIAH-QUEST • VISUAL NOVEL PEMBELAJARAN ADAPTIF</span>
-        <span className="flex items-center gap-2">
-          <MapPin className="h-3 w-3" />
-          {isSavingResult ? "Menyimpan hasil misi..." : `${recordedAnswers.length}/${questions.length} kasus selesai`}
-        </span>
-      </footer>
+      {phase === "result" && (
+        <footer className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-purple-900/40 pt-2 text-[10px] font-black uppercase tracking-widest text-purple-300/60">
+          <span>SYARIAH-QUEST • VISUAL NOVEL PEMBELAJARAN ADAPTIF</span>
+          <span className="flex items-center gap-2">
+            <MapPin className="h-3 w-3" />
+            {isSavingResult ? "Menyimpan hasil misi..." : `${recordedAnswers.length}/${questions.length} kasus selesai`}
+          </span>
+        </footer>
+      )}
 
       {/* Pause Menu */}
       <PauseMenu

@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -20,7 +21,14 @@ import { getGuidedBridge } from "@/lib/game/mapStoryBridge";
 import { getModuleArc } from "@/lib/game/moduleStoryScript";
 import { getExpressionPortraitSrc } from "@/lib/game/characterRegistry";
 import { getModulXpReward } from "@/lib/game/playerLevel";
-import { getSelectedMentor, type MentorCharacter } from "@/constants/mentors";
+import {
+  DEFAULT_MENTOR,
+  getMentorByAvatar,
+  getMentorCharacterId,
+  getSelectedMentor,
+  saveSelectedMentor,
+  type MentorCharacter,
+} from "@/constants/mentors";
 import MapPanel from "./MapPanel";
 import {
   Sparkles,
@@ -34,7 +42,7 @@ import {
   CheckCircle2,
   Zap,
   Map as MapIcon,
-  Lock,
+  Menu,
   Trophy,
   Swords,
 } from "lucide-react";
@@ -272,12 +280,35 @@ export default function GameMapPage() {
 
   // Briefing cerita antar bab (percakapan pemandu di peta)
   const [briefingOpen, setBriefingOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isPortalReady, setIsPortalReady] = useState(false);
   const [mentor, setMentor] = useState<MentorCharacter | null>(null);
   const didAutoSelectRef = useRef(false);
 
   useEffect(() => {
-    setMentor(getSelectedMentor());
+    setIsPortalReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!isExpanded) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !briefingOpen) {
+        setIsExpanded(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isExpanded, briefingOpen]);
+
+  useEffect(() => {
+    const fromProfile = getMentorByAvatar(profile?.avatarUrl);
+    if (fromProfile) {
+      saveSelectedMentor(fromProfile.id);
+      setMentor(fromProfile);
+    } else {
+      setMentor(getSelectedMentor());
+    }
+  }, [profile?.avatarUrl]);
 
   useEffect(() => {
     let cancelled = false;
@@ -494,97 +525,118 @@ export default function GameMapPage() {
   const totalXp = profile?.totalXp ?? 0;
   const koin = profile?.totalPoin ?? 0;
 
-  const statusStyles: Record<PinStatus, { label: string; className: string; icon: typeof CheckCircle2 }> = {
-    completed: { label: "Selesai", className: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", icon: CheckCircle2 },
-    active: { label: "Siap Dimainkan", className: "bg-[#ffc94a]/20 text-[#ffc94a] border-[#ffc94a]/50", icon: Sparkles },
-    available: { label: "Tersedia", className: "bg-purple-500/20 text-purple-200 border-purple-400/40", icon: MapIcon },
-    locked: { label: "Terkunci", className: "bg-slate-700/40 text-purple-300/70 border-purple-900/60", icon: Lock },
-  };
+  const mapShell = (
+    <div
+      className={
+        isExpanded
+          ? "fixed inset-0 z-[9990] flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#110b24] text-white select-none"
+          : "relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden bg-[#110b24] text-white select-none"
+      }
+    >
+      <div className="relative flex min-h-0 w-full flex-1 flex-col">
+        {/* ================= HEADER & TAB (di atas kanvas agar tidak menutupi peta maupun tombol zoom) ================= */}
+        <header className="flex shrink-0 flex-col gap-1.5 border-b border-purple-500/25 bg-[#160f2d]/95 px-2.5 py-1.5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:px-3.5 sm:py-2 [@media(max-height:540px)]:py-1">
+          {/* Baris 1 portrait: Tombol menu + Profil (kiri) + Statistik & Aksi (kanan); di landscape/desktop 1 baris penuh */}
+          <div className="flex w-full items-center justify-between gap-2 sm:contents">
+            <div className="flex min-w-0 items-center gap-1.5 sm:order-1">
+              {!isExpanded && (
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("sq-open-sidebar"))}
+                  aria-label="Buka menu navigasi"
+                  title="Menu navigasi"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-purple-500/35 bg-[#1e153c] text-purple-200 transition hover:border-[#ffc94a]/50 hover:text-white md:hidden [@media(min-width:640px)_and_(max-height:539px)]:hidden"
+                >
+                  <Menu className="h-3.5 w-3.5" />
+                </button>
+              )}
 
-  return (
-    <div className="min-h-screen w-full bg-[#110b24] p-2.5 text-white select-none sm:p-6">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 sm:gap-4">
-        {/* ================= BAR RAMPING: profil singkat + navigasi ================= */}
-        <header className="flex items-center gap-2 rounded-2xl border border-purple-500/30 bg-gradient-to-r from-[#1b1238] via-[#221641] to-[#1b1238] px-2.5 py-2 shadow-[0_8px_22px_rgba(10,5,25,0.45)] sm:gap-3 sm:px-3">
-          <img
-            src={profile?.avatarUrl || "/game/logo.png"}
-            alt=""
-            aria-hidden="true"
-            className="h-9 w-9 shrink-0 rounded-xl border-2 border-[#ffc94a]/60 bg-[#2b1f4d] object-contain p-0.5"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[8px] font-black uppercase tracking-[0.2em] text-[#ffc94a] sm:text-[9px]">
-              Peta Petualangan
-            </p>
-            <h1 className="truncate text-xs font-black leading-tight text-white sm:text-sm">
-              {profile?.namaMahasiswa || "Konsultan Syariah"}
-            </h1>
+              <div className="flex min-w-0 max-w-[130px] items-center gap-1.5 rounded-xl border border-purple-500/30 bg-[#1e153c]/90 px-2 py-1 sm:max-w-[140px] lg:max-w-[210px] [@media(min-width:640px)_and_(max-height:539px)]:hidden">
+                <img
+                  src={profile?.avatarUrl || mentor?.avatar || DEFAULT_MENTOR.avatar}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-6 w-6 shrink-0 rounded-md border border-[#ffc94a]/60 bg-[#2b1f4d] object-cover object-top"
+                />
+                <div className="min-w-0">
+                  <p className="hidden truncate text-[7px] font-black uppercase tracking-[0.16em] text-[#ffc94a] lg:block [@media(max-height:540px)]:!hidden">
+                    Peta Petualangan
+                  </p>
+                  <h1 className="truncate text-[11px] font-black leading-tight text-white lg:text-xs">
+                    {profile?.namaMahasiswa || "Konsultan Syariah"}
+                  </h1>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-1 sm:order-3 sm:gap-1.5">
+              <span className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-1 text-[10px] font-black text-emerald-300">
+                <CheckCircle2 className="h-3 w-3" />
+                {isLoadingWorld ? "…" : `${completedCount}/${totalChapters}`}
+              </span>
+              <span className="flex shrink-0 items-center gap-1 rounded-lg border border-[#ffc94a]/40 bg-[#ffc94a]/12 px-1.5 py-1 text-[10px] font-black text-[#ffc94a]">
+                <Zap className="h-3 w-3 fill-[#ffc94a]" />
+                {totalXp.toLocaleString("id-ID")}
+              </span>
+              <Link
+                href="/mahasiswa/arena"
+                aria-label="Arena Minigame"
+                title="Arena Minigame"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
+              >
+                <Swords className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/mahasiswa/leaderboard"
+                aria-label="Papan peringkat"
+                title="Papan peringkat"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
+              >
+                <Trophy className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
 
-          <span className="flex shrink-0 items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-1 text-[10px] font-black text-emerald-300 sm:gap-1.5 sm:px-2">
-            <CheckCircle2 className="h-3 w-3" />
-            {isLoadingWorld ? "…" : `${completedCount}/${totalChapters}`}
-          </span>
-          <span className="flex shrink-0 items-center gap-1 rounded-lg border border-[#ffc94a]/40 bg-[#ffc94a]/12 px-1.5 py-1 text-[10px] font-black text-[#ffc94a] sm:gap-1.5 sm:px-2">
-            <Zap className="h-3 w-3 fill-[#ffc94a]" />
-            {totalXp.toLocaleString("id-ID")}
-          </span>
-          <Link
-            href="/mahasiswa/arena"
-            aria-label="Arena Minigame"
-            title="Arena Minigame"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
-          >
-            <Swords className="h-4 w-4" />
-          </Link>
-          <Link
-            href="/mahasiswa/leaderboard"
-            aria-label="Papan peringkat"
-            title="Papan peringkat"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
-          >
-            <Trophy className="h-4 w-4" />
-          </Link>
+          {/* Baris 2 portrait (tengah landscape/desktop): Tab switcher selalu tampil penuh */}
+          <div className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-purple-500/30 bg-[#120c26] p-0.5 sm:order-2 sm:flex sm:w-auto sm:shrink-0">
+            {(
+              [
+                { key: "map", label: "Peta Kota", icon: MapIcon },
+                { key: "missions", label: "Daftar Misi", icon: ListTodo },
+                { key: "quests", label: "Jurnal Misi", icon: Sparkles },
+              ] as const
+            ).map((tab) => {
+              const isActive = activeTab === tab.key;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  aria-pressed={isActive}
+                  className={`flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-[10px] font-black transition lg:px-2.5 lg:text-[11px] ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white shadow-[0_2px_10px_rgba(120,88,202,0.4)]"
+                      : "text-purple-300 hover:bg-white/5 hover:text-purple-100"
+                  }`}
+                >
+                  <Icon className="h-3 w-3 shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </header>
 
-        {/* ================= TAB BAR ================= */}
-        <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-purple-500/25 bg-[#181133]/80 p-1 no-scrollbar">
-          {(
-            [
-              { key: "map", label: "Peta Kota", icon: MapIcon },
-              { key: "missions", label: "Daftar Misi", icon: ListTodo },
-              { key: "quests", label: "Jurnal Misi", icon: Sparkles },
-            ] as const
-          ).map((tab) => {
-            const isActive = activeTab === tab.key;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActiveTab(tab.key)}
-                aria-pressed={isActive}
-                className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-black transition ${
-                  isActive
-                    ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white shadow-[0_4px_16px_rgba(120,88,202,0.4)]"
-                    : "text-purple-300 hover:bg-white/5 hover:text-purple-100"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ================= TAB 1: PETA KOTA ================= */}
+        {/* ================= TAB 1: PETA KOTA FULLSCREEN ================= */}
         {activeTab === "map" && (
-          /* Lebar peta dibatasi di layar besar supaya kanvas 16:9 tidak
-             memanjang ke bawah dan seluruh peta tetap terlihat sekaligus. */
-          <div className="mx-auto w-full max-w-5xl animate-fade-in">
+          <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden animate-fade-in">
             <WorldMap
               mapSrc="/game/world-map.png"
               title="Gasbridge City"
+              variant="fullscreen"
+              isExpanded={isExpanded}
+              onToggleExpand={() => setIsExpanded((prev) => !prev)}
               audio={{ bgmEnabled: audio.bgmEnabled, toggleBgm: audio.toggleBgm }}
               footer={
                 <MapPanel
@@ -597,12 +649,8 @@ export default function GameMapPage() {
                   hasActiveModules={hasActiveModules}
                   isLoading={isLoadingWorld}
                   mentor={mentor}
-                  locations={locations}
-                  selectedId={selectedLoc.id}
-                  onSelect={setSelectedId}
                   onOpenBriefing={openBriefing}
                   onPrimaryAction={goToNextMission}
-                  statusStyles={statusStyles}
                 />
               }
             >
@@ -637,7 +685,7 @@ export default function GameMapPage() {
 
         {/* ================= TAB 2: DAFTAR MISI ================= */}
         {activeTab === "missions" && (
-          <div className="animate-fade-in">
+          <div className="mx-auto min-h-0 w-full max-w-6xl flex-1 overflow-y-auto p-3 sm:p-5 no-scrollbar animate-fade-in">
             {isLoadingWorld ? (
               <p className="py-10 text-center text-sm font-bold text-purple-300">Memuat daftar misi...</p>
             ) : missionList.length === 0 ? (
@@ -677,7 +725,7 @@ export default function GameMapPage() {
 
         {/* ================= TAB 3: JURNAL MISI ================= */}
         {activeTab === "quests" && (
-          <div className="mx-auto w-full max-w-3xl animate-fade-in">
+          <div className="mx-auto min-h-0 w-full max-w-3xl flex-1 overflow-y-auto p-3 sm:p-5 no-scrollbar animate-fade-in">
             <QuestPanel
               title="Alur Cerita Utama: Syariah Quest"
               subtitle="Ikuti perjalanan Aisyah dari kampus hingga pusat keilmuan — setiap bab membuka lokasi berikutnya"
@@ -717,8 +765,8 @@ export default function GameMapPage() {
         <StoryBriefing
           open={briefingOpen}
           bridge={storyBridge}
-          mentorName={mentor ? mentor.name.split(",")[0] : "Aisyah"}
-          mentorCharacterId={mentor?.id === "ustadz_rayhan" ? "teacher_male" : "teacher_female"}
+          mentorName={mentor ? mentor.name.split(",")[0] : "Ustadz Rayhan"}
+          mentorCharacterId={getMentorCharacterId(mentor?.id ?? DEFAULT_MENTOR.id)}
           playerName={profile?.namaMahasiswa ?? "Konsultan"}
           onStartMission={goToNextMission}
           onClose={closeBriefing}
@@ -731,9 +779,13 @@ export default function GameMapPage() {
         />
 
         {isProfileLoading && (
-          <p className="text-center text-xs font-bold text-purple-400">Memuat profil konsultan...</p>
+          <p className="pointer-events-none absolute bottom-3 right-3 z-20 rounded-full border border-purple-500/30 bg-[#160f2d]/85 px-3 py-1 text-[11px] font-bold text-purple-300 backdrop-blur-md">
+            Memuat profil konsultan...
+          </p>
         )}
       </div>
     </div>
   );
+
+  return isExpanded && isPortalReady ? createPortal(mapShell, document.body) : mapShell;
 }

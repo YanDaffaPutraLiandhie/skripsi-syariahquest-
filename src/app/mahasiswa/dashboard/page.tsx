@@ -20,11 +20,9 @@ import {
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useGameAudio } from "@/hooks/useGameAudio";
-import MissionMap, { MissionNode } from "@/components/Modul/MissionMap";
-import CharacterSelectionModal from "@/components/visual-novel/CharacterSelectionModal";
+import type { MissionNode } from "@/components/Modul/MissionMap";
 import { GameHUD } from "@/components/visual-novel";
 import { getModuleAccess, type AdaptiveProgress } from "@/lib/adaptiveLearning";
-import { getSelectedMentor } from "@/constants/mentors";
 import { getModulXpReward, getPlayerLevel } from "@/lib/game/playerLevel";
 import { getModuleArc } from "@/lib/game/moduleStoryScript";
 
@@ -85,20 +83,6 @@ export default function Dashboard() {
 
   const [isModulLoading, setIsModulLoading] = useState(true);
   const [levelFilter, setLevelFilter] = useState<LevelFilter>("Semua");
-
-  // State untuk Pemilihan Karakter Pertama Kali Signin
-  const [showMentorOnboarding, setShowMentorOnboarding] = useState(false);
-
-  useEffect(() => {
-    // getSelectedMentor() tetap dipanggil agar pilihan tersimpan terbaca sejak awal
-    getSelectedMentor();
-    if (typeof window !== "undefined") {
-      const hasChosen = localStorage.getItem("syariah_mentor_chosen");
-      if (!hasChosen) {
-        setShowMentorOnboarding(true);
-      }
-    }
-  }, []);
 
   const filteredModul = useMemo(() => {
     if (levelFilter === "Semua") return modulTersedia;
@@ -201,18 +185,18 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 pt-2 lg:pt-4">
+    <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-3 lg:overflow-hidden [@media(max-height:520px)]:overflow-visible">
       {/* ============ HUD MARKAS ============ */}
-      <section className="animate-fade-in">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <section className="shrink-0 animate-fade-in">
+        <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p className="text-[10px] font-black uppercase tracking-[0.28em] text-[#ffc94a]">
               Markas Konsultan
             </p>
-            <h1 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">
+            <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
               Selamat datang, {profile?.namaMahasiswa?.split(" ")[0] || "Konsultan"}!
             </h1>
-            <p className="mt-1 text-xs font-medium text-purple-200/70 sm:text-sm">
+            <p className="text-xs font-medium text-purple-200/70">
               {nextMission
                 ? `Misi berikutnya menantimu di ${getModuleArc(nextMission.id_modul).chapterTitle}.`
                 : totalModul > 0
@@ -224,14 +208,14 @@ export default function Dashboard() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/mahasiswa/arena"
-              className="flex items-center gap-1.5 rounded-xl border border-purple-400/40 bg-[#2b1f4d] px-3 py-2 text-[11px] font-black text-purple-100 transition hover:bg-[#382a63]"
+              className="flex items-center gap-1.5 rounded-xl border border-purple-400/40 bg-[#2b1f4d] px-3 py-1.5 text-[11px] font-black text-purple-100 transition hover:bg-[#382a63]"
             >
               <Swords className="h-3.5 w-3.5 text-[#ffc94a]" />
               Arena
             </Link>
             <Link
               href="/game/map"
-              className="flex items-center gap-1.5 rounded-xl border border-[#ffc94a]/50 bg-[#ffc94a]/15 px-3 py-2 text-[11px] font-black text-[#ffc94a] transition hover:bg-[#ffc94a]/25"
+              className="flex items-center gap-1.5 rounded-xl border border-[#ffc94a]/50 bg-[#ffc94a]/15 px-3 py-1.5 text-[11px] font-black text-[#ffc94a] transition hover:bg-[#ffc94a]/25"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Buka Peta Kota
@@ -253,50 +237,38 @@ export default function Dashboard() {
         />
       </section>
 
-      {/* ============ PETA MISI UTAMA ============ */}
-      <section className="animate-fade-in">
-        <MissionMap missions={missionNodes} />
-      </section>
-
       {/* ============ QUEST & LEADERBOARD ============ */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-3 lg:overflow-hidden [@media(max-height:520px)]:overflow-visible">
         {/* KOLOM 1 & 2: MODUL PEMBELAJARAN */}
-        <div className="flex flex-col gap-4 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-lg font-black text-white">
-              <BookOpen className="h-5 w-5 text-[#ffc94a]" />
+        <div className="flex min-h-0 flex-col gap-3 lg:col-span-2">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-base font-black text-white sm:text-lg">
+              <BookOpen className="h-4 w-4 text-[#ffc94a]" />
               <span>Daftar Misi Pembelajaran</span>
             </h3>
-            {!isModulLoading && modulTersedia.length > 0 && (
-              <span className="rounded-full border border-purple-400/40 bg-[#2b1f4d] px-3 py-1 text-[11px] font-black text-purple-100">
-                {modulTersedia.length} Misi Tersedia
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {LEVEL_FILTERS.map((f) => {
+                const active = levelFilter === f;
+                return (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setLevelFilter(f)}
+                    aria-pressed={active}
+                    className={`rounded-full px-3 py-1 text-[11px] font-black transition ${
+                      active
+                        ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white shadow-[0_4px_16px_rgba(120,88,202,0.4)]"
+                        : "border border-purple-500/25 bg-[#181133]/80 text-purple-200/80 hover:border-purple-400/50 hover:text-white"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Filter Level */}
-          <div className="flex flex-wrap gap-2">
-            {LEVEL_FILTERS.map((f) => {
-              const active = levelFilter === f;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setLevelFilter(f)}
-                  aria-pressed={active}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-black transition ${
-                    active
-                      ? "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white shadow-[0_4px_16px_rgba(120,88,202,0.4)]"
-                      : "border border-purple-500/25 bg-[#181133]/80 text-purple-200/80 hover:border-purple-400/50 hover:text-white"
-                  }`}
-                >
-                  {f}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="no-scrollbar grid min-h-0 flex-1 grid-cols-1 content-start gap-3 overflow-y-auto pr-0.5 sm:grid-cols-2">
             {isModulLoading ? (
               <p className="col-span-full rounded-2xl border border-purple-500/25 bg-[#181133]/80 px-4 py-6 text-center text-sm font-bold text-purple-300">
                 Memuat data misi...
@@ -426,10 +398,10 @@ export default function Dashboard() {
         </div>
 
         {/* KOLOM 3: LEADERBOARD RINGKAS */}
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-lg font-black text-white">
-              <Trophy className="h-5 w-5 text-[#ffc94a]" />
+        <div className="flex min-h-0 flex-col gap-3 lg:overflow-hidden [@media(max-height:520px)]:overflow-visible">
+          <div className="flex shrink-0 items-center justify-between">
+            <h3 className="flex items-center gap-2 text-base font-black text-white sm:text-lg">
+              <Trophy className="h-4 w-4 text-[#ffc94a]" />
               <span>Peringkat Konsultan</span>
             </h3>
             <Link
@@ -440,7 +412,7 @@ export default function Dashboard() {
             </Link>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-3xl border border-purple-500/30 bg-[#181133]/80 p-4 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
+          <div className="no-scrollbar flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-3xl border border-purple-500/30 bg-[#181133]/80 p-3 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
             {isLeaderboardLoading ? (
               <p className="py-4 text-center text-xs font-bold text-purple-300">Memuat peringkat...</p>
             ) : leaderboard.length === 0 ? (
@@ -515,14 +487,6 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-
-      {/* Onboarding Dialog Pemilihan Karakter Mentor Pertama Kali */}
-      <CharacterSelectionModal
-        isOpen={showMentorOnboarding}
-        onSelect={() => {
-          setShowMentorOnboarding(false);
-        }}
-      />
     </div>
   );
 }

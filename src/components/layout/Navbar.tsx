@@ -57,7 +57,7 @@ export default function Navbar({
 
   return (
     <header
-      className={`sticky top-0 z-50 flex min-h-16 items-center justify-between gap-3 border-b px-4 py-3 shadow-md backdrop-blur-md transition-all sm:min-h-20 sm:px-6 lg:px-8 ${
+      className={`sticky top-0 z-50 flex min-h-14 items-center justify-between gap-3 border-b px-4 py-2.5 shadow-md backdrop-blur-md transition-all sm:min-h-16 sm:px-6 lg:px-8 [@media(max-height:500px)]:min-h-12 [@media(max-height:500px)]:py-1.5 ${
         !isDosen
           ? "border-purple-900/60 bg-[#160f33]/95 text-white shadow-[0_4px_25px_rgba(0,0,0,0.5)]"
           : "border-gray-100/80 bg-white/90 text-slate-800"
@@ -83,10 +83,10 @@ export default function Navbar({
           type="button"
           aria-label="Buka menu"
           onClick={onOpenMobileMenu}
-          className={`rounded-xl p-2 md:hidden focus:outline-none ${
+          className={`rounded-xl p-2 focus:outline-none ${
             !isDosen
-              ? "text-purple-200 hover:text-white hover:bg-purple-800/40 border border-purple-500/30 bg-[#1c143d]"
-              : "text-[#5B5288] hover:bg-[#f4f2fa]"
+              ? "md:hidden [@media(min-width:640px)_and_(max-height:539px)]:hidden text-purple-200 hover:text-white hover:bg-purple-800/40 border border-purple-500/30 bg-[#1c143d]"
+              : "md:hidden text-[#5B5288] hover:bg-[#f4f2fa]"
           }`}
         >
           <Menu className="h-5 w-5" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Sidebar from "./Sidebar";
 import DosenSidebar from "@/components/sidebar";
@@ -72,12 +72,83 @@ export default function ClientLayout({
   // DOSEN
   // =========================================
   const isDosen = pathname.startsWith("/Dosen");
+  const isPublicOrSpecial =
+    pathname.startsWith("/update-password") ||
+    pathname.startsWith("/auth");
   const isMahasiswa = !isDosen && !isAdminPage && !isAuthPage;
+
+  // Semua halaman mahasiswa selain modul & kuis dikunci agar tidak bisa di-scroll.
+  const isModulOrKuisPage =
+    pathname.startsWith("/mahasiswa/modul") ||
+    pathname.startsWith("/modul") ||
+    pathname.startsWith("/mahasiswa/kuis") ||
+    pathname.startsWith("/kuis");
+  const lockMahasiswaScroll = isMahasiswa && !isModulOrKuisPage && !isPublicOrSpecial;
+
+  useEffect(() => {
+    if (!lockMahasiswaScroll) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+
+    const syncOverflow = () => {
+      const shouldLockViewport =
+        isGameMode || (window.innerWidth >= 1024 && window.innerHeight > 520);
+      document.documentElement.style.overflow = shouldLockViewport ? "hidden" : "";
+      document.body.style.overflow = shouldLockViewport ? "hidden" : "";
+    };
+
+    syncOverflow();
+    window.addEventListener("resize", syncOverflow);
+    window.addEventListener("orientationchange", syncOverflow);
+
+    return () => {
+      window.removeEventListener("resize", syncOverflow);
+      window.removeEventListener("orientationchange", syncOverflow);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [lockMahasiswaScroll, isGameMode]);
+
+  useEffect(() => {
+    const handleOpenSidebar = () => setIsMobileMenuOpen(true);
+    window.addEventListener("sq-open-sidebar", handleOpenSidebar);
+    return () => window.removeEventListener("sq-open-sidebar", handleOpenSidebar);
+  }, []);
+
+  const desktopSidebarMargin = isDosen
+    ? isCollapsed
+      ? "md:ml-20"
+      : "md:ml-72"
+    : isCollapsed
+      ? "md:ml-20 [@media(min-width:640px)_and_(max-height:539px)]:!ml-16"
+      : "md:ml-72 [@media(min-width:640px)_and_(max-height:539px)]:!ml-48";
+
+  const backdropHiddenClass = isDosen
+    ? "md:hidden"
+    : "md:hidden [@media(min-width:640px)_and_(max-height:539px)]:hidden";
+
+  const outerLockClasses = !lockMahasiswaScroll
+    ? "min-h-screen"
+    : isGameMode
+      ? "h-dvh overflow-hidden"
+      : "min-h-dvh lg:h-dvh lg:overflow-hidden [@media(max-height:520px)]:!h-auto [@media(max-height:520px)]:!min-h-dvh [@media(max-height:520px)]:!overflow-visible";
+
+  const innerLockClasses = !lockMahasiswaScroll
+    ? "min-h-screen"
+    : isGameMode
+      ? "h-dvh min-h-0 overflow-hidden"
+      : "min-h-dvh lg:h-dvh lg:min-h-0 lg:overflow-hidden [@media(max-height:520px)]:!h-auto [@media(max-height:520px)]:!min-h-dvh [@media(max-height:520px)]:!overflow-visible";
+
+  const mainLockClasses = !lockMahasiswaScroll
+    ? "overflow-x-clip"
+    : isGameMode
+      ? "min-h-0 overflow-hidden"
+      : "min-h-0 overflow-x-clip lg:overflow-hidden [@media(max-height:520px)]:!overflow-visible";
 
   return (
     <div
       suppressHydrationWarning
-      className={`flex min-h-screen ${isMahasiswa ? "bg-[#110b24] text-white" : "bg-background"}`}
+      className={`flex ${outerLockClasses} ${isMahasiswa ? "bg-[#110b24] text-white" : "bg-background"}`}
     >
 
       {isDosen ? (
@@ -101,14 +172,13 @@ export default function ClientLayout({
           type="button"
           aria-label="Tutup menu"
           onClick={() => setIsMobileMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm md:hidden"
+          className={`fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm ${backdropHiddenClass}`}
         />
       )}
 
       <div
-        className={`min-w-0 flex-1 flex flex-col min-h-screen transition-all duration-300 ${
-          isCollapsed ? "md:ml-20" : "md:ml-72"
-        } ${isMahasiswa ? "bg-[#110b24]" : ""}`}
+        className={`min-w-0 flex-1 flex flex-col transition-all duration-300 ${innerLockClasses} ${desktopSidebarMargin} ${isMahasiswa ? "bg-[#110b24]" : ""
+          }`}
       >
         {!isGameMode && (
           <Navbar
@@ -122,9 +192,12 @@ export default function ClientLayout({
         )}
 
         <main
-          className={`min-w-0 flex-1 overflow-x-clip ${
-            isGameMode ? "p-0 bg-[#110b24]" : "p-4 sm:p-6 lg:p-8"
-          } relative isolate`}
+          className={`min-w-0 flex-1 flex flex-col ${mainLockClasses} ${isGameMode
+              ? "p-0 bg-[#110b24]"
+              : lockMahasiswaScroll
+                ? "p-3 sm:p-4 lg:p-5 [@media(max-height:500px)]:p-2.5"
+                : "p-4 sm:p-6 lg:p-8"
+            } relative isolate`}
         >
           {isMahasiswa && !isGameMode && (
             <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#140e2b] via-[#100922] to-[#0c071a] overflow-hidden">

@@ -67,7 +67,7 @@ export default function PlayerDock({
               <img
                 src={finalAvatarUrl}
                 alt={`Pemain ${player.name}`}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
             </div>
           );

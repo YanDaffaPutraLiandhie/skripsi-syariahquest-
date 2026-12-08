@@ -394,7 +394,7 @@ export default function WaitingRoom({
                   <img
                     src={avatarSrc}
                     alt={playerName}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
                 <span className="flex-1 text-base font-bold text-white">
@@ -560,10 +560,10 @@ export default function WaitingRoom({
                           <img
                             src={
                               mhs.avatar_url ||
-                              "/images/avatars/avatar1.svg"
+                              "/game/npc-1.png"
                             }
                             alt={mhs.nama_mahasiswa}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover object-top"
                           />
                         </div>
                         <span className="max-w-[120px] truncate text-sm font-bold text-white">

@@ -118,68 +118,70 @@ export default function ArenaKelas() {
   let currentOffset = 0;
 
   return (
-    <div className="space-y-8">
-      <div className="relative mt-4 flex min-h-[28rem] items-end justify-between overflow-hidden rounded-[28px] bg-gradient-to-br from-[#4a3f7a] via-[#3d3466] to-[#2a224d] p-5 shadow-lg shadow-[#3d3466]/25 sm:mt-8 sm:p-8 lg:mt-12 lg:h-80 lg:min-h-0 lg:p-12">
-        <div className="absolute right-[28%] top-6 h-5 w-5 text-white/40">✨</div>
-        <div className="absolute right-[8%] top-10 h-4 w-4 text-[#f2c94c] animate-pulse">✨</div>
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-3 lg:overflow-hidden [@media(max-height:520px)]:overflow-visible">
+      <div className="relative flex shrink-0 items-center justify-between overflow-hidden rounded-[24px] bg-gradient-to-br from-[#4a3f7a] via-[#3d3466] to-[#2a224d] p-4 shadow-lg shadow-[#3d3466]/25 sm:p-5 lg:px-8 lg:py-5">
+        <div className="absolute right-[28%] top-4 h-5 w-5 text-white/40">✨</div>
+        <div className="absolute right-[8%] top-6 h-4 w-4 text-[#f2c94c] animate-pulse">✨</div>
         <div className="pointer-events-none absolute -right-10 top-0 opacity-20">
           <svg width="300" height="200" viewBox="0 0 300 200" fill="none">
             <path d="M50 0 C 150 100, 200 50, 300 200" stroke="white" strokeWidth="3" strokeDasharray="6 6" />
             <circle cx="200" cy="80" r="40" stroke="#f2c94c" strokeWidth="2" />
           </svg>
         </div>
-        <div className="relative z-10 max-w-xl space-y-5 text-white sm:space-y-6">
-          <h1 className="text-3xl font-black leading-snug tracking-wide sm:text-4xl lg:text-5xl">
-            Halo, {profile?.namaMahasiswa?.split(" ")[0] || "Pemain"}! <br />
-            <span className="font-semibold text-2xl lg:text-3xl text-[#c9c3e6]">
+        <div className="relative z-10 max-w-xl space-y-3 text-white">
+          <h1 className="text-2xl font-black leading-snug tracking-wide sm:text-3xl">
+            Halo, {profile?.namaMahasiswa?.split(" ")[0] || "Pemain"}!{" "}
+            <span className="font-semibold text-base sm:text-xl text-[#c9c3e6]">
               Siap menantang teman sekelasmu hari ini?
             </span>
           </h1>
-          <div className="flex flex-wrap gap-4 mt-2">
+          <div className="flex flex-wrap gap-3">
             <button
               onClick={scrollToTema}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-8 py-3 text-sm font-bold text-amber-950 transition-all hover:bg-amber-300 hover:shadow-lg hover:shadow-amber-400/20 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-2 text-xs sm:text-sm font-bold text-amber-950 transition-all hover:bg-amber-300 hover:shadow-lg hover:shadow-amber-400/20 active:scale-95"
             >
               Buat Ruang Baru
             </button>
             <button
               onClick={() => setShowJoinModal(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-8 py-3 text-sm font-bold text-white backdrop-blur-md border border-white/15 transition-all hover:bg-white/20 active:scale-95"
+              className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-2 text-xs sm:text-sm font-bold text-white backdrop-blur-md border border-white/15 transition-all hover:bg-white/20 active:scale-95"
             >
               Gabung Ruang
             </button>
           </div>
         </div>
-        <div className="pointer-events-none absolute right-8 bottom-[-20px] z-0 hidden h-[125%] items-end opacity-90 sm:flex">
+        <div className="pointer-events-none absolute right-8 bottom-[-12px] z-0 hidden h-[115%] items-end opacity-90 sm:flex">
           <img
             src="/images/hero-arenakelas.svg"
             alt="Hero Arena"
             className="h-full w-auto object-contain object-bottom"
           />
         </div>
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-4 opacity-20">
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-3 opacity-20">
           <svg viewBox="0 0 1200 120" preserveAspectRatio="none" className="h-full w-full fill-white">
             <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.94,130.83,121.3,201,115.8,241.6,112.5,282.6,98.2,321.39,56.44Z" />
           </svg>
         </div>
       </div>
       {/* ============ HUD PEMAIN ARENA ============ */}
-      <GameHUD
-        totalXp={profile?.totalXp ?? 0}
-        koin={profile?.totalPoin ?? 0}
-        chapterLabel={`Level ${levelInfo.level}`}
-        missionLabel={`${stats.menang} kemenangan · ${stats.main} pertandingan`}
-        progress={{
-          current: stats.menang,
-          total: Math.max(1, stats.main || 1),
-        }}
-        audio={audio}
-      />
+      <div className="shrink-0">
+        <GameHUD
+          totalXp={profile?.totalXp ?? 0}
+          koin={profile?.totalPoin ?? 0}
+          chapterLabel={`Level ${levelInfo.level}`}
+          missionLabel={`${stats.menang} kemenangan · ${stats.main} pertandingan`}
+          progress={{
+            current: stats.menang,
+            total: Math.max(1, stats.main || 1),
+          }}
+          audio={audio}
+        />
+      </div>
 
-      <div id="pilihan-tema" className="grid grid-cols-1 gap-8 pt-4 lg:grid-cols-3">
-        <div className="flex flex-col lg:col-span-2">
-          <h3 className="mb-4 flex items-center gap-2 text-xl font-black text-white">
-            <Swords className="h-5 w-5 text-[#ffc94a]" />
+      <div id="pilihan-tema" className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-3 lg:overflow-hidden [@media(max-height:520px)]:overflow-visible">
+        <div className="flex min-h-0 flex-col lg:col-span-2">
+          <h3 className="mb-2.5 flex shrink-0 items-center gap-2 text-base sm:text-lg font-black text-white">
+            <Swords className="h-4 w-4 text-[#ffc94a]" />
             Pilihan Tema Papan
           </h3>
           <div
@@ -188,7 +190,7 @@ export default function ArenaKelas() {
             onMouseLeave={handleMouseLeave}
             onMouseUp={handleMouseUp}
             onMouseMove={handleMouseMove}
-            className={`no-scrollbar flex select-none gap-6 overflow-x-auto pb-4 ${isDragging ? "cursor-grabbing snap-none" : "cursor-grab snap-x"}`}
+            className={`no-scrollbar flex min-h-0 flex-1 select-none items-start gap-4 overflow-x-auto pb-2 ${isDragging ? "cursor-grabbing snap-none" : "cursor-grab snap-x"}`}
           >
             {isLoading ? (
               <p className="text-sm font-bold italic text-purple-300">Memuat tema permainan...</p>
@@ -209,20 +211,20 @@ export default function ArenaKelas() {
             )}
           </div>
         </div>
-        <div className="flex flex-col">
-          <h3 className="mb-4 flex items-center gap-2 text-xl font-black text-white">
-            <Trophy className="h-5 w-5 text-[#ffc94a]" />
+        <div className="flex min-h-0 flex-col">
+          <h3 className="mb-2.5 flex shrink-0 items-center gap-2 text-base sm:text-lg font-black text-white">
+            <Trophy className="h-4 w-4 text-[#ffc94a]" />
             Statistik Pertempuran
           </h3>
-          <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-purple-500/30 bg-[#181133]/80 p-8 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center rounded-3xl border border-purple-500/30 bg-[#181133]/80 p-4 shadow-[0_10px_25px_rgba(8,4,18,0.45)]">
             {isStatsLoading ? (
-              <div className="flex animate-pulse flex-col items-center gap-4">
-                <div className="h-40 w-40 rounded-full border-[20px] border-purple-500/15"></div>
+              <div className="flex animate-pulse flex-col items-center gap-3">
+                <div className="h-32 w-32 rounded-full border-[16px] border-purple-500/15"></div>
                 <div className="h-4 w-24 rounded bg-purple-500/20"></div>
               </div>
             ) : (
               <>
-                <div className="relative mb-6 flex h-48 w-48 items-center justify-center">
+                <div className="relative mb-3 flex h-36 w-36 items-center justify-center">
                   <svg className="h-full w-full -rotate-90 transform drop-shadow-md" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r={radius} fill="transparent" stroke="#251c4a" strokeWidth="20" />
                     {totalStats > 0 && statsData.map((stat) => {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { resolveStudentAvatarUrl } from '@/constants/mentors';
 
 export type LeaderboardEntry = {
   id_mahasiswa: number;
@@ -38,7 +39,7 @@ export function useLeaderboard(currentMahasiswaId?: number | null) {
           nama_mahasiswa: item.nama_mahasiswa || 'Pemain Tanpa Nama',
           total_xp: Number(item.total_xp || 0),
           rank: index + 1,
-          avatar_url: item.avatar_url,
+          avatar_url: resolveStudentAvatarUrl(item.avatar_url),
           elo: Number(item.elo || 1000),
         }));
         setLeaderboard(formatted);

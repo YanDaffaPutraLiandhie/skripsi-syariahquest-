@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, Sparkles, SkipForward, MapPin, Swords } from "lucide-react";
 
 import CharacterSprite from "./CharacterSprite";
+import VnDialogCard from "./VnDialogCard";
 import type { StoryBridge } from "@/lib/game/mapStoryBridge";
 import {
   getExpressionPortraitSrc,
@@ -36,7 +38,7 @@ export default function StoryBriefing({
   open,
   bridge,
   mentorName,
-  mentorCharacterId = "teacher_female",
+  mentorCharacterId = "teacher_male",
   playerName = "Konsultan",
   onStartMission,
   onClose,
@@ -45,7 +47,21 @@ export default function StoryBriefing({
 }: Props) {
   const [beatIndex, setBeatIndex] = useState(0);
   const [typed, setTyped] = useState("");
+  const [isPortalReady, setIsPortalReady] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    setIsPortalReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open || !isPortalReady) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open, isPortalReady]);
 
   const beats = bridge.beats?.length
     ? bridge.beats
@@ -57,7 +73,7 @@ export default function StoryBriefing({
   const fillTokens = useCallback(
     (text: string) =>
       text
-        .replace(/\{\{mentorName\}\}/g, mentorName || "Aisyah")
+        .replace(/\{\{mentorName\}\}/g, mentorName || "Ustadz Rayhan")
         .replace(/\{\{playerName\}\}/g, playerName || "Konsultan"),
     [mentorName, playerName],
   );
@@ -136,7 +152,7 @@ export default function StoryBriefing({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [advance, onClose, open]);
 
-  if (!open) return null;
+  if (!open || !isPortalReady) return null;
 
   const targetArc = bridge.toModul ? getModuleArc(bridge.toModul) : null;
   const sceneBackground = targetArc?.background ?? "/game/scene-3.jpg";
@@ -145,7 +161,7 @@ export default function StoryBriefing({
 
   const speaker =
     beat.kind === "mentor"
-      ? mentorName || "Aisyah"
+      ? mentorName || "Ustadz Rayhan"
       : beat.kind === "client"
         ? beat.speaker ?? clientName
         : "— Narasi —";
@@ -158,15 +174,17 @@ export default function StoryBriefing({
         : undefined;
 
   const isNarration = beat.kind === "narration";
-  const mentorDim = beat.kind === "client" ? "opacity-25 saturate-[0.5] brightness-[0.6]" : "opacity-100";
-  const clientDim = beat.kind === "mentor" || isNarration ? "opacity-25 saturate-[0.5] brightness-[0.6]" : "opacity-100";
+  const clientSpotlight =
+    beat.kind === "client" ? "active" : beat.kind === "mentor" ? "dim" : "neutral";
+  const mentorSpotlight =
+    beat.kind === "mentor" ? "active" : beat.kind === "client" ? "dim" : "neutral";
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={bridge.title}
-      className="fixed inset-0 z-[10050] flex flex-col justify-end bg-[#0b0618]/80 backdrop-blur-sm"
+      className="fixed inset-0 z-[10050] flex h-[100dvh] min-h-0 flex-col justify-end overflow-hidden bg-[#0b0618]/80 backdrop-blur-sm"
     >
       {/* Latar scene tujuan, bukan sekadar warna datar. */}
       <div
@@ -184,148 +202,114 @@ export default function StoryBriefing({
       />
 
       {/* Tombol lewati */}
-      <div className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-3 p-3 sm:p-5">
-        <span className="flex items-center gap-2 rounded-2xl border border-[#ffc94a]/40 bg-[#1b1238]/90 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-[#ffc94a] backdrop-blur-md">
-          <Sparkles className="h-3.5 w-3.5" />
-          {bridge.title}
+      <div className="relative z-30 flex shrink-0 items-start justify-between gap-2 px-3 pt-[calc(0.625rem_+_env(safe-area-inset-top))] pb-2.5 lg:px-5 lg:pb-4 [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5">
+        <span className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-[#ffc94a]/40 bg-[#1b1238]/90 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-[#ffc94a] backdrop-blur-md">
+          <Sparkles className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{bridge.title}</span>
         </span>
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1.5 rounded-xl border border-purple-400/40 bg-[#1b1238]/90 px-3 py-1.5 text-[11px] font-black text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-purple-400/40 bg-[#1b1238]/90 px-3 py-1.5 text-[11px] font-black text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
         >
           <SkipForward className="h-3.5 w-3.5" />
           Lewati
         </button>
       </div>
 
-      {/* Panggung karakter */}
-      <div className="pointer-events-none relative z-10 mx-auto h-[50vh] min-h-[260px] w-full max-w-5xl sm:h-[58vh]">
+      {/* Panggung karakter — setengah badan & seragam dengan semua VN */}
+      <div className="pointer-events-none relative z-10 mx-auto -mb-7 min-h-0 w-full max-w-5xl flex-1 overflow-hidden sm:-mb-9 [@media(max-height:540px)]:-mb-5">
         <CharacterSprite
           src={getExpressionSrc(clientId, beat.kind === "client" ? beat.expression ?? "normal" : "normal")}
           alt={clientName}
           position="left"
+          framing="half"
+          spotlight={clientSpotlight}
           expression={beat.kind === "client" ? beat.expression ?? "normal" : "normal"}
           portraitSrc={getExpressionPortraitSrc(clientId, beat.kind === "client" ? beat.expression ?? "normal" : "normal")}
           name={clientName}
-          className={clientDim}
         />
         <CharacterSprite
           src={getExpressionSrc(mentorCharacterId, beat.kind === "mentor" ? beat.expression ?? "normal" : "normal")}
           alt={mentorName}
           position="right"
+          framing="half"
+          spotlight={mentorSpotlight}
           expression={beat.kind === "mentor" ? beat.expression ?? "normal" : "normal"}
           portraitSrc={getExpressionPortraitSrc(mentorCharacterId, beat.kind === "mentor" ? beat.expression ?? "normal" : "normal")}
           name={mentorName}
-          className={mentorDim}
         />
       </div>
 
       {/* Kotak dialog */}
-      <div className="relative z-20 mx-auto w-full max-w-4xl px-3 pb-4 sm:px-5 sm:pb-6">
-        <div className="overflow-hidden rounded-3xl border-2 border-purple-500/50 bg-[#0d0820]/95 shadow-[0_16px_48px_rgba(10,5,25,0.7)] backdrop-blur-xl">
-          {/* Bar pembicara */}
-          <div className="flex items-center gap-2 border-b border-[#ffc94a]/40 bg-gradient-to-r from-[#5740a0] via-[#6a49b8] to-[#7858ca] px-3 py-2 sm:px-4">
-            <div className="flex min-w-0 items-center gap-2">
-              {speakerPortrait ? (
-                <img
-                  src={speakerPortrait}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-7 w-7 shrink-0 rounded-lg border border-[#ffc94a]/60 bg-[#eee8ff] object-contain sm:h-8 sm:w-8"
-                />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" />
-              )}
-              <span className="truncate text-xs font-black tracking-wide text-white sm:text-sm">
-                {speaker}
-              </span>
-            </div>
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              {beats.map((_, idx) => (
-                <span
-                  key={idx}
-                  className={`h-1.5 rounded-full transition-all ${
-                    idx === beatIndex
-                      ? "w-5 bg-[#ffc94a]"
-                      : idx < beatIndex
-                        ? "w-1.5 bg-[#ffc94a]/60"
-                        : "w-1.5 bg-white/25"
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Teks dialog */}
-          <div className="px-3 pt-3 sm:px-5 sm:pt-4">
-            <p
-              aria-live="polite"
-              className={`min-h-[4.5rem] text-sm leading-relaxed sm:min-h-[4rem] sm:text-base ${
-                isNarration ? "italic text-purple-200/90" : "font-semibold text-white"
-              }`}
-            >
-              {typed}
-              {isTyping && <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse bg-[#ffc94a] align-middle" />}
-            </p>
-          </div>
-
-          {/* Aksi */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3 pt-2 sm:px-5 sm:pb-4">
-            <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
-              <MapPin className="h-3 w-3 shrink-0 text-[#ffc94a]" />
-              <span className="truncate">
-                Tujuan: {bridge.locationName}
-                {targetArc ? ` · ${bridge.chapterTitle}` : ""}
-              </span>
+      <VnDialogCard
+        speaker={speaker}
+        speakerPortrait={speakerPortrait}
+        stepCount={beats.length}
+        activeStep={beatIndex}
+        hintText="Enter / Spasi untuk lanjut · Esc untuk menutup"
+        footerLeft={
+          <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
+            <MapPin className="h-3 w-3 shrink-0 text-[#ffc94a]" />
+            <span className="line-clamp-2 break-words">
+              Tujuan: {bridge.locationName}
+              {targetArc ? ` · ${bridge.chapterTitle}` : ""}
             </span>
+          </span>
+        }
+        footerRight={
+          <>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 rounded-xl border border-purple-500/30 px-3 py-2 text-[11px] font-bold text-purple-300 transition hover:text-white"
+            >
+              Nanti saja
+            </button>
 
-            <div className="flex items-center gap-2">
+            {isLast && !bridge.toModul && onOpenArena ? (
               <button
                 type="button"
-                onClick={onClose}
-                className="rounded-xl border border-purple-500/30 px-3 py-2 text-[11px] font-bold text-purple-300 transition hover:text-white"
+                onClick={onOpenArena}
+                className="group flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-lg transition hover:brightness-110 active:scale-95"
               >
-                Nanti saja
+                <Swords className="h-4 w-4" />
+                Buka Arena
+                <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
               </button>
-
-              {isLast && !bridge.toModul && onOpenArena ? (
-                <button
-                  type="button"
-                  onClick={onOpenArena}
-                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-lg transition hover:brightness-110 active:scale-95"
-                >
-                  <Swords className="h-4 w-4" />
-                  Buka Arena
-                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
-                </button>
-              ) : isLast && bridge.toModul && onStartMission ? (
-                <button
-                  type="button"
-                  onClick={onStartMission}
-                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95"
-                >
-                  Pergi ke {bridge.locationName}
-                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={advance}
-                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:brightness-110 active:scale-95"
-                >
-                  {isTyping ? "Tampilkan" : "Lanjut"}
-                  <ArrowRight className="h-4 w-4 text-[#ffc94a] stroke-[3] transition group-hover:translate-x-0.5" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <p className="mt-2 text-center text-[10px] font-bold uppercase tracking-widest text-purple-400/60">
-          Enter / Spasi untuk lanjut · Esc untuk menutup
+            ) : isLast && bridge.toModul && onStartMission ? (
+              <button
+                type="button"
+                onClick={onStartMission}
+                className="group flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95"
+              >
+                Pergi ke {bridge.locationName}
+                <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={advance}
+                className="group flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:brightness-110 active:scale-95"
+              >
+                {isTyping ? "Tampilkan" : "Lanjut"}
+                <ArrowRight className="h-4 w-4 text-[#ffc94a] stroke-[3] transition group-hover:translate-x-0.5" />
+              </button>
+            )}
+          </>
+        }
+      >
+        <p
+          aria-live="polite"
+          className={`min-h-[4.5rem] text-sm leading-relaxed sm:min-h-[4rem] sm:text-base [@media(max-height:540px)]:min-h-0 [@media(max-height:540px)]:text-sm [@media(max-height:540px)]:leading-snug ${
+            isNarration ? "italic text-purple-200/90" : "font-semibold text-white"
+          }`}
+        >
+          {typed}
+          {isTyping && <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse bg-[#ffc94a] align-middle" />}
         </p>
-      </div>
-    </div>
+      </VnDialogCard>
+    </div>,
+    document.body,
   );
 }

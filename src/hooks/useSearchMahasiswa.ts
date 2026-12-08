@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
+import { resolveStudentAvatarUrl } from "@/constants/mentors";
 
 export type MahasiswaSearchItem = {
   id_user: string; // auth_user_id
@@ -47,7 +48,7 @@ export function useSearchMahasiswa() {
             id_user: authUserId, // Sekarang dijamin nggak undefined!
             id_mahasiswa: item.id_mahasiswa,
             nama_mahasiswa: item.nama_mahasiswa,
-            avatar_url: item.avatar_url,
+            avatar_url: resolveStudentAvatarUrl(item.avatar_url),
             inRoom: item.inRoom ?? false, // BARU
           };
         });

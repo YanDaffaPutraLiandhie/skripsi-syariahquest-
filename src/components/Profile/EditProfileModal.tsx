@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom"; // <-- Wajib import ini biar backgroundnya full layar
 import { supabase } from "@/lib/supabase";
+import { DEFAULT_MENTOR } from "@/constants/mentors";
 
 interface EditProfileModalProps {
   mahasiswaId: number;
@@ -16,10 +17,10 @@ interface EditProfileModalProps {
 export default function EditProfileModal({ mahasiswaId, initialName, initialDesc, initialAvatar, onClose, onSuccess }: EditProfileModalProps) {
   const [nama, setNama] = useState(initialName || "");
   const [deskripsi, setDeskripsi] = useState(initialDesc || "");
-  const [selectedAvatar, setSelectedAvatar] = useState(initialAvatar || "/images/avatars/avatar1.svg");
-  
+  const characterAvatar = initialAvatar || DEFAULT_MENTOR.avatar;
+
   const [isSaving, setIsSaving] = useState(false);
-  
+
   // State untuk memastikan window browser sudah siap me-render Portal
   const [mounted, setMounted] = useState(false);
 
@@ -27,26 +28,23 @@ export default function EditProfileModal({ mahasiswaId, initialName, initialDesc
     setMounted(true);
   }, []);
 
-  const avatars = Array.from({ length: 14 }, (_, i) => `/images/avatars/avatar${i + 1}.svg`);
-
   const handleSave = async () => {
     if (!nama.trim()) return alert("Nama tidak boleh kosong!");
     setIsSaving(true);
 
     const { error } = await supabase
       .from("mahasiswa")
-      .update({ 
+      .update({
         nama_mahasiswa: nama,
         deskripsi: deskripsi,
-        avatar_url: selectedAvatar 
       })
       .eq("id_mahasiswa", mahasiswaId);
 
     setIsSaving(false);
 
     if (!error) {
-      onSuccess(); 
-      onClose(); 
+      onSuccess();
+      onClose();
     } else {
       alert("Gagal menyimpan profil: " + error.message);
     }
@@ -65,22 +63,16 @@ export default function EditProfileModal({ mahasiswaId, initialName, initialDesc
 
         <div className="no-scrollbar space-y-6 overflow-y-auto px-2">
 
-          {/* SECTION: UBAH AVATAR */}
-          <div>
-            <label className="mb-3 block text-sm font-bold text-purple-300/80">Pilih Avatar</label>
-            <div className="grid grid-cols-4 gap-3 md:grid-cols-5">
-              {avatars.map((url, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedAvatar(url)}
-                  className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-full border-4 bg-[#2b1f4d] transition-all duration-300 ${selectedAvatar === url
-                    ? "scale-105 border-[#39C936] shadow-[0_0_12px_rgba(57,201,54,0.55)]"
-                    : "border-transparent hover:border-[#ffc94a]/40"
-                    }`}
-                >
-                  <img src={url} alt={`Avatar ${index + 1}`} className="h-full w-full object-contain p-1" />
-                </button>
-              ))}
+          {/* SECTION: FOTO PROFIL KARAKTER (OTOMATIS DARI LOGIN) */}
+          <div className="flex items-center gap-4 rounded-2xl border border-purple-500/30 bg-[#150f2a] p-4">
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#ffc94a] bg-[#2b1f4d]">
+              <img src={characterAvatar} alt="Foto Profil Karakter" className="h-full w-full object-cover object-top" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-black text-white">Foto Profil Karakter</p>
+              <p className="mt-0.5 text-xs text-purple-300/80">
+                Foto profil otomatis mengikuti karakter pengajar yang kamu pilih saat login.
+              </p>
             </div>
           </div>
 

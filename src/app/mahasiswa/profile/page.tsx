@@ -7,7 +7,7 @@ import { useProgressModul } from "@/hooks/useProgressModul";
 import { Loader2, Trophy, ArrowRight, TrendingUp } from "lucide-react";
 import EditProfileModal from "@/components/Profile/EditProfileModal";
 
-// IMPORT MODAL BADGES
+import { DEFAULT_MENTOR } from "@/constants/mentors";
 import AllBadgesModal from "@/components/Profile/AllBadgesModal";
 
 export default function ProfilePage() {
@@ -41,7 +41,7 @@ export default function ProfilePage() {
   }
 
   const avatarSrc =
-    profile.avatarUrl || "/images/avatars/avatar1.svg";
+    profile.avatarUrl || DEFAULT_MENTOR.avatar;
 
   const maxItems = Math.max(progress.length - 1, 1);
 
@@ -62,9 +62,9 @@ export default function ProfilePage() {
       : "";
 
   return (
-    <div className="w-full space-y-6">
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4 lg:overflow-hidden [@media(max-height:520px)]:overflow-visible">
       {/* PROFILE HEADER BANNER */}
-      <div className="relative mt-4 overflow-hidden rounded-[28px] border border-purple-500/30 bg-gradient-to-br from-[#2b1f4d] via-[#221641] to-[#181133] p-8 shadow-[0_15px_45px_rgba(8,4,18,0.6)] lg:p-10">
+      <div className="relative shrink-0 overflow-hidden rounded-[24px] border border-purple-500/30 bg-gradient-to-br from-[#2b1f4d] via-[#221641] to-[#181133] p-5 shadow-[0_15px_45px_rgba(8,4,18,0.6)] lg:p-6">
 
         <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#ffc94a]/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-purple-500/15 blur-3xl" />
@@ -81,14 +81,14 @@ export default function ProfilePage() {
           </svg>
         </div>
 
-        <div className="relative z-10 flex flex-col md:flex-row gap-8 items-center md:items-start">
+        <div className="relative z-10 flex flex-col items-center gap-5 md:flex-row md:items-center lg:gap-7">
           {/* AVATAR */}
-          <div className="relative">
-            <div className="flex h-40 w-40 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#ffc94a] bg-[#2b1f4d] shadow-[0_0_30px_rgba(255,201,74,0.35)] md:h-48 md:w-48">
+          <div className="relative shrink-0">
+            <div className="flex h-28 w-28 flex-shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#ffc94a] bg-[#2b1f4d] shadow-[0_0_30px_rgba(255,201,74,0.35)] md:h-32 md:w-32">
               <img
                 src={avatarSrc}
                 alt="Avatar Profil"
-                className="h-full w-full rounded-full object-cover"
+                className="h-full w-full rounded-full object-cover object-top"
               />
             </div>
             {/* BUTTON EDIT */}
@@ -102,11 +102,12 @@ export default function ProfilePage() {
                   );
                 }
               }}
-              className="absolute bottom-2 right-2 rounded-full bg-gradient-to-br from-[#ffc94a] to-[#e0a82f] p-3 text-[#2a1c0a] shadow-[0_4px_16px_rgba(255,201,74,0.45)] transition-all hover:brightness-110 active:scale-95"
+              aria-label="Edit Profil"
+              className="absolute bottom-1 right-1 rounded-full bg-gradient-to-br from-[#ffc94a] to-[#e0a82f] p-2.5 text-[#2a1c0a] shadow-[0_4px_16px_rgba(255,201,74,0.45)] transition-all hover:brightness-110 active:scale-95"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
+                className="h-4 w-4"
                 viewBox="0 0 20 20"
                 fill="currentColor"
               >
@@ -116,57 +117,57 @@ export default function ProfilePage() {
           </div>
 
           {/* PROFILE INFO */}
-          <div className="flex-1 flex flex-col justify-between h-full w-full text-center md:text-left">
+          <div className="flex h-full w-full flex-1 flex-col justify-between text-center md:text-left">
             <div>
-              <span className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/12 px-4 py-1.5 text-xs font-bold text-[#ffc94a] shadow-inner backdrop-blur-md">
+              <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#ffc94a]/40 bg-[#ffc94a]/12 px-3 py-1 text-[11px] font-bold text-[#ffc94a] shadow-inner backdrop-blur-md">
                 <span>✨</span>
                 Profil Mahasiswa
               </span>
 
-              <h1 className="text-3xl font-black tracking-wide text-white md:text-4xl">
+              <h1 className="text-2xl font-black tracking-wide text-white md:text-3xl">
                 {profile.namaMahasiswa}
               </h1>
 
-              <p className="mt-2 text-sm font-medium text-purple-200/70 md:text-base">
+              <p className="mt-1 text-xs font-medium text-purple-200/70 md:text-sm">
                 {profile.deskripsi || "Belum ada deskripsi"}
               </p>
             </div>
 
             {/* STATISTIK */}
-            <div className="mt-6 grid grid-cols-3 gap-3 md:gap-4">
+            <div className="mt-4 grid grid-cols-3 gap-2.5 md:gap-3">
               {/* MODUL SELESAI */}
-              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-purple-500/25 bg-[#1b1238]/80 p-4 text-white shadow-inner backdrop-blur-md md:flex-row md:justify-start md:gap-4">
-                <div className="rounded-full border border-[#ffc94a]/30 bg-[#ffc94a]/12 p-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-[#ffc94a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-purple-500/25 bg-[#1b1238]/80 p-3 text-white shadow-inner backdrop-blur-md md:flex-row md:justify-start md:gap-3">
+                <div className="rounded-full border border-[#ffc94a]/30 bg-[#ffc94a]/12 p-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-[#ffc94a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                   </svg>
                 </div>
                 <div className="text-center md:text-left">
-                  <div className="text-xl font-black md:text-2xl">{profile.modulSelesai}</div>
+                  <div className="text-lg font-black md:text-xl">{profile.modulSelesai}</div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300/70">Selesai</div>
                 </div>
               </div>
 
               {/* TOTAL XP */}
-              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-purple-500/25 bg-[#1b1238]/80 p-4 text-white shadow-inner backdrop-blur-md md:flex-row md:justify-start md:gap-4">
-                <div className="rounded-full border border-[#ffc94a]/30 bg-[#ffc94a]/12 p-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-[#ffc94a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-purple-500/25 bg-[#1b1238]/80 p-3 text-white shadow-inner backdrop-blur-md md:flex-row md:justify-start md:gap-3">
+                <div className="rounded-full border border-[#ffc94a]/30 bg-[#ffc94a]/12 p-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-[#ffc94a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
                 </div>
                 <div className="text-center md:text-left">
-                  <div className="text-xl font-black text-[#ffc94a] md:text-2xl">{profile.totalXp}</div>
+                  <div className="text-lg font-black text-[#ffc94a] md:text-xl">{profile.totalXp}</div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300/70">Total XP</div>
                 </div>
               </div>
 
               {/* PERINGKAT */}
-              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-purple-500/25 bg-[#1b1238]/80 p-4 text-white shadow-inner backdrop-blur-md md:flex-row md:justify-start md:gap-4">
-                <div className="rounded-full border border-[#ffc94a]/30 bg-[#ffc94a]/12 p-2">
-                  <Trophy className="h-6 w-6 text-[#ffc94a]" />
+              <div className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-purple-500/25 bg-[#1b1238]/80 p-3 text-white shadow-inner backdrop-blur-md md:flex-row md:justify-start md:gap-3">
+                <div className="rounded-full border border-[#ffc94a]/30 bg-[#ffc94a]/12 p-1.5">
+                  <Trophy className="h-5 w-5 text-[#ffc94a]" />
                 </div>
                 <div className="text-center md:text-left">
-                  <div className="text-xl font-black md:text-2xl">#{profile.peringkat}</div>
+                  <div className="text-lg font-black md:text-xl">#{profile.peringkat}</div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300/70">Peringkat</div>
                 </div>
               </div>
@@ -183,22 +184,22 @@ export default function ProfilePage() {
       </div>
 
       {/* BADGES DAN PROGRESS */}
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 md:grid-cols-2">
         {/* BADGES */}
-        <div className="relative flex h-80 flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-[#181133]/90 p-6 text-white shadow-[0_10px_30px_rgba(8,4,18,0.5)]">
+        <div className="relative flex min-h-0 flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-[#181133]/90 p-5 text-white shadow-[0_10px_30px_rgba(8,4,18,0.5)]">
           <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#ffc94a]/10 blur-3xl" />
 
-          <div className="relative mb-6 flex items-center gap-3">
-            <h3 className="text-2xl font-extrabold">
+          <div className="relative mb-3 flex shrink-0 items-center gap-3">
+            <h3 className="text-xl font-extrabold">
               Badges
             </h3>
 
-            <span className="rounded-xl border border-purple-500/40 bg-purple-500/15 px-3 py-1 text-sm font-bold text-purple-200 shadow-inner">
+            <span className="rounded-xl border border-purple-500/40 bg-purple-500/15 px-3 py-0.5 text-xs font-bold text-purple-200 shadow-inner">
               {isBadgesLoading ? "..." : userBadges.length}
             </span>
           </div>
 
-          <div className="flex justify-center items-center gap-6 flex-1 pb-8 overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-wrap items-center justify-center gap-4 pb-3 lg:flex-nowrap lg:overflow-hidden">
             {isBadgesLoading ? (
               <Loader2 className="w-8 h-8 animate-spin opacity-50" />
             ) : userBadges.length === 0 ? (
@@ -210,10 +211,10 @@ export default function ProfilePage() {
                 <div
                   key={badge.id_badge}
                   title={`${badge.nama_badge} - ${badge.syarat}`}
-                  className={`w-24 h-24 ${
+                  className={`w-20 h-20 ${
                     idx === 1
-                      ? "w-28 h-28 transform scale-110 z-10 shadow-2xl shadow-purple-900/50"
-                      : "transform -translate-y-2 shadow-lg opacity-90 hover:opacity-100"
+                      ? "w-24 h-24 transform scale-110 z-10 shadow-2xl shadow-purple-900/50"
+                      : "transform -translate-y-1 shadow-lg opacity-90 hover:opacity-100"
                   } bg-purple-500 rounded-full border-4 border-[#ffc94a]/40 flex items-center justify-center overflow-hidden transition-all hover:scale-110 cursor-help`}
                 >
                   <img
@@ -226,10 +227,10 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div className="relative mt-auto border-t border-purple-500/25 pt-4 flex justify-center">
+          <div className="relative mt-auto flex shrink-0 justify-center border-t border-purple-500/25 pt-3">
             <button
               onClick={() => setShowAllBadges(true)}
-              className="group flex items-center gap-1 rounded-full border border-purple-500/40 bg-[#241748] px-6 py-2 text-sm font-bold transition-colors hover:border-[#ffc94a]/50 hover:bg-[#2d1f52] hover:text-[#ffc94a]"
+              className="group flex items-center gap-1 rounded-full border border-purple-500/40 bg-[#241748] px-5 py-1.5 text-xs font-bold transition-colors hover:border-[#ffc94a]/50 hover:bg-[#2d1f52] hover:text-[#ffc94a]"
             >
               Lihat Semua Koleksi
 
@@ -239,23 +240,23 @@ export default function ProfilePage() {
         </div>
 
         {/* PROGRES MODUL */}
-        <div className="relative flex h-80 flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-[#181133]/90 p-6 text-white shadow-[0_10px_30px_rgba(8,4,18,0.5)]">
+        <div className="relative flex min-h-0 flex-col overflow-hidden rounded-3xl border border-purple-500/30 bg-[#181133]/90 p-5 text-white shadow-[0_10px_30px_rgba(8,4,18,0.5)]">
           <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-purple-500/15 blur-3xl" />
 
-          <div className="relative mb-4 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-2xl font-extrabold">
-              <TrendingUp className="h-6 w-6 text-emerald-400" />
+          <div className="relative mb-2 flex shrink-0 items-center justify-between">
+            <h3 className="flex items-center gap-2 text-xl font-extrabold">
+              <TrendingUp className="h-5 w-5 text-emerald-400" />
               Progres Modul
             </h3>
           </div>
 
-          <p className="relative mb-4 text-sm font-medium text-purple-300/70">
+          <p className="relative mb-3 shrink-0 text-xs font-medium text-purple-300/70">
             Statistik nilai{" "}
             {progress.length > 0 ? progress.length : ""} modul terakhir
             yang diselesaikan.
           </p>
 
-          <div className="mt-auto flex-1 flex flex-col justify-end relative pb-4">
+          <div className="relative mt-auto flex min-h-0 flex-1 flex-col justify-end pb-4">
             {isProgressLoading ? (
               <div className="absolute inset-0 flex items-center justify-center">
                 <Loader2 className="w-8 h-8 animate-spin opacity-50" />

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
+import { resolveStudentAvatarUrl } from '@/constants/mentors';
 
 export type PlayerProfile = {
   idMahasiswa: number; // <-- TAMBAHAN BARU
@@ -53,7 +54,7 @@ export const usePlayerProfiles = (userIds: string[]) => {
             profileMap[u.auth_user_id] = {
               idMahasiswa: mhs.id_mahasiswa, // <-- SEKARANG ID MAHASISWA DISIMPAN
               namaMahasiswa: mhs.nama_mahasiswa || 'Pemain',
-              avatarUrl: mhs.avatar_url || null,
+              avatarUrl: resolveStudentAvatarUrl(mhs.avatar_url),
             };
           }
         });

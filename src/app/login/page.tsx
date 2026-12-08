@@ -15,6 +15,14 @@ import { Eye, EyeOff, UserPlus } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { logActivity } from '../../lib/logActivity'
 import { writeSessionActivityCookie } from '@/lib/sessionActivity'
+import CharacterSelectionModal from '@/components/visual-novel/CharacterSelectionModal'
+import {
+  DEFAULT_MENTOR,
+  getMentorByAvatar,
+  getMentorCharacterId,
+  saveSelectedMentor,
+  type MentorCharacter,
+} from '@/constants/mentors'
 
 import './login.css'
 
@@ -41,6 +49,50 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [pendingStudentLogin, setPendingStudentLogin] = useState<{
+    idMahasiswa: number
+    authUserId: string
+    destination: string
+    initialMentorId: string
+  } | null>(null)
+  const [isSavingMentor, setIsSavingMentor] = useState(false)
+
+  async function handleConfirmStudentMentor(chosen: MentorCharacter) {
+    if (!pendingStudentLogin || isSavingMentor) return
+    setIsSavingMentor(true)
+
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(
+          `sq_game_avatar_${pendingStudentLogin.authUserId}`,
+          getMentorCharacterId(chosen.id),
+        )
+      }
+
+      const { error: avatarError } = await supabase
+        .from('mahasiswa')
+        .update({ avatar_url: chosen.avatar })
+        .eq('id_mahasiswa', pendingStudentLogin.idMahasiswa)
+
+      if (avatarError) {
+        console.warn('Gagal menyinkronkan foto profil karakter:', avatarError.message)
+      }
+    } catch (err) {
+      console.warn('Gagal menyimpan karakter login:', err)
+    }
+
+    try {
+      await logActivity({
+        fitur: 'Login',
+        jenis_aktivitas: 'Login',
+        keterangan: 'Berhasil login ke dashboard mahasiswa',
+      })
+    } catch (logError) {
+      console.warn('LOG ACTIVITY MAHASISWA GAGAL:', logError)
+    }
+
+    window.location.href = pendingStudentLogin.destination
+  }
 
   // ===================================================
   // HANDLE LOGIN
@@ -375,8 +427,16 @@ function LoginContent() {
           'ROLE: MAHASISWA'
         )
 
-        // Reset inRoom status when logging in
+        // Reset inRoom status & baca avatar tersimpan untuk default pilihan karakter
+        let existingAvatarUrl: string | null = null
         try {
+          const { data: mhsRow } = await supabase
+            .from("mahasiswa")
+            .select("avatar_url")
+            .eq("id_mahasiswa", userData.id_mahasiswa)
+            .maybeSingle();
+          existingAvatarUrl = mhsRow?.avatar_url ?? null;
+
           await supabase
             .from("mahasiswa")
             .update({ inRoom: false })
@@ -395,7 +455,7 @@ function LoginContent() {
         // ===============================================
 
         let destination = '/game/map'
- 
+
         if (
           redirectUrl &&
           redirectUrl.startsWith('/') &&
@@ -413,41 +473,42 @@ function LoginContent() {
           '================================'
         )
 
-        /*
-         * MAHASISWA sekarang DICATAT ke log_activity,
-         * tapi HANYA untuk event Login — aktivitas
-         * mahasiswa lainnya (jawab kuis, buka modul, dll)
-         * TIDAK ikut dicatat.
-         */
+        const matchedMentor = getMentorByAvatar(existingAvatarUrl)
 
-        try {
-          await logActivity({
-            fitur: 'Login',
-            jenis_aktivitas: 'Login',
-            keterangan:
-              'Berhasil login ke dashboard mahasiswa',
-          })
+        // Pemilihan karakter hanya 1 kali saja: jika mahasiswa sudah pernah memilih
+        // karakter pengajar (tersimpan di avatar_url), langsung masuk tanpa modal lagi.
+        if (matchedMentor) {
+          saveSelectedMentor(matchedMentor.id)
+          if (typeof window !== 'undefined') {
+            localStorage.setItem(
+              `sq_game_avatar_${data.user.id}`,
+              getMentorCharacterId(matchedMentor.id),
+            )
+            localStorage.setItem('syariah_mentor_chosen', 'true')
+          }
 
-          console.log(
-            'LOG ACTIVITY MAHASISWA BERHASIL'
-          )
-        } catch (logError) {
-          /*
-           * Kalau logging gagal, login Mahasiswa
-           * tetap dilanjutkan — sama seperti pola
-           * yang sudah dipakai di branch Dosen.
-           */
+          try {
+            await logActivity({
+              fitur: 'Login',
+              jenis_aktivitas: 'Login',
+              keterangan: 'Berhasil login ke dashboard mahasiswa',
+            })
+          } catch (logError) {
+            console.warn('LOG ACTIVITY MAHASISWA GAGAL:', logError)
+          }
 
-          console.warn(
-            'LOG ACTIVITY MAHASISWA GAGAL:',
-            logError
-          )
+          setLoading(false)
+          window.location.href = destination
+          return
         }
 
+        setPendingStudentLogin({
+          idMahasiswa: userData.id_mahasiswa,
+          authUserId: data.user.id,
+          destination,
+          initialMentorId: DEFAULT_MENTOR.id,
+        })
         setLoading(false)
-
-        window.location.href =
-          destination
 
         return
       }
@@ -662,6 +723,15 @@ function LoginContent() {
         </div>
 
       </div>
+
+      <CharacterSelectionModal
+        isOpen={Boolean(pendingStudentLogin)}
+        canDismiss={false}
+        initialMentorId={pendingStudentLogin?.initialMentorId}
+        confirmLabel="Konfirmasi & Masuk"
+        isSubmitting={isSavingMentor}
+        onSelect={handleConfirmStudentMentor}
+      />
 
     </div>
   )

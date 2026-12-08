@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
+import { resolveStudentAvatarUrl } from "@/constants/mentors";
 
 export type CurrentUserProfile = {
   authUserId: string;
@@ -89,7 +90,7 @@ export function useCurrentUser() {
         role: "mahasiswa",
         namaMahasiswa: mhs.nama_mahasiswa,
         deskripsi: mhs.deskripsi,
-        avatarUrl: mhs.avatar_url,
+        avatarUrl: resolveStudentAvatarUrl(mhs.avatar_url, true),
         totalXp: mhs.total_xp ?? 0,
         nilai: mhs.Nilai ?? 0,
         modulSelesai: mhs.modul_selesai ?? 0,

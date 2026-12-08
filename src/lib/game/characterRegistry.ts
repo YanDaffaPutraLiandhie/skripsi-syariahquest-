@@ -217,14 +217,14 @@ export const CHARACTER_REGISTRY: Record<CharacterId, CharacterDef> = {
 };
 
 export function getCharacter(id: CharacterId): CharacterDef | undefined {
-  return CHARACTER_REGISTRY[id] || CHARACTER_REGISTRY.teacher_female;
+  return CHARACTER_REGISTRY[id] || CHARACTER_REGISTRY.teacher_male;
 }
 
 export function getExpressionSrc(id: CharacterId | string | null | undefined, expr: Expression = "normal"): string {
-  if (!id) return "/game/npc-2.png";
+  if (!id) return "/game/npc-1.png";
   const c = CHARACTER_REGISTRY[id as CharacterId];
-  if (!c) return "/game/npc-2.png";
-  return c.expressions[expr] ?? c.avatar ?? "/game/npc-2.png";
+  if (!c) return "/game/npc-1.png";
+  return c.expressions[expr] ?? c.avatar ?? "/game/npc-1.png";
 }
 
 export function getExpressionPortraitSrc(

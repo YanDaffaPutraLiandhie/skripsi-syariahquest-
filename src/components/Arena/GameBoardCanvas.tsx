@@ -86,7 +86,7 @@ export default function GameBoardCanvas({
               <img
                 src={finalAvatarUrl}
                 alt={`Pion ${player.name}`}
-                className="w-full h-full object-cover rounded-full"
+                className="w-full h-full object-cover object-top rounded-full"
               />
             </div>
           );

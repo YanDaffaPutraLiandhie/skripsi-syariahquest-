@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { supabase } from "@/lib/supabase";
+import { DEFAULT_MENTOR } from "@/constants/mentors";
 import { User, LogOut, GraduationCap, ShieldCheck } from "lucide-react";
 
 export default function MiniProfile() {
@@ -12,7 +13,7 @@ export default function MiniProfile() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const avatarSrc = profile?.avatarUrl || "/images/avatars/avatar1.svg";
+  const avatarSrc = profile?.avatarUrl || DEFAULT_MENTOR.avatar;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -60,7 +61,7 @@ export default function MiniProfile() {
     subLabel = `Peringkat #${profile.peringkat ?? "-"}`;
     profileButtonLabel = "Lihat Profil";
     profileIcon = <User className="w-4 h-4" />;
-    profilePath = "/profile";
+    profilePath = "/mahasiswa/profile";
   }
 
   const isDosen = profile.role === "dosen";
@@ -82,7 +83,7 @@ export default function MiniProfile() {
           <img
             src={avatarSrc}
             alt="Mini Avatar"
-            className="w-full h-full object-cover rounded-full"
+            className="w-full h-full object-cover object-top rounded-full"
           />
         </div>
       </button>
