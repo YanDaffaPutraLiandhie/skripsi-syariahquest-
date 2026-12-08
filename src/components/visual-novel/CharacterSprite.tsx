@@ -57,11 +57,11 @@ export default function CharacterSprite({
   const expressionClasses: Record<Expression, string> = {
     normal:      "",
     smile:       "saturate-[1.08] brightness-[1.03]",
-    happy:       "saturate-[1.18] brightness-[1.06]",          // ❌ hapus scale
+    happy:       "saturate-[1.18] brightness-[1.06]",
     sad:         "brightness-[0.78] saturate-[0.65]",
-    confused:    "saturate-[0.9]",                              // ❌ hapus rotate
-    thinking:    "brightness-[0.96]",                           // ❌ hapus rotate
-    surprised:   "brightness-[1.1] contrast-[1.04]",           // ❌ hapus scale
+    confused:    "saturate-[0.9]",
+    thinking:    "brightness-[0.96]",
+    surprised:   "brightness-[1.1] contrast-[1.04]",
     serious:     "contrast-[1.12] saturate-[0.9]",
     disappointed:"brightness-[0.72] saturate-[0.7]",
   };
@@ -80,14 +80,14 @@ export default function CharacterSprite({
         />
       )}
 
-      {/* Character Sprite Image — mengisi penuh panggung agar besar dan proporsional seperti tampilan laptop */}
+      {/* Character Sprite Image — responsive height via className prop */}
       {isHalfBody ? (
-        <div className="relative flex h-full max-h-[540px] w-[145%] items-start justify-center overflow-hidden sm:w-[140%]">
+        <div className="relative flex h-full w-[145%] items-start justify-center overflow-hidden sm:w-[140%]">
           <img
             src={src}
             alt={alt}
             data-expression={expression}
-            className={`h-[195%] w-auto max-w-none transition-[filter] duration-300 [@media(max-height:540px)]:h-[165%] ${spotlightFilterClasses} ${expressionClasses[expression]}`}
+            className={`h-full w-auto max-w-none transition-[filter] duration-300 object-contain ${spotlightFilterClasses} ${expressionClasses[expression]}`}
             style={{ imageRendering: "auto" }}
           />
         </div>
@@ -101,37 +101,8 @@ export default function CharacterSprite({
         />
       )}
 
-      {/* Lencana nama melayang di dada bawah (tidak mendorong kepala karakter ke bawah) */}
-      {name && (
-        <div className="absolute bottom-7 z-30 flex max-w-[96%] items-center gap-1.5 animate-in fade-in duration-300 sm:bottom-9 sm:gap-2 [@media(max-height:540px)]:bottom-6">
-          {portraitSrc && (
-            <img
-              src={portraitSrc}
-              alt=""
-              aria-hidden="true"
-              data-expression={expression}
-              className={`h-7 w-7 shrink-0 rounded-lg border-2 bg-[#eee8ff] object-contain shadow-lg transition-all duration-300 sm:h-9 sm:w-9 sm:rounded-xl [@media(max-height:540px)]:h-6 [@media(max-height:540px)]:w-6 ${
-                spotlight === "active" ? "border-[#ffc94a]" : "border-[#ffc94a]/60"
-              } ${
-                expression === "sad" || expression === "disappointed"
-                  ? "brightness-[0.78] saturate-[0.7]"
-                  : ""
-              }`}
-            />
-          )}
-          <div
-            className={`truncate rounded-full border px-2.5 py-0.5 text-[9px] font-black tracking-wide shadow-xl backdrop-blur-md sm:px-3 sm:py-1 sm:text-[10px] [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:text-[8px] ${
-              spotlight === "active"
-                ? "border-[#ffc94a] bg-[#1b1238]/95 text-[#ffc94a] shadow-[0_0_16px_rgba(255,201,74,0.4)]"
-                : spotlight === "dim"
-                  ? "border-purple-400/35 bg-[#160f2d]/85 text-purple-200/85"
-                  : "border-[#ffc94a]/60 bg-[#1b1238]/90 text-[#ffc94a]"
-            }`}
-          >
-            {name}
-          </div>
-        </div>
-      )}
+      {/* Name badge removed - now rendered in VnDialogCard header */}
+      {/* The name prop is kept for potential future use but not rendered here */}
     </div>
   );
 }

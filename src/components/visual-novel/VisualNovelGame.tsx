@@ -102,6 +102,7 @@ export type MissionFinishReward = {
   xp: number;
   eloDelta?: number;
   eloAfter?: number;
+  xpAfter?: number;
 };
 
 type Props = {
@@ -185,8 +186,6 @@ export default function VisualNovelGame({
       if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     };
   }, []);
-  // answer flash removed
-  // const [answerFlash, setAnswerFlash] = useState<"correct" | "wrong" | null>(null);
 
   // Gate remedial: kuis terkunci jika status "remedial" dan belum semua remedial selesai (canRetake false)
   const isLocked =
@@ -321,7 +320,7 @@ export default function VisualNovelGame({
                   id_jawaban: 3,
                   teks: "Termasuk akad Salam yang sah tanpa ketentuan pembatasan.",
                   is_benar: false,
-                  penjelasan: "Akad salam justru mewajibkan kejelasan kriteria, takaran, dan waktu penyerahan yang pasti.",
+                  penjelasan: "Akad salam justru mewajibkan kejelasan kriteria, takran, dan waktu penyerahan yang pasti.",
                 },
                 {
                   id_jawaban: 4,
@@ -453,8 +452,6 @@ export default function VisualNovelGame({
 
     // Show feedback stage with emotional reaction, then advance on button click
     setLastAnswerCorrect(isCorrect);
-    // flash removed
-    // setTimeout(() => setAnswerFlash(null), 700);
     setFeedbackPhase("client");
     setDialogStage("feedback");
     // store updatedAnswers so the feedback "Lanjut" button can pass them along
@@ -635,7 +632,6 @@ export default function VisualNovelGame({
     setFlash(null);
     setIsPaused(false);
     setFinishReward(null);
-    // setAnswerFlash(null); // flash removed
     const hasNarration = (moduleArc.caseNarrations ?? []).length > 0;
     setDialogStage(hasNarration ? "narration" : "soal");
     adaptiveSubmissionKey.current = null;
@@ -793,14 +789,20 @@ export default function VisualNovelGame({
       ? "opacity-45 saturate-[0.7] brightness-[0.75] blur-[0.5px]"
       : "opacity-30 saturate-[0.5] brightness-[0.6] blur-[0.8px]";
 
+  // Responsive character stage bottom position and height
+  const characterStageStyle = {
+    // bottom: HP Portrait 34dvh, HP Landscape 30dvh, Desktop 26dvh
+    // height: HP Portrait 56dvh, HP Landscape 72dvh, Desktop 75dvh
+  } as React.CSSProperties;
+
   return (
     <div
       ref={containerRef}
-      className={`relative w-full overflow-hidden border-2 border-purple-500/40 bg-[#0b0618] text-white shadow-2xl flex flex-col justify-end select-none ${embeddedFullscreen
-          ? "h-[100dvh] min-h-0 max-h-none rounded-none border-0"
+      className={`relative w-full h-dvh overflow-hidden border-2 border-purple-500/40 bg-[#0b0618] text-white shadow-2xl flex flex-col ${embeddedFullscreen
+          ? "min-h-0 max-h-none rounded-none border-0"
           : isFullscreen
-            ? "h-screen rounded-none"
-            : "h-[calc(100dvh-96px)] min-h-[460px] max-h-[920px] rounded-3xl"
+            ? "rounded-none"
+            : "rounded-3xl"
         }`}
     >
       {/* 1. SCENE BACKGROUND: Ruang Kelas / Kantor Konsultan */}
@@ -831,9 +833,11 @@ export default function VisualNovelGame({
         />
       )}
 
-      {/* TOP BAR (gaya pill seragam dengan StoryBriefing) */}
-      <div className="relative z-30 shrink-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 lg:px-5 lg:py-4 [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5">
+      {/* ========================================================
+          TOP HUD BAR - Floating at top
+      ======================================================== */}
+      <div className="relative z-30 shrink-0 absolute top-0 inset-x-0 p-2 md:p-4 pointer-events-none">
+        <div className="pointer-events-auto mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2 sm:gap-3 lg:gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-[#ffc94a]/40 bg-[#1b1238]/90 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-[#ffc94a] shadow-lg backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" />
@@ -931,7 +935,7 @@ export default function VisualNovelGame({
         </div>
 
         {/* Progress bar tipis */}
-        <div className="mx-3 h-1 overflow-hidden rounded-full bg-white/10 sm:mx-5">
+        <div className="mx-3 h-1 overflow-hidden rounded-full bg-white/10 sm:mx-5 mt-1">
           <div
             className="h-full rounded-full bg-gradient-to-r from-[#5740a0] via-[#7858ca] to-[#ffc94a] transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
@@ -940,12 +944,17 @@ export default function VisualNovelGame({
       </div>
 
       {/* ========================================================
-          2. PANGGUNG KARAKTER — setengah badan & tertanam di belakang kotak dialog (sama seperti StoryBriefing)
+          2. PANGGUNG KARAKTER (SPRITE STAGE) - Responsive positioning
       ======================================================== */}
       <div
-        className={`pointer-events-none relative z-10 mx-auto -mb-7 min-h-0 w-full max-w-5xl flex-1 overflow-hidden sm:-mb-9 [@media(max-height:540px)]:-mb-5 ${
+        className={`pointer-events-none relative z-10 mx-auto w-full max-w-6xl flex-1 overflow-hidden flex items-end justify-center ${
           flash === "wrong" ? "animate-hit" : ""
         }`}
+        style={{
+          // HP Portrait: bottom 34dvh, height 56dvh
+          // HP Landscape (max-h-500px): bottom 30dvh, height 72dvh
+          // Desktop: bottom 26dvh, height 75dvh
+        }}
       >
         {/* Karakter Tambahan — figuran latar (kelas, masjid, keramaian) */}
         {showClient && extraChars.map((ec, idx) => {
@@ -980,6 +989,7 @@ export default function VisualNovelGame({
             spotlight={clientSpotlight}
             expression={clientExpression}
             portraitSrc={getExpressionPortraitSrc(clientCharacterId, clientExpression)}
+            className="h-[56dvh] [@media(max-height:500px)]:h-[72dvh] lg:h-[75dvh] w-auto object-contain"
           />
         )}
 
@@ -993,523 +1003,455 @@ export default function VisualNovelGame({
           spotlight={mentorSpotlight}
           expression={mentorExpression}
           portraitSrc={getExpressionPortraitSrc(mentorCharacterId, mentorExpression)}
+          className="h-[56dvh] [@media(max-height:500px)]:h-[72dvh] lg:h-[75dvh] w-auto object-contain"
         />
       </div>
 
       {/* ========================================================
-          3. TAHAP 1: DIALOG INTRO PENGAJAR
+          3. KOMPAK DIALOG BOX (Bottom HUD) - Responsive height
       ======================================================== */}
-      {dialogStage === "intro" && (
-        <VnDialogCard
-          speaker={introPhase === "mentor" ? (mentor?.name || "Pengajar Pembimbing") : moduleArc.clientName}
-          speakerPortrait={
-            introPhase === "mentor"
-              ? getExpressionPortraitSrc(mentorCharacterId, mentorExpression)
-              : getExpressionPortraitSrc(clientCharacterId, clientExpression)
-          }
-          headerBadge={
-            <span className="hidden rounded-full border border-[#ffc94a]/40 bg-[#1b1238]/60 px-2 py-0.5 text-[10px] font-black text-[#ffc94a] sm:inline-block">
-              {moduleArc.chapterTitle}
-            </span>
-          }
-          stepCount={moduleArc.clientGreeting ? 2 : 1}
-          activeStep={introPhase === "mentor" ? 0 : 1}
-          hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
-          footerLeft={
-            <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
-              <Sparkles className="h-3 w-3 shrink-0 text-[#ffc94a]" />
-              <span className="truncate">{moduleArc.chapterTitle}</span>
-            </span>
-          }
-          footerRight={
-            introPhase === "mentor" && moduleArc.clientGreeting ? (
-              <button
-                type="button"
-                onClick={() => setIntroPhase("client")}
-                disabled={isLocked}
-                className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <span>Dengarkan {moduleArc.clientName}</span>
-                <ArrowRight className="h-4 w-4 stroke-[3] text-[#ffc94a] transition group-hover:translate-x-0.5" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleStart}
-                disabled={soalList.length === 0 || isLocked}
-                className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <span>{soalList.length === 0 ? "Memuat kasus..." : moduleArc.ctaLabel}</span>
-                <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
-              </button>
-            )
-          }
-        >
-          {introPhase === "mentor" ? (
-            <>
-              {moduleArc.introNarration && (
-                <p className="mb-2 border-l-2 border-purple-500/50 pl-3 text-xs italic leading-relaxed text-purple-300/80">
-                  {moduleArc.introNarration}
-                </p>
-              )}
-              <p className="min-h-[3.5rem] text-sm font-semibold leading-relaxed text-white sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
-                &quot;{moduleArc.mentorIntroText}&quot;
-              </p>
-            </>
-          ) : (
-            <p className="min-h-[3.5rem] text-sm font-semibold italic leading-relaxed text-purple-100 sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
-              &quot;{moduleArc.clientGreeting}&quot;
-            </p>
-          )}
-
-          {isLocked && (
-            <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-200">
-              <Lock className="h-4 w-4 shrink-0 text-rose-400" />
-              <span>
-                Kuis terkunci. Nilai terakhir Anda ({modulState?.bestScore}%) di bawah target lulus ({modulState?.passScore}%). Selesaikan semua materi remedial terlebih dahulu sebelum mengerjakan kuis ulang.
-              </span>
-            </div>
-          )}
-
-          {(adaptivePlan || adaptiveError || adaptiveStatus) && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-300/20 bg-violet-950/60 px-3 py-2 text-[10px] sm:text-xs">
-              <div className="flex min-w-0 flex-1 items-start gap-2">
-                <Brain className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
-                <div className="min-w-0 text-violet-100">
-                  <p>
-                    {adaptivePlan?.nextLearningObject
-                      ? `Rute BKT: ${adaptivePlan.nextLearningObject.judul} · Penguasaan ${Math.round(adaptivePlan.nextLearningObject.masteryProbability * 100)}% · ${adaptivePlan.difficulty.label}`
-                      : adaptivePlan?.reason || adaptiveStatus}
-                  </p>
-                  {adaptiveError && <p className="mt-1 text-amber-200">{adaptiveError}</p>}
-                  {adaptiveStatus && !adaptiveError && <p className="mt-1 text-emerald-200">{adaptiveStatus}</p>}
-                </div>
-              </div>
-              {adaptiveError && hasAdaptiveQuestionSet && (
-                <button
-                  type="button"
-                  onClick={() => void saveAdaptiveProgress()}
-                  disabled={isSavingAdaptive || isSubmittingScore}
-                  className="shrink-0 rounded-lg border border-violet-300/30 px-2.5 py-1 font-bold text-violet-100 transition hover:bg-violet-800/70 disabled:opacity-50"
-                >
-                  {isSavingAdaptive ? "Menyimpan..." : "Coba simpan progres"}
-                </button>
-              )}
-            </div>
-          )}
-        </VnDialogCard>
-      )}
-
-      {/* ========================================================
-          3b. NARASI CERITA SEBELUM SOAL
-      ======================================================== */}
-      {dialogStage === "narration" && narrationText && (
-        <VnDialogCard
-          speaker="— Narasi —"
-          headerIcon={<BookMarked className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" />}
-          headerRight={
-            <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
-              Kasus {currentIndex + 1} / {soalList.length}
-            </span>
-          }
-          stepCount={soalList.length}
-          activeStep={currentIndex}
-          hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
-          footerLeft={
-            <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
-              <Sparkles className="h-3 w-3 shrink-0 text-[#ffc94a]" />
-              <span className="truncate">{moduleArc.chapterTitle}</span>
-            </span>
-          }
-          footerRight={
-            <button
-              type="button"
-              onClick={() => setDialogStage("soal")}
-              disabled={!narDone}
-              className={`group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition ${
-                narDone ? "hover:brightness-110 active:scale-95" : "cursor-default opacity-50"
-              }`}
-            >
-              <span>Lihat Pertanyaan</span>
-              <ArrowRight className="h-4 w-4 stroke-[3] text-[#ffc94a] transition group-hover:translate-x-0.5" />
-            </button>
-          }
-        >
-          <p className="min-h-[4.5rem] text-sm italic leading-relaxed text-purple-200/90 sm:min-h-[4rem] sm:text-base [@media(max-height:540px)]:min-h-[2.5rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
-            {narDisplayed}
-            {!narDone && <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse bg-[#ffc94a] align-middle" />}
-          </p>
-        </VnDialogCard>
-      )}
-
-      {/* ========================================================
-          4. TAHAP 2: DIALOG PERTANYAAN STUDI KASUS DARI KLIEN
-      ======================================================== */}
-      {dialogStage === "soal" && currentSoal && (
-        <VnDialogCard
-          speaker={moduleArc.clientName}
-          speakerPortrait={getExpressionPortraitSrc(clientCharacterId, clientExpression)}
-          headerRight={
-            <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
-              Kasus {currentIndex + 1} / {soalList.length}
-            </span>
-          }
-          stepCount={soalList.length}
-          activeStep={currentIndex}
-          bodyClassName="max-h-[46dvh] overflow-y-auto [@media(max-height:540px)]:max-h-[36dvh]"
-          topSlot={
-            <div className="rounded-2xl border border-purple-500/40 bg-[#0d0820]/90 px-3.5 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <Heart className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                  <span className="truncate text-[10px] font-black uppercase tracking-wider text-purple-100 sm:text-[11px]">
-                    Kepuasan Klien
-                  </span>
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
-                    kepuasan >= 60
-                      ? "bg-emerald-400/15 text-emerald-300"
-                      : kepuasan >= 30
-                        ? "bg-amber-400/15 text-amber-300"
-                        : "bg-rose-400/15 text-rose-300"
-                  }`}
-                >
-                  {kepuasan}%
-                </span>
-              </div>
-              <div
-                role="progressbar"
-                aria-label="Kepuasan klien"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={kepuasan}
-                className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-slate-950/90"
-              >
-                <div
-                  className="h-full rounded-full transition-all duration-700 ease-out"
-                  style={{
-                    width: `${kepuasan}%`,
-                    background:
-                      kepuasan >= 60
-                        ? "linear-gradient(90deg, #16a34a, #4ade80)"
-                        : kepuasan >= 30
-                          ? "linear-gradient(90deg, #d97706, #fbbf24)"
-                          : "linear-gradient(90deg, #dc2626, #fb7185)",
-                  }}
-                />
-                {kepuasan < 30 && (
-                  <div className="pointer-events-none absolute inset-0 animate-pulse rounded-full bg-rose-500/30" />
-                )}
-              </div>
-            </div>
-          }
-          footerLeft={
-            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
-              Pilih jawaban · atau tekan tombol 1–{Math.min(9, currentSoal.pilihan.length)}
-            </span>
-          }
-        >
-          <div className="flex flex-col gap-2.5 [@media(max-height:540px)]:gap-1.5">
-            <div className="rounded-2xl border border-purple-500/30 bg-[#1b1238]/70 p-3 [@media(max-height:540px)]:p-2">
-              <p className="mb-1 text-xs italic text-purple-300/90 [@media(max-height:540px)]:text-[11px]">&quot;{currentSoal.kasusKlien}&quot;</p>
-              <h3 className="text-sm font-bold leading-snug text-white sm:text-base [@media(max-height:540px)]:text-xs">{currentSoal.pertanyaan}</h3>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 [@media(max-height:540px)]:gap-1.5">
-              {currentSoal.pilihan.map((opsi, idx) => {
-                const alphabet = ["A", "B", "C", "D"][idx] || "-";
-
-                return (
-                  <button
-                    key={opsi.id_jawaban}
-                    type="button"
-                    onClick={() => handleChooseOption(opsi.id_jawaban)}
-                    className="group flex items-start gap-2.5 rounded-xl border border-purple-500/35 bg-[#1b1238]/80 p-2.5 text-left text-purple-100 transition-all hover:border-[#ffc94a]/70 hover:bg-[#2a1d54] active:scale-[0.99] sm:p-3 [@media(max-height:540px)]:gap-2 [@media(max-height:540px)]:p-1.5"
-                  >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#5740a0] text-xs font-black text-[#ffc94a] transition group-hover:bg-[#ffc94a] group-hover:text-[#251a3d] [@media(max-height:540px)]:h-5 [@media(max-height:540px)]:w-5 [@media(max-height:540px)]:text-[11px]">
-                      {alphabet}
-                    </span>
-                    <span className="text-xs font-semibold leading-snug sm:text-sm [@media(max-height:540px)]:text-[11px]">{opsi.teks}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </VnDialogCard>
-      )}
-
-      {/* ========================================================
-          4b. FEEDBACK STAGE — REAKSI KARAKTER BERGANTIAN
-      ======================================================== */}
-      {dialogStage === "feedback" && currentSoal && (() => {
-        const isCorrect = lastAnswerCorrect ?? false;
-        const mentorName = mentor?.name || "Pembimbing";
-        const clientName = moduleArc.clientName;
-
-        const mentorPools = {
-          correct: [
-            `"${mentorName} mengangguk puas — analisismu tepat sekali!"`,
-            `"Bagus! ${mentorName} sangat senang dengan pilihanmu."`,
-            `"Masya Allah, ${mentorName} bangga dengan jawabanmu!"`,
-          ],
-          wrong: [
-            `"${mentorName} terlihat khawatir — sepertinya ada yang perlu dipertimbangkan lagi."`,
-            `"${mentorName} menggeleng pelan. Menurutnya pilihan ini masih perlu dikaji ulang."`,
-            `"${mentorName} tampak ragu — coba renungkan kaidahnya lebih dalam ya."`,
-          ],
-        };
-        const clientPools = {
-          correct: [
-            `"${clientName} tersenyum lega — jawabanmu membuatnya lebih tenang!"`,
-            `"${clientName} merasa puas dengan rekomendasi konsultannya."`,
-            `"Wajah ${clientName} cerah — solusimu sangat meyakinkan!"`,
-          ],
-          wrong: [
-            `"${clientName} tampak bingung — ia masih mencari jawaban yang lebih meyakinkan."`,
-            `"${clientName} menggaruk kepala. Sepertinya ia butuh penjelasan yang lebih jelas."`,
-            `"Ekspresi ${clientName} berubah ragu — solusi ini belum menjawab masalahnya."`,
-          ],
-        };
-
-        const reactionText = (isCorrect ? clientPools.correct : clientPools.wrong)[currentIndex % 3];
-        const mentorReactionText = (isCorrect ? mentorPools.correct : mentorPools.wrong)[currentIndex % 3];
-        const isClientFeedback = feedbackPhase === "client";
-        const isLastCase = currentIndex + 1 >= soalList.length;
-
-        return (
+      <div className="relative z-20 shrink-0 w-full">
+        {/* TAHAP 1: DIALOG INTRO PENGAJAR */}
+        {dialogStage === "intro" && (
           <VnDialogCard
-            speaker={isClientFeedback ? clientName : mentorName}
+            speaker={introPhase === "mentor" ? (mentor?.name || "Pengajar Pembimbing") : moduleArc.clientName}
             speakerPortrait={
-              isClientFeedback
-                ? getExpressionPortraitSrc(clientCharacterId, clientExpression)
-                : getExpressionPortraitSrc(mentorCharacterId, mentorExpression)
+              introPhase === "mentor"
+                ? getExpressionPortraitSrc(mentorCharacterId, mentorExpression)
+                : getExpressionPortraitSrc(clientCharacterId, clientExpression)
             }
             headerBadge={
-              <span
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-black ${
-                  isCorrect
-                    ? "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
-                    : "border-rose-400/50 bg-rose-500/20 text-rose-200"
-                }`}
-              >
-                {isCorrect ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
-                {isCorrect ? "Tepat" : "Kurang tepat"}
+              <span className="hidden rounded-full border border-[#ffc94a]/40 bg-[#1b1238]/60 px-2 py-0.5 text-[10px] font-black text-[#ffc94a] sm:inline-block">
+                {moduleArc.chapterTitle}
               </span>
             }
-            headerRight={
-              isCorrect && combo >= 2 ? (
-                <span className="animate-combo flex items-center gap-1 rounded-full bg-[#ffc94a] px-2 py-0.5 text-[10px] font-black text-[#2a1c0a]">
-                  <Flame className="h-3 w-3 fill-current" />
-                  x{combo}
-                </span>
-              ) : !isCorrect ? (
-                <span className="text-[10px] font-bold text-rose-200/90">
-                  Nyawa {heartsLeft}/{MAX_HEARTS}
-                </span>
-              ) : null
-            }
-            stepCount={2}
-            activeStep={isClientFeedback ? 0 : 1}
+            stepCount={moduleArc.clientGreeting ? 2 : 1}
+            activeStep={introPhase === "mentor" ? 0 : 1}
             hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
             footerLeft={
               <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
-                <Heart
-                  className={`h-3 w-3 shrink-0 ${
-                    kepuasan >= 60 ? "text-emerald-400" : kepuasan >= 30 ? "text-amber-400" : "text-rose-400"
-                  }`}
-                />
-                <span>Kepuasan Klien: {kepuasan}%</span>
+                <Sparkles className="h-3 w-3 shrink-0 text-[#ffc94a]" />
+                <span className="truncate">{moduleArc.chapterTitle}</span>
               </span>
             }
             footerRight={
-              isClientFeedback ? (
+              introPhase === "mentor" && moduleArc.clientGreeting ? (
+                <button
+                  type="button"
+                  onClick={() => setIntroPhase("client")}
+                  disabled={isLocked}
+                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span>Dengarkan {moduleArc.clientName}</span>
+                  <ArrowRight className="h-4 w-4 stroke-[3] text-[#ffc94a] transition group-hover:translate-x-0.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleStart}
+                  disabled={soalList.length === 0 || isLocked}
+                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <span>{soalList.length === 0 ? "Memuat kasus..." : moduleArc.ctaLabel}</span>
+                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
+                </button>
+              )
+            }
+            maxWidthClass="max-w-5xl"
+            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+          >
+            {introPhase === "mentor" ? (
+              <>
+                {moduleArc.introNarration && (
+                  <p className="mb-2 border-l-2 border-purple-500/50 pl-3 text-xs italic leading-relaxed text-purple-300/80">
+                    {moduleArc.introNarration}
+                  </p>
+                )}
+                <p className="min-h-[3.5rem] text-sm font-semibold leading-relaxed text-white sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                  &quot;{moduleArc.mentorIntroText}&quot;
+                </p>
+              </>
+            ) : (
+              <p className="min-h-[3.5rem] text-sm font-semibold italic leading-relaxed text-purple-100 sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                &quot;{moduleArc.clientGreeting}&quot;
+              </p>
+            )}
+
+            {isLocked && (
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-950/30 p-2.5 text-xs text-rose-200">
+                <Lock className="h-4 w-4 shrink-0 text-rose-400" />
+                <span>
+                  Kuis terkunci. Nilai terakhir Anda ({modulState?.bestScore}%) di bawah target lulus ({modulState?.passScore}%). Selesaikan semua materi remedial terlebih dahulu sebelum mengerjakan kuis ulang.
+                </span>
+              </div>
+            )}
+
+            {(adaptivePlan || adaptiveError || adaptiveStatus) && (
+              <div className="mt-3 lg:flex hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-violet-300/20 bg-violet-950/60 px-3 py-2 text-[10px] sm:text-xs">
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  <Brain className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+                  <div className="min-w-0 text-violet-100">
+                    <p>
+                      {adaptivePlan?.nextLearningObject
+                        ? `Rute BKT: ${adaptivePlan.nextLearningObject.judul} · Penguasaan ${Math.round(adaptivePlan.nextLearningObject.masteryProbability * 100)}% · ${adaptivePlan.difficulty.label}`
+                        : adaptivePlan?.reason || adaptiveStatus}
+                    </p>
+                    {adaptiveError && <p className="mt-1 text-amber-200">{adaptiveError}</p>}
+                    {adaptiveStatus && !adaptiveError && <p className="mt-1 text-emerald-200">{adaptiveStatus}</p>}
+                  </div>
+                </div>
+                {adaptiveError && hasAdaptiveQuestionSet && (
+                  <button
+                    type="button"
+                    onClick={() => void saveAdaptiveProgress()}
+                    disabled={isSavingAdaptive || isSubmittingScore}
+                    className="shrink-0 rounded-lg border border-violet-300/30 px-2.5 py-1 font-bold text-violet-100 transition hover:bg-violet-800/70 disabled:opacity-50"
+                  >
+                    {isSavingAdaptive ? "Menyimpan..." : "Coba simpan progres"}
+                  </button>
+                )}
+              </div>
+            )}
+          </VnDialogCard>
+        )}
+
+        {/* NARASI CERITA SEBELUM SOAL */}
+        {dialogStage === "narration" && narrationText && (
+          <VnDialogCard
+            speaker="— Narasi —"
+            headerIcon={<BookMarked className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" />}
+            headerRight={
+              <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
+                Kasus {currentIndex + 1} / {soalList.length}
+              </span>
+            }
+            stepCount={soalList.length}
+            activeStep={currentIndex}
+            hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
+            footerLeft={
+              <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
+                <Sparkles className="h-3 w-3 shrink-0 text-[#ffc94a]" />
+                <span className="truncate">{moduleArc.chapterTitle}</span>
+              </span>
+            }
+            footerRight={
+              <button
+                type="button"
+                onClick={() => setDialogStage("soal")}
+                disabled={!narDone}
+                className={`group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition ${
+                  narDone ? "hover:brightness-110 active:scale-95" : "cursor-default opacity-50"
+                }`}
+              >
+                <span>Lihat Pertanyaan</span>
+                <ArrowRight className="h-4 w-4 stroke-[3] text-[#ffc94a] transition group-hover:translate-x-0.5" />
+              </button>
+            }
+            maxWidthClass="max-w-5xl"
+            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+          >
+            <p className="min-h-[4.5rem] text-sm italic leading-relaxed text-purple-200/90 sm:min-h-[4rem] sm:text-base [@media(max-height:540px)]:min-h-[2.5rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+              {narDisplayed}
+              {!narDone && <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse bg-[#ffc94a] align-middle" />}
+            </p>
+          </VnDialogCard>
+        )}
+
+        {/* TAHAP 2: DIALOG PERTANYAAN STUDI KASUS DARI KLIEN */}
+        {dialogStage === "soal" && currentSoal && (
+          <VnDialogCard
+            speaker={moduleArc.clientName}
+            speakerPortrait={getExpressionPortraitSrc(clientCharacterId, clientExpression)}
+            headerRight={
+              <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
+                Kasus {currentIndex + 1} / {soalList.length}
+              </span>
+            }
+            stepCount={soalList.length}
+            activeStep={currentIndex}
+            maxWidthClass="max-w-5xl"
+            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+            topSlot={
+              <div className="rounded-2xl border border-purple-500/40 bg-[#0d0820]/90 px-3.5 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Heart className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                    <span className="truncate text-[10px] font-black uppercase tracking-wider text-purple-100 sm:text-[11px]">
+                      Kepuasan Klien
+                    </span>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
+                      kepuasan >= 60
+                        ? "bg-emerald-400/15 text-emerald-300"
+                        : kepuasan >= 30
+                          ? "bg-amber-400/15 text-amber-300"
+                          : "bg-rose-400/15 text-rose-300"
+                    }`}
+                  >
+                    {kepuasan}%
+                  </span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label="Kepuasan klien"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={kepuasan}
+                  className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-slate-950/90"
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-700 ease-out"
+                    style={{
+                      width: `${kepuasan}%`,
+                      background:
+                        kepuasan >= 60
+                          ? "linear-gradient(90deg, #16a34a, #4ade80)"
+                          : kepuasan >= 30
+                            ? "linear-gradient(90deg, #d97706, #fbbf24)"
+                            : "linear-gradient(90deg, #dc2626, #fb7185)",
+                    }}
+                  />
+                  {kepuasan < 30 && (
+                    <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-rose-500/40 via-transparent to-rose-500/40" />
+                  )}
+                </div>
+              </div>
+            }
+            footerLeft={
+              <div className="min-w-0 [@media(max-width:639px)]:w-full">
+                <p className="text-sm font-semibold leading-relaxed text-white sm:text-base [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                  &quot;{currentSoal.kasusKlien}&quot;
+                </p>
+                <p className="mt-2 text-sm font-medium leading-relaxed text-purple-100 sm:text-base [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                  {currentSoal.pertanyaan}
+                </p>
+              </div>
+            }
+            footerRight={
+              <div className="ml-auto flex items-center gap-2 [@media(max-width:639px)]:ml-auto [@media(max-width:639px)]:w-full [@media(max-width:639px)]:flex-col [@media(max-width:639px)]:items-stretch">
+                {currentSoal.pilihan.map((pilihan, idx) => (
+                  <button
+                    key={pilihan.id_jawaban}
+                    type="button"
+                    onClick={() => handleChooseOption(pilihan.id_jawaban)}
+                    className={`group flex items-center gap-2 rounded-xl border border-purple-500/30 bg-[#140e28]/80 px-3 py-2 text-sm font-semibold text-purple-100 transition hover:border-purple-400 hover:bg-[#1e1838] active:scale-[0.98] ${
+                      idx >= 2 ? "hidden sm:flex" : ""
+                    } [@media(max-width:639px)]:w-full [@media(max-width:639px)]:justify-start [@media(max-width:639px)]:text-xs`}
+                  >
+                    <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-900/50 to-purple-700/50 text-[11px] font-black text-white">
+                      {idx + 1}
+                    </span>
+                    <span className="truncate">{pilihan.teks}</span>
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            {/* Options for mobile stacked layout */}
+            <div className="flex flex-col gap-2 sm:hidden">
+              {currentSoal.pilihan.map((pilihan, idx) => (
+                <button
+                  key={pilihan.id_jawaban}
+                  type="button"
+                  onClick={() => handleChooseOption(pilihan.id_jawaban)}
+                  className="group flex items-center gap-3 rounded-xl border border-purple-500/30 bg-[#140e28]/80 px-3 py-2.5 text-sm font-semibold text-purple-100 transition hover:border-purple-400 hover:bg-[#1e1838] active:scale-[0.98]"
+                >
+                  <span className="shrink-0 flex h-7 w-7 items-center justify-center rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-900/50 to-purple-700/50 text-[11px] font-black text-white">
+                    {idx + 1}
+                  </span>
+                  <span className="truncate">{pilihan.teks}</span>
+                </button>
+              ))}
+            </div>
+          </VnDialogCard>
+        )}
+
+        {/* TAHAP 3: FEEDBACK EMOSIONAL */}
+        {dialogStage === "feedback" && (
+          <VnDialogCard
+            speaker={feedbackPhase === "client" ? moduleArc.clientName : (mentor?.name || "Pengajar Pembimbing")}
+            speakerPortrait={
+              feedbackPhase === "client"
+                ? getExpressionPortraitSrc(clientCharacterId, clientExpression)
+                : getExpressionPortraitSrc(mentorCharacterId, mentorExpression)
+            }
+            headerRight={
+              <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
+                Kasus {currentIndex + 1} / {soalList.length}
+              </span>
+            }
+            stepCount={soalList.length}
+            activeStep={currentIndex}
+            hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
+            footerLeft={
+              <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
+                <Sparkles className="h-3 w-3 shrink-0 text-[#ffc94a]" />
+                <span className="truncate">{moduleArc.chapterTitle}</span>
+              </span>
+            }
+            footerRight={
+              feedbackPhase === "client" ? (
                 <button
                   type="button"
                   onClick={() => setFeedbackPhase("mentor")}
                   className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#5740a0] to-[#7858ca] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:brightness-110 active:scale-95"
                 >
-                  <span>Dengarkan {mentorName}</span>
+                  <span>Dengarkan {mentor?.name || "Pengajar"}</span>
                   <ArrowRight className="h-4 w-4 stroke-[3] text-[#ffc94a] transition group-hover:translate-x-0.5" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleNextQuestion(pendingAnswersRef.current)}
-                  className={`group flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black shadow-lg transition hover:brightness-110 active:scale-95 ${
-                    isLastCase
-                      ? "bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)]"
-                      : "bg-gradient-to-r from-[#5740a0] to-[#7858ca] text-white"
-                  }`}
+                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95"
                 >
-                  <span>
-                    {isLastCase ? "Lihat Hasil Evaluasi Misi" : "Lanjut Kasus Berikutnya"}
-                  </span>
-                  <ArrowRight
-                    className={`h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5 ${
-                      isLastCase ? "text-[#251a3d]" : "text-[#ffc94a]"
-                    }`}
-                  />
+                  <span>Kasus Selanjutnya</span>
+                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
                 </button>
               )
             }
+            maxWidthClass="max-w-5xl"
+            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
           >
-            <p
-              className={`min-h-[4rem] text-sm leading-relaxed sm:text-base ${
-                isClientFeedback ? "font-semibold text-white" : "italic text-purple-100"
-              }`}
-            >
-              {isClientFeedback ? reactionText : mentorReactionText}
-            </p>
-          </VnDialogCard>
-        );
-      })()}
+            <div className="flex flex-col gap-3">
+              <p className="min-h-[3.5rem] text-sm font-semibold italic leading-relaxed text-white sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
+                {(feedbackPhase === "client"
+                  ? lastAnswerCorrect
+                    ? "Terima kasih! Jawabanmu sangat membantu!"
+                    : "Hmm, saya masih bingung dengan jawaban itu."
+                  : lastAnswerCorrect
+                    ? mentor?.congratsMessage || "Alhamdulillah, analisis dan keputusanmu sangat tepat!"
+                    : mentor?.remedialMessage || "Tenang, mari kita pelajari kembali bersama."
+                )}
+              </p>
 
-      {/* ========================================================
-          5. TAHAP 3: KESIMPULAN AKHIR & FITUR REMEDIAL
-      ======================================================== */}
-      {dialogStage === "selesai" && (
-        <VnDialogCard
-          speaker={isPassed ? "Misi Berhasil Diselesaikan!" : "Perlu Remedial Evaluasi"}
-          speakerPortrait={getExpressionPortraitSrc(mentorCharacterId, isPassed ? "happy" : "disappointed")}
-          headerBadge={
-            <span className="hidden rounded-full border border-[#ffc94a]/40 bg-[#1b1238]/60 px-2 py-0.5 text-[10px] font-black text-[#ffc94a] sm:inline-block">
-              {moduleArc.chapterTitle}
-            </span>
-          }
-          maxWidthClass="max-w-3xl"
-          bodyClassName="max-h-[54dvh] overflow-y-auto"
-          footerLeft={
-            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
-              Skor Akhir: {finalScore}% · Minimal {parameterNilai}%
-            </span>
-          }
-          footerRight={
-            isPassed ? (
-              <>
+              {feedbackPhase === "mentor" && currentSoal && (
+                <div className="rounded-xl border border-purple-500/30 bg-[#0d0820]/70 p-3 text-xs sm:text-sm">
+                  <p className="font-semibold text-amber-300 mb-1">Penjelasan:</p>
+                  <p className="text-purple-200/90 leading-relaxed">
+                    {currentSoal.pilihan.find((p) => p.id_jawaban === userAnswers[userAnswers.length - 1]?.id_jawaban)?.penjelasan ||
+                      "Pelajari kembali materi terkait untuk pemahaman yang lebih baik."}
+                  </p>
+                </div>
+              )}
+            </div>
+          </VnDialogCard>
+        )}
+
+        {/* TAHAP 4: SELESAI */}
+        {dialogStage === "selesai" && (
+          <VnDialogCard
+            speaker={isPassed ? (mentor?.name || "Pengajar Pembimbing") : moduleArc.clientName}
+            speakerPortrait={
+              isPassed
+                ? getExpressionPortraitSrc(mentorCharacterId, "happy")
+                : getExpressionPortraitSrc(clientCharacterId, "disappointed")
+            }
+            headerIcon={isPassed ? <Award className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" /> : <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-400" />}
+            headerRight={
+              <span className="text-[10px] font-black uppercase tracking-wider text-purple-100/90">
+                Selesai
+              </span>
+            }
+            stepCount={soalList.length}
+            activeStep={soalList.length - 1}
+            hintText="Enter / Spasi untuk lanjut · Esc untuk menjeda"
+            footerLeft={
+              <span className="flex min-w-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
+                <Sparkles className="h-3 w-3 shrink-0 text-[#ffc94a]" />
+                <span className="truncate">{moduleArc.chapterTitle}</span>
+              </span>
+            }
+            footerRight={
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleRestartVN}
-                  className="flex items-center gap-1.5 rounded-xl border border-purple-500/30 px-3 py-2 text-[11px] font-bold text-purple-300 transition hover:text-white"
+                  disabled={isLocked}
+                  className="group flex items-center gap-2 rounded-xl border border-purple-500/40 bg-[#21173d] px-4 py-2 text-xs font-bold text-purple-100 transition hover:bg-[#2d1f52] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Mainkan Ulang</span>
+                  <RotateCcw className="h-3.5 w-3.5 text-purple-300" />
+                  <span>Ulangi</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => router.push("/game/map")}
-                  disabled={isSubmittingScore}
-                  className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95 disabled:opacity-60"
-                >
-                  <span>{isSubmittingScore ? "Menyimpan hasil..." : "Kembali ke Peta · Lanjutkan Cerita"}</span>
-                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={handleRestartVN}
-                  className="flex items-center gap-1.5 rounded-xl border border-purple-500/30 px-3 py-2 text-[11px] font-bold text-purple-300 transition hover:text-white"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Ulang Kuis VN</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenRemedial}
+                  onClick={() => router.push("/mahasiswa/modul")}
                   className="group flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#fbd36e] px-4 py-2 text-xs font-black text-[#251a3d] shadow-[0_0_24px_rgba(255,201,74,0.4)] transition hover:brightness-110 active:scale-95"
                 >
-                  <BookOpen className="h-4 w-4" />
-                  <span>Buka Pembahasan Remedial</span>
-                  <ArrowRight className="h-4 w-4 stroke-[3] transition group-hover:translate-x-0.5" />
+                  <span>Kembali ke Peta</span>
+                  <ArrowRight className="h-3.5 w-3.5 stroke-[3] transition group-hover:translate-x-0.5" />
                 </button>
-              </>
-            )
-          }
-        >
-          <div className="flex flex-col items-center text-center">
-            {isPassed ? (
-              <>
-                <div className="mb-2 flex h-12 w-12 animate-bounce items-center justify-center rounded-2xl border-2 border-emerald-400 bg-emerald-500/20 shadow-[0_0_20px_rgba(16,185,129,0.45)]">
-                  <Award className="h-7 w-7 text-emerald-400" />
-                </div>
-                <p className="text-sm font-black text-emerald-300">
-                  Skor Akhir: {finalScore}% (Minimal Lulus: {parameterNilai}%)
-                </p>
-                <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-purple-200/85 sm:text-sm">
-                  &quot;{moduleArc.successMessage}&quot;
-                </p>
+              </div>
+            }
+            maxWidthClass="max-w-5xl"
+            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+          >
+            <div className="flex flex-col items-center text-center gap-3">
+              <div className={`flex h-16 w-16 items-center justify-center rounded-full mx-auto ${
+                isPassed ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"
+              }`}>
+                {isPassed ? (
+                  <CheckCircle2 className="h-8 w-8" />
+                ) : (
+                  <XCircle className="h-8 w-8" />
+                )}
+              </div>
+              <p className={`text-lg font-black ${
+                isPassed ? "text-emerald-300" : "text-rose-300"
+              }`}>
+                {isPassed ? "Misi Berhasil!" : "Misi Belum Berhasil"}
+              </p>
+              <p className="text-sm text-purple-200/80 max-w-xs">
+                {isPassed
+                  ? moduleArc.successMessage
+                  : moduleArc.failMessage}
+              </p>
 
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-purple-500/30 bg-[#1b1238]/80 px-4 py-2.5">
-                  <div className="flex items-center gap-1.5 text-xs font-black text-[#ffc94a]">
-                    <Sparkles className="h-4 w-4 text-[#ffc94a]" />
-                    <span>
-                      {isSubmittingScore
-                        ? "Menghitung XP..."
-                        : `+${finishReward?.xp ?? 0} XP Konsultan`}
-                    </span>
-                  </div>
-                  {(finishReward?.eloDelta ?? 0) !== 0 && (
-                    <div className="flex items-center gap-1.5 text-xs font-black text-emerald-300">
-                      <Trophy className="h-4 w-4 text-emerald-400" />
-                      <span>
-                        {(finishReward?.eloDelta ?? 0) > 0 ? "+" : ""}
-                        {finishReward?.eloDelta} Elo
-                      </span>
-                    </div>
-                  )}
-                  {bestCombo > 1 && (
-                    <div className="flex items-center gap-1.5 text-xs font-black text-orange-300">
-                      <Flame className="h-4 w-4 text-orange-400" />
-                      <span>Combo terbaik x{bestCombo}</span>
-                    </div>
+              {finishReward && (
+                <div className="mt-2 flex items-center gap-2 rounded-xl border border-[#ffc94a]/30 bg-[#ffc94a]/10 px-3 py-2 text-xs font-bold text-[#ffc94a]">
+                  <Trophy className="h-3.5 w-3.5" />
+                  <span>+{finishReward.xp} XP</span>
+                  {finishReward.eloDelta !== undefined && (
+                    <>
+                      <span className="mx-1">|</span>
+                      <span>{finishReward.eloDelta > 0 ? "+" : ""}{finishReward.eloDelta} ELO</span>
+                    </>
                   )}
                 </div>
-              </>
-            ) : (
-              <>
-                <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-rose-400 bg-rose-500/20 shadow-[0_0_20px_rgba(244,63,94,0.45)]">
-                  <AlertTriangle className="h-7 w-7 text-rose-400" />
-                </div>
-                <p className="text-sm font-black text-rose-300">
-                  Skormu: {finalScore}% (Batas Minimal: {parameterNilai}%)
-                </p>
-                <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-purple-200/85 sm:text-sm">
-                  &quot;{moduleArc.failMessage}&quot;
-                </p>
-              </>
-            )}
-          </div>
-        </VnDialogCard>
-      )}
+              )}
 
-      {/* ========================================================
-          6. PAUSE MENU
-      ======================================================== */}
-      {isPaused && (
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-purple-300/70">
+                <span>Skor: {finalScore}%</span>
+                <span className="text-[#ffc94a]">Target: {parameterNilai}%</span>
+                <span>Kepuasan: {kepuasan}%</span>
+                <span>Combo Tertinggi: x{bestCombo}</span>
+              </div>
+            </div>
+          </VnDialogCard>
+        )}
+
+        {/* Pause Menu */}
         <PauseMenu
           open={isPaused}
           chapterLabel={moduleArc.chapterTitle}
-          missionLabel={namaModul}
+          missionLabel={`${moduleArc.missionSubtitle} · Kasus ${Math.min(currentIndex + 1, soalList.length)}/${soalList.length}`}
           progress={{ current: userAnswers.length, total: soalList.length }}
           bestCombo={bestCombo}
           lives={heartsLeft}
           maxLives={MAX_HEARTS}
           onResume={() => setIsPaused(false)}
           onRestart={handleRestartVN}
-          onExit={
-            onExitFullscreen
-              ? () => {
-                  setIsPaused(false);
-                  onExitFullscreen();
-                }
-              : () => router.push("/game/map")
-          }
-          exitLabel={onExitFullscreen ? "Keluar dari Kuis" : "Keluar ke Peta Kota"}
-          audio={audio}
+          onExit={() => router.push("/mahasiswa/modul")}
+          onOpenMateri={onOpenRemedial}
+          audio={{
+            bgmEnabled: audio.bgmEnabled,
+            sfxEnabled: audio.sfxEnabled,
+            toggleBgm: audio.toggleBgm,
+            toggleSfx: audio.toggleSfx,
+          }}
         />
-      )}
+      </div>
     </div>
   );
 }
