@@ -30,6 +30,10 @@ body {
   [data-sq-game-layout][data-sidebar-expanded="true"] {
     --sq-game-left: 18rem;
   }
+
+  [data-sq-game-layout][data-sidebar-expanded="false"] {
+    --sq-game-left: 5rem;
+  }
 }
 
 @media (max-width: 767px) {
@@ -42,6 +46,10 @@ body {
   [data-sq-game-layout][data-sidebar-expanded="true"],
   [data-sq-game-layout][data-mobile-sidebar-open="true"] {
     --sq-game-left: 12rem;
+  }
+
+  [data-sq-game-layout][data-sidebar-expanded="false"] {
+    --sq-game-left: 4rem;
   }
 }
 
