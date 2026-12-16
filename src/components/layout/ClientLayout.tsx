@@ -175,7 +175,7 @@ export default function ClientLayout({
               : lockMahasiswaScroll
                 ? "p-3 sm:p-4 lg:p-5 [@media(max-height:500px)]:p-2.5"
                 : "p-4 sm:p-6 lg:p-8"
-            } relative isolate ${isGameMode ? "z-[60]" : ""}`}
+            } relative isolate ${isGameMode ? "z-30" : ""}`}
         >
           {isMahasiswa && !isGameMode && (
             <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#140e2b] via-[#100922] to-[#0c071a] overflow-hidden">

@@ -971,7 +971,7 @@ export default function VisualNovelGame({
           return (
             <div
               key={ec.characterId + idx}
-              className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[28%] flex-col items-center justify-end transition-all duration-500 sm:w-[24%] ${extraSpotClass}`}
+              className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[28%] flex-col items-center justify-end transition-all duration-500 sm:w-[24%] [@media(orientation:portrait)]:h-[78%] ${extraSpotClass}`}
               aria-hidden="true"
             >
               <div className="relative flex h-full w-[150%] items-start justify-center overflow-hidden">
@@ -997,7 +997,7 @@ export default function VisualNovelGame({
             spotlight={clientSpotlight}
             expression={clientExpression}
             portraitSrc={getExpressionPortraitSrc(clientCharacterId, clientExpression)}
-            className="origin-bottom"
+            className="origin-bottom [@media(orientation:portrait)]:h-[78%]"
           />
         )}
 
@@ -1011,7 +1011,7 @@ export default function VisualNovelGame({
           spotlight={mentorSpotlight}
           expression={mentorExpression}
           portraitSrc={getExpressionPortraitSrc(mentorCharacterId, mentorExpression)}
-          className="origin-bottom"
+          className="origin-bottom [@media(orientation:portrait)]:h-[78%]"
         />
       </div>
 
@@ -1178,7 +1178,7 @@ export default function VisualNovelGame({
             stepCount={soalList.length}
             activeStep={currentIndex}
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[55dvh] [@media(max-height:500px)]:max-h-[48dvh] lg:max-h-[38dvh] overflow-hidden"
+            bodyClassName="max-h-[55dvh] [@media(max-height:500px)]:max-h-[48dvh] lg:max-h-[38dvh] overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
             footerLeft={
               <div className="min-w-0 [@media(max-width:639px)]:w-full">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300/70">Pilih jawaban:</p>
@@ -1191,9 +1191,9 @@ export default function VisualNovelGame({
             }
           >
             {/* Question Content - Mobile optimized layout */}
-            <div className="flex flex-col h-full">
+            <div className="space-y-2.5 pr-2">
               {/* Case Context & Question - Compact on mobile */}
-              <div className="flex-1 min-h-0 pr-2 overflow-hidden">
+              <div>
                 <p className="text-sm font-semibold leading-snug text-white [@media(max-height:540px)]:text-xs">
                   &quot;{currentSoal.kasusKlien.replace(/Aisyah|Ustadz Rayhan/gi, mentor?.name || DEFAULT_MENTOR.name)}&quot;
                 </p>
@@ -1203,19 +1203,19 @@ export default function VisualNovelGame({
               </div>
 
               {/* Answer Options - Responsive Grid */}
-              <div className="mt-2.5 flex-1 min-h-0 overflow-hidden pr-2">
+              <div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 [@media(max-height:540px)]:gap-1.5">
                   {currentSoal.pilihan.map((pilihan, idx) => (
                     <button
                       key={pilihan.id_jawaban}
                       type="button"
                       onClick={() => handleChooseOption(pilihan.id_jawaban)}
-                      className="group flex items-center gap-2 rounded-xl border border-purple-500/30 bg-[#140e28]/80 px-3 py-2 text-sm font-semibold text-purple-100 transition hover:border-purple-400 hover:bg-[#1e1838] active:scale-[0.98] w-full justify-center [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 [@media(max-height:540px)]:text-xs"
+                      className="group flex min-h-11 w-full min-w-0 items-start gap-2 rounded-xl border border-purple-500/30 bg-[#140e28]/80 px-3 py-2 text-left text-sm font-semibold text-purple-100 transition hover:border-purple-400 hover:bg-[#1e1838] active:scale-[0.98] [@media(max-height:540px)]:text-xs"
                     >
-                      <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-900/50 to-purple-700/50 text-[10px] font-black text-white [@media(max-height:540px)]:h-5 [@media(max-height:540px)]:w-5 [@media(max-height:540px)]:text-[9px]">
+                      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-900/50 to-purple-700/50 text-[10px] font-black text-white">
                         {idx + 1}
                       </span>
-                      <span className="truncate text-wrap [@media(max-height:540px)]:text-xs">{pilihan.teks}</span>
+                      <span className="min-w-0 flex-1 whitespace-normal break-words [@media(max-height:540px)]:text-xs">{pilihan.teks}</span>
                     </button>
                   ))}
                 </div>
@@ -1283,15 +1283,6 @@ export default function VisualNovelGame({
                 )}
               </p>
 
-              {feedbackPhase === "mentor" && currentSoal && (
-                <div className="rounded-xl border border-purple-500/30 bg-[#0d0820]/70 p-3 text-xs sm:text-sm">
-                  <p className="font-semibold text-amber-300 mb-1">Penjelasan:</p>
-                  <p className="text-purple-200/90 leading-relaxed">
-                    {currentSoal.pilihan.find((p) => p.id_jawaban === userAnswers[userAnswers.length - 1]?.id_jawaban)?.penjelasan ||
-                      "Pelajari kembali materi terkait untuk pemahaman yang lebih baik."}
-                  </p>
-                </div>
-              )}
             </div>
           </VnDialogCard>
         )}

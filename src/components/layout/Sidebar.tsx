@@ -30,6 +30,7 @@ import {
   TrendingUp,
   Lock,
   ArrowRight,
+  X,
 } from "lucide-react";
 
 type SidebarModul = {
@@ -205,6 +206,19 @@ export default function Sidebar({
             : "-translate-x-full md:translate-x-0 [@media(min-width:640px)_and_(max-height:539px)]:translate-x-0"
         }`}
       >
+        {isMobileOpen && setIsMobileOpen && (
+          <div className="flex shrink-0 justify-end px-3 pt-3 md:hidden [@media(min-width:640px)_and_(max-height:539px)]:hidden">
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen(false)}
+              aria-label="Tutup menu navigasi"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/30 bg-[#241c4a] text-purple-100 transition hover:bg-[#33275f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a]"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {/* Toggle Collapse Button */}
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
