@@ -118,7 +118,8 @@ const LOCATION_BLUEPRINTS: LocationBlueprint[] = [
     name: "Bank Syariah Amanah",
     district: "Kawasan Finansial & Akad",
     desc: "Temani Aisyah melayani Mas Dimas yang ingin pembiayaan rumah pertamanya. Pecahkan kasus murabahah dan ijarah dalam sesi konsultasi profesional.",
-    href: "/mahasiswa/modul/3",
+    href: "/game?modul=3",
+
     x: 70,
     y: 56,
     buildingImg: "/game/bangunan/bangunan_E_bank.png",
@@ -218,6 +219,18 @@ function statusFromModule(
       isDone: false,
       nilai: null,
       // Lokasi non-modul (Hall of Fame / Arena) tidak memberi XP modul.
+      rewardXp: 0,
+    };
+  }
+
+  // Lokasi "bank" (Bank Syariah Amanah) selalu terbuka untuk akses minigame
+  if (blueprint.id === "bank") {
+    return {
+      status: "available",
+      accessLabel: "Arena Minigame · Terbuka",
+      isUnlocked: true,
+      isDone: false,
+      nilai: null,
       rewardXp: 0,
     };
   }
@@ -545,7 +558,7 @@ export default function GameMapPage() {
                   onClick={() => window.dispatchEvent(new CustomEvent("sq-open-sidebar"))}
                   aria-label="Buka menu navigasi"
                   title="Menu navigasi"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-purple-500/35 bg-[#1e153c] text-purple-200 transition hover:border-[#ffc94a]/50 hover:text-white md:hidden [@media(min-width:640px)_and_(max-height:539px)]:hidden"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-purple-500/35 bg-[#1e153c] text-purple-200 transition hover:border-[#ffc94a]/50 hover:text-white md:hidden [@media(min-width:640px)_and_(max-height:539px)]:hidden"
                 >
                   <Menu className="h-3.5 w-3.5" />
                 </button>
@@ -582,7 +595,7 @@ export default function GameMapPage() {
                 href="/mahasiswa/arena"
                 aria-label="Arena Minigame"
                 title="Arena Minigame"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
               >
                 <Swords className="h-3.5 w-3.5" />
               </Link>
@@ -590,7 +603,7 @@ export default function GameMapPage() {
                 href="/mahasiswa/leaderboard"
                 aria-label="Papan peringkat"
                 title="Papan peringkat"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-purple-400/40 bg-[#2b1f4d] text-[#ffc94a] transition hover:bg-[#382a63]"
               >
                 <Trophy className="h-3.5 w-3.5" />
               </Link>

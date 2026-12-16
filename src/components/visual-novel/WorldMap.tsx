@@ -229,7 +229,7 @@ export default function WorldMap({
             disabled={zoom >= MAX_ZOOM}
             aria-label="Perbesar peta"
             title="Perbesar peta"
-            className="flex h-7 w-7 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8 [@media(max-height:540px)]:h-6 [@media(max-height:540px)]:w-6"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ZoomIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
@@ -239,7 +239,7 @@ export default function WorldMap({
             disabled={zoom <= MIN_ZOOM}
             aria-label="Perkecil peta"
             title="Perkecil peta"
-            className="flex h-7 w-7 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8 [@media(max-height:540px)]:h-6 [@media(max-height:540px)]:w-6"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ZoomOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
@@ -248,7 +248,7 @@ export default function WorldMap({
             onClick={resetView}
             aria-label="Atur ulang tampilan peta"
             title="Atur ulang tampilan"
-            className="flex h-7 w-7 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-white sm:h-8 sm:w-8 [@media(max-height:540px)]:h-6 [@media(max-height:540px)]:w-6"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -262,7 +262,7 @@ export default function WorldMap({
                 aria-pressed={audio.bgmEnabled}
                 aria-label={audio.bgmEnabled ? "Matikan musik latar" : "Nyalakan musik latar"}
                 title={audio.bgmEnabled ? "Musik latar: aktif" : "Musik latar: mati"}
-                className={`flex h-7 w-7 items-center justify-center rounded-xl border transition sm:h-8 sm:w-8 [@media(max-height:540px)]:h-6 [@media(max-height:540px)]:w-6 ${
+                className={`flex h-11 w-11 items-center justify-center rounded-xl border transition ${
                   audio.bgmEnabled
                     ? "border-[#ffc94a]/50 bg-[#ffc94a]/15 text-[#ffc94a] hover:bg-[#ffc94a]/25"
                     : "border-purple-900/60 bg-[#141028] text-purple-500/70 hover:text-purple-300"
@@ -285,7 +285,7 @@ export default function WorldMap({
                 onClick={onToggleExpand}
                 aria-label={isExpanded ? "Keluar layar penuh" : "Perluas peta penuh layar"}
                 title={isExpanded ? "Keluar layar penuh (Esc)" : "Perluas peta penuh layar"}
-                className="flex h-7 w-7 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-[#ffc94a] sm:h-8 sm:w-8 [@media(max-height:540px)]:h-6 [@media(max-height:540px)]:w-6"
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-purple-200 transition hover:bg-[#7858ca]/40 hover:text-[#ffc94a]"
               >
                 {isExpanded ? (
                   <Minimize2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />

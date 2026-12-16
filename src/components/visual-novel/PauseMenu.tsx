@@ -11,6 +11,9 @@ type Props = {
   bestCombo?: number;
   lives?: number;
   maxLives?: number;
+  showLives?: boolean;
+  showCombo?: boolean;
+  keyboardHint?: string;
   onResume: () => void;
   onRestart?: () => void;
   onExit?: () => void;
@@ -32,6 +35,9 @@ export default function PauseMenu({
   bestCombo = 0,
   lives = 3,
   maxLives = 3,
+  showLives = true,
+  showCombo = true,
+  keyboardHint = "Esc jeda · 1–4 pilih jawaban · Enter lanjut",
   onResume,
   onRestart,
   onExit,
@@ -59,21 +65,25 @@ export default function PauseMenu({
           )}
         </div>
 
-        <div className="relative grid grid-cols-3 gap-2 px-5 py-4">
+        <div className={`relative grid gap-2 px-5 py-4 ${showLives && showCombo ? "grid-cols-3" : showLives || showCombo ? "grid-cols-2" : "grid-cols-1"}`}>
           <div className="rounded-xl border border-purple-500/25 bg-[#140e28]/70 p-2.5 text-center">
             <p className="text-[9px] font-black uppercase tracking-wider text-purple-300/70">Kasus</p>
             <p className="mt-0.5 text-sm font-black text-white tabular-nums">
               {progress ? `${progress.current}/${progress.total}` : "—"}
             </p>
           </div>
-          <div className="rounded-xl border border-purple-500/25 bg-[#140e28]/70 p-2.5 text-center">
-            <p className="text-[9px] font-black uppercase tracking-wider text-purple-300/70">Nyawa</p>
-            <p className="mt-0.5 text-sm font-black text-rose-300 tabular-nums">{lives}/{maxLives}</p>
-          </div>
-          <div className="rounded-xl border border-purple-500/25 bg-[#140e28]/70 p-2.5 text-center">
-            <p className="text-[9px] font-black uppercase tracking-wider text-purple-300/70">Combo</p>
-            <p className="mt-0.5 text-sm font-black text-amber-300 tabular-nums">x{bestCombo}</p>
-          </div>
+          {showLives && (
+            <div className="rounded-xl border border-purple-500/25 bg-[#140e28]/70 p-2.5 text-center">
+              <p className="text-[9px] font-black uppercase tracking-wider text-purple-300/70">Nyawa</p>
+              <p className="mt-0.5 text-sm font-black text-rose-300 tabular-nums">{lives}/{maxLives}</p>
+            </div>
+          )}
+          {showCombo && (
+            <div className="rounded-xl border border-purple-500/25 bg-[#140e28]/70 p-2.5 text-center">
+              <p className="text-[9px] font-black uppercase tracking-wider text-purple-300/70">Combo</p>
+              <p className="mt-0.5 text-sm font-black text-amber-300 tabular-nums">x{bestCombo}</p>
+            </div>
+          )}
         </div>
 
         <div className="relative flex flex-col gap-2 px-5 pb-5">
@@ -146,7 +156,7 @@ export default function PauseMenu({
 
           <p className="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-semibold text-purple-400/70">
             <Keyboard className="h-3 w-3" />
-            <span>Esc jeda · 1–4 pilih jawaban · Enter lanjut</span>
+            <span>{keyboardHint}</span>
           </p>
         </div>
       </div>

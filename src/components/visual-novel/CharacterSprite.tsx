@@ -80,14 +80,15 @@ export default function CharacterSprite({
         />
       )}
 
-      {/* Character Sprite Image — setengah badan ke atas (pinggang ke atas) */}
+      {/* Character Sprite Image — setengah badan ke atas (pinggang ke atas), diperbesar untuk semua device */}
       {isHalfBody ? (
-        <div className="relative flex h-[92%] max-h-[540px] w-[145%] items-start justify-center overflow-hidden sm:w-[140%]">
+        <div className="relative flex h-full w-[160%] items-start justify-center overflow-hidden sm:w-[155%]">
           <img
             src={src}
             alt={alt}
             data-expression={expression}
-            className={`h-[200%] w-auto max-w-none transition-[filter] duration-300 [@media(max-height:540px)]:h-[225%] ${spotlightFilterClasses} ${expressionClasses[expression]}`}
+            fetchPriority={spotlight === "active" ? "high" : "auto"}
+            className={`h-[320%] w-auto max-w-none transition-[filter] duration-300 [@media(max-height:540px)]:h-[360%] ${spotlightFilterClasses} ${expressionClasses[expression]}`}
             style={{ imageRendering: "auto" }}
           />
         </div>

@@ -6,6 +6,7 @@ import { Sparkles } from "lucide-react";
 type Props = {
   speaker: string;
   speakerPortrait?: string;
+  speakerClassName?: string;
   headerIcon?: React.ReactNode;
   headerBadge?: React.ReactNode;
   stepCount?: number;
@@ -27,6 +28,7 @@ type Props = {
 export default function VnDialogCard({
   speaker,
   speakerPortrait,
+  speakerClassName = "",
   headerIcon,
   headerBadge,
   stepCount = 0,
@@ -48,9 +50,9 @@ export default function VnDialogCard({
     >
       {topSlot && <div className="mb-2 [@media(max-height:540px)]:mb-1">{topSlot}</div>}
 
-      <div className="overflow-hidden rounded-3xl border-2 border-purple-500/50 bg-[#0d0820]/95 shadow-[0_16px_48px_rgba(10,5,25,0.7)] backdrop-blur-xl [@media(max-height:540px)]:rounded-2xl">
+      <div className="overflow-hidden rounded-3xl bg-[#0d0820]/95 shadow-[0_16px_48px_rgba(10,5,25,0.7)] backdrop-blur-xl [@media(max-height:540px)]:rounded-2xl">
         {/* Bar pembicara */}
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#ffc94a]/40 bg-gradient-to-r from-[#5740a0] via-[#6a49b8] to-[#7858ca] px-3 py-2 sm:px-4 [@media(max-height:540px)]:py-1.5">
+        <div className="flex flex-wrap items-center gap-2 bg-gradient-to-r from-[#5740a0] via-[#6a49b8] to-[#7858ca] px-3 py-2 sm:px-4 [@media(max-height:540px)]:py-1.5">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             {speakerPortrait ? (
               <img
@@ -62,7 +64,7 @@ export default function VnDialogCard({
             ) : (
               headerIcon ?? <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" />
             )}
-            <span className="truncate text-xs font-black tracking-wide text-white sm:text-sm">
+            <span className={`truncate text-xs font-black tracking-wide text-white sm:text-sm ${speakerClassName}`}>
               {speaker}
             </span>
             {headerBadge}

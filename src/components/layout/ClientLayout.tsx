@@ -39,45 +39,14 @@ export default function ClientLayout({
     pathname.startsWith("/register") ||
     pathname.startsWith("/forgot-password");
 
-  // =========================================
-  // ADMIN
-  // Admin sudah mempunyai layout sendiri
-  // =========================================
   const isAdminPage = pathname.startsWith("/admin");
 
-  // =========================================
-  // AUTH
-  // =========================================
-  if (isAuthPage) {
-    return (
-      <div className="min-h-screen bg-background">
-        {children}
-      </div>
-    );
-  }
-
-  // =========================================
-  // ADMIN
-  // Jangan tampilkan sidebar mahasiswa/dosen
-  // =========================================
-  if (isAdminPage) {
-    return (
-      <div className="min-h-screen bg-background">
-        {children}
-      </div>
-    );
-  }
-
-  // =========================================
-  // DOSEN
-  // =========================================
   const isDosen = pathname.startsWith("/Dosen");
   const isPublicOrSpecial =
     pathname.startsWith("/update-password") ||
     pathname.startsWith("/auth");
   const isMahasiswa = !isDosen && !isAdminPage && !isAuthPage;
 
-  // Semua halaman mahasiswa selain modul & kuis dikunci agar tidak bisa di-scroll.
   const isModulOrKuisPage =
     pathname.startsWith("/mahasiswa/modul") ||
     pathname.startsWith("/modul") ||
@@ -91,10 +60,8 @@ export default function ClientLayout({
     const prevBodyOverflow = document.body.style.overflow;
 
     const syncOverflow = () => {
-      const shouldLockViewport =
-        isGameMode || (window.innerWidth >= 1024 && window.innerHeight > 520);
-      document.documentElement.style.overflow = shouldLockViewport ? "hidden" : "";
-      document.body.style.overflow = shouldLockViewport ? "hidden" : "";
+      document.documentElement.style.overflow = isGameMode ? "hidden" : "";
+      document.body.style.overflow = isGameMode ? "hidden" : "";
     };
 
     syncOverflow();
@@ -114,6 +81,17 @@ export default function ClientLayout({
     window.addEventListener("sq-open-sidebar", handleOpenSidebar);
     return () => window.removeEventListener("sq-open-sidebar", handleOpenSidebar);
   }, []);
+
+  // =========================================
+  // AUTH / ADMIN — render minimal layout but hooks already ran
+  // =========================================
+  if (isAuthPage || isAdminPage) {
+    return (
+      <div className="min-h-screen bg-background">
+        {children}
+      </div>
+    );
+  }
 
   const desktopSidebarMargin = isDosen
     ? isCollapsed
@@ -154,16 +132,16 @@ export default function ClientLayout({
       {isDosen ? (
         <DosenSidebar
           isCollapsed={isCollapsed}
-          setIsCollapsed={setIsCollapsed}
+          setIsCollapsed={(val) => setIsCollapsed(val)}
           isMobileOpen={isMobileMenuOpen}
-          setIsMobileOpen={setIsMobileMenuOpen}
+          setIsMobileOpen={(val) => setIsMobileMenuOpen(val)}
         />
       ) : (
         <Sidebar
           isCollapsed={isCollapsed}
-          setIsCollapsed={setIsCollapsed}
+          setIsCollapsed={(val) => setIsCollapsed(val)}
           isMobileOpen={isMobileMenuOpen}
-          setIsMobileOpen={setIsMobileMenuOpen}
+          setIsMobileOpen={(val) => setIsMobileMenuOpen(val)}
         />
       )}
 
@@ -197,7 +175,7 @@ export default function ClientLayout({
               : lockMahasiswaScroll
                 ? "p-3 sm:p-4 lg:p-5 [@media(max-height:500px)]:p-2.5"
                 : "p-4 sm:p-6 lg:p-8"
-            } relative isolate`}
+            } relative isolate ${isGameMode ? "z-[60]" : ""}`}
         >
           {isMahasiswa && !isGameMode && (
             <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#140e2b] via-[#100922] to-[#0c071a] overflow-hidden">

@@ -158,7 +158,7 @@ export default function WorldMapPin({
     </>
   );
 
-  const containerClasses = `absolute -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer flex flex-col items-center transition-all duration-300 ${
+  const containerClasses = `absolute -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer flex min-h-11 min-w-11 flex-col items-center justify-center transition-all duration-300 ${
     isLocked ? "cursor-not-allowed opacity-75" : "hover:scale-110 active:scale-95"
   } ${isSelected ? "scale-110 z-30" : ""} ${className}`;
 

@@ -161,7 +161,13 @@ export default function HalamanRemedial() {
         body: JSON.stringify({ soal: daftarSoal, threshold }),
       });
 
-      const data = await response.json();
+      const text = await response.text();
+      let data: RemedialResponse;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`Server error (${response.status}): ${text.slice(0, 200)}`);
+      }
       if (!response.ok) {
         throw new Error(data.error || "Gagal menghasilkan modul remedial");
       }

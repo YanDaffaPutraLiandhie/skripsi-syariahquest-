@@ -798,7 +798,7 @@ export default function VisualNovelGame({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full h-dvh overflow-hidden border-2 border-purple-500/40 bg-[#0b0618] text-white shadow-2xl flex flex-col ${embeddedFullscreen
+      className={`relative w-full h-dvh overflow-hidden bg-[#0b0618] text-white shadow-2xl flex flex-col ${embeddedFullscreen
           ? "min-h-0 max-h-none rounded-none border-0"
           : isFullscreen
             ? "rounded-none"
@@ -866,6 +866,21 @@ export default function VisualNovelGame({
               })}
             </div>
 
+            {/* Kepuasan Klien Bar - Moved from dialog topSlot */}
+            <div className="hidden sm:flex items-center gap-2 rounded-xl border border-amber-400/35 bg-[#1b1238]/90 px-3 py-1.5 backdrop-blur-md">
+              <div className="flex items-center gap-1.5">
+                <Heart className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                <span className="text-[10px] font-black uppercase tracking-wider text-amber-200">Kepuasan</span>
+              </div>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black tabular-nums ${
+                kepuasan >= 60 ? "bg-emerald-400/20 text-emerald-300" :
+                kepuasan >= 30 ? "bg-amber-400/20 text-amber-300" :
+                "bg-rose-400/20 text-rose-300"
+              }`}>
+                {kepuasan}%
+              </span>
+            </div>
+
             {/* Combo */}
             {combo >= 2 && (
               <div className="animate-combo flex items-center gap-1 rounded-xl border border-[#ffc94a]/60 bg-gradient-to-r from-[#7c2d12]/90 to-[#b45309]/90 px-2.5 py-1.5 text-[10px] font-black text-[#ffe6a3] shadow-[0_0_14px_rgba(251,146,60,0.5)]">
@@ -885,7 +900,7 @@ export default function VisualNovelGame({
               onClick={audio.toggleBgm}
               title={audio.bgmEnabled ? "Matikan musik latar" : "Nyalakan musik latar"}
               aria-label={audio.bgmEnabled ? "Matikan musik latar" : "Nyalakan musik latar"}
-              className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 backdrop-blur-md transition hover:bg-purple-800/60 ${
+              className={`pointer-events-auto hidden h-11 w-11 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 backdrop-blur-md transition hover:bg-purple-800/60 sm:flex ${
                 audio.bgmEnabled ? "text-[#ffc94a]" : "text-purple-400/60"
               }`}
             >
@@ -896,7 +911,7 @@ export default function VisualNovelGame({
               onClick={audio.toggleSfx}
               title={audio.sfxEnabled ? "Matikan efek suara" : "Nyalakan efek suara"}
               aria-label={audio.sfxEnabled ? "Matikan efek suara" : "Nyalakan efek suara"}
-              className={`pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 backdrop-blur-md transition hover:bg-purple-800/60 ${
+              className={`pointer-events-auto hidden h-11 w-11 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 backdrop-blur-md transition hover:bg-purple-800/60 sm:flex ${
                 audio.sfxEnabled ? "text-[#ffc94a]" : "text-purple-400/60"
               }`}
             >
@@ -907,7 +922,7 @@ export default function VisualNovelGame({
               onClick={() => setIsPaused(true)}
               title="Jeda permainan (Esc)"
               aria-label="Jeda permainan"
-              className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
             >
               <Pause className="h-4 w-4" />
             </button>
@@ -916,7 +931,7 @@ export default function VisualNovelGame({
               onClick={toggleFullscreen}
               title={isFullscreen ? "Keluar layar penuh" : "Layar penuh"}
               aria-label={isFullscreen ? "Keluar layar penuh" : "Layar penuh"}
-              className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
+              className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
             >
               {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
             </button>
@@ -926,7 +941,7 @@ export default function VisualNovelGame({
                 onClick={onExitFullscreen}
                 title="Keluar dari mode kuis penuh"
                 aria-label="Keluar dari mode kuis penuh"
-                className="pointer-events-auto flex h-8 w-8 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
+                className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/40 bg-[#1b1238]/90 text-purple-200 backdrop-blur-md transition hover:bg-purple-800/60 hover:text-white"
               >
                 <Minimize2 className="h-4 w-4" />
               </button>
@@ -944,28 +959,26 @@ export default function VisualNovelGame({
       </div>
 
       {/* ========================================================
-          2. PANGGUNG KARAKTER — setengah badan ke atas, seragam dengan semua VN
+          2. PANGGUNG KARAKTER — diperbesar, menutupi lebih banyak area viewport
       ======================================================== */}
       <div
-        className={`pointer-events-none relative z-10 mx-auto -mb-7 min-h-0 w-full max-w-5xl flex-1 overflow-hidden sm:-mb-9 [@media(max-height:540px)]:-mb-5 ${
-          flash === "wrong" ? "animate-hit" : ""
-        }`}
+        className={`pointer-events-none relative z-10 mx-auto -mb-10 min-h-0 w-full max-w-6xl flex-1 overflow-hidden sm:-mb-12 [@media(max-height:540px)]:-mb-6 ${flash === "wrong" ? "animate-hit" : ""}`}
       >
-        {/* Karakter Tambahan — figuran latar (kelas, masjid, keramaian) */}
+        {/* Karakter Tambahan — figuran latar (kelas, masjid, keramaian) — diperbesar */}
         {showClient && extraChars.map((ec, idx) => {
           const ecSrc = AVATAR_MAP_EXTRA[ec.characterId] ?? "/game/student-1.png";
           const ecPos = EXTRA_POSITIONS[idx] ?? "left-[42%]";
           return (
             <div
               key={ec.characterId + idx}
-              className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[26%] flex-col items-center justify-end transition-all duration-500 sm:w-[22%] ${extraSpotClass}`}
+              className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[28%] flex-col items-center justify-end transition-all duration-500 sm:w-[24%] ${extraSpotClass}`}
               aria-hidden="true"
             >
-              <div className="relative flex h-[92%] max-h-[460px] w-[140%] items-start justify-center overflow-hidden">
+              <div className="relative flex h-full w-[150%] items-start justify-center overflow-hidden">
                 <img
                   src={ecSrc}
                   alt={ec.name}
-                  className="h-[200%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[225%]"
+                  className="h-[260%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[280%]"
                   style={{ imageRendering: "auto" }}
                 />
               </div>
@@ -973,7 +986,7 @@ export default function VisualNovelGame({
           );
         })}
 
-        {/* Klien (kiri) — karakter sesuai arc modul */}
+        {/* Klien (kiri) — karakter sesuai arc modul — diperbesar via className */}
         {showClient && (
           <CharacterSprite
             src={clientAvatarSrc}
@@ -984,10 +997,11 @@ export default function VisualNovelGame({
             spotlight={clientSpotlight}
             expression={clientExpression}
             portraitSrc={getExpressionPortraitSrc(clientCharacterId, clientExpression)}
+            className="origin-bottom"
           />
         )}
 
-        {/* Mentor (kanan) */}
+        {/* Mentor (kanan) — diperbesar via className */}
         <CharacterSprite
           src={mentor?.avatar || DEFAULT_MENTOR.avatar}
           alt={mentor?.name || DEFAULT_MENTOR.name}
@@ -997,6 +1011,7 @@ export default function VisualNovelGame({
           spotlight={mentorSpotlight}
           expression={mentorExpression}
           portraitSrc={getExpressionPortraitSrc(mentorCharacterId, mentorExpression)}
+          className="origin-bottom"
         />
       </div>
 
@@ -1051,7 +1066,7 @@ export default function VisualNovelGame({
               )
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
           >
             {introPhase === "mentor" ? (
               <>
@@ -1141,7 +1156,7 @@ export default function VisualNovelGame({
               </button>
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
           >
             <p className="min-h-[4.5rem] text-sm italic leading-relaxed text-purple-200/90 sm:min-h-[4rem] sm:text-base [@media(max-height:540px)]:min-h-[2.5rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
               {narDisplayed}
@@ -1163,99 +1178,48 @@ export default function VisualNovelGame({
             stepCount={soalList.length}
             activeStep={currentIndex}
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
-            topSlot={
-              <div className="rounded-2xl border border-purple-500/40 bg-[#0d0820]/90 px-3.5 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <Heart className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-                    <span className="truncate text-[10px] font-black uppercase tracking-wider text-purple-100 sm:text-[11px]">
-                      Kepuasan Klien
-                    </span>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black tabular-nums ${
-                      kepuasan >= 60
-                        ? "bg-emerald-400/15 text-emerald-300"
-                        : kepuasan >= 30
-                          ? "bg-amber-400/15 text-amber-300"
-                          : "bg-rose-400/15 text-rose-300"
-                    }`}
-                  >
-                    {kepuasan}%
-                  </span>
-                </div>
-                <div
-                  role="progressbar"
-                  aria-label="Kepuasan klien"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={kepuasan}
-                  className="relative mt-1.5 h-2 w-full overflow-hidden rounded-full border border-white/10 bg-slate-950/90"
-                >
-                  <div
-                    className="h-full rounded-full transition-all duration-700 ease-out"
-                    style={{
-                      width: `${kepuasan}%`,
-                      background:
-                        kepuasan >= 60
-                          ? "linear-gradient(90deg, #16a34a, #4ade80)"
-                          : kepuasan >= 30
-                            ? "linear-gradient(90deg, #d97706, #fbbf24)"
-                            : "linear-gradient(90deg, #dc2626, #fb7185)",
-                    }}
-                  />
-                  {kepuasan < 30 && (
-                    <div className="absolute inset-0 animate-pulse bg-gradient-to-r from-rose-500/40 via-transparent to-rose-500/40" />
-                  )}
-                </div>
-              </div>
-            }
+            bodyClassName="max-h-[55dvh] [@media(max-height:500px)]:max-h-[48dvh] lg:max-h-[38dvh] overflow-hidden"
             footerLeft={
               <div className="min-w-0 [@media(max-width:639px)]:w-full">
-                <p className="text-sm font-semibold leading-relaxed text-white sm:text-base [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
-                  &quot;{currentSoal.kasusKlien}&quot;
-                </p>
-                <p className="mt-2 text-sm font-medium leading-relaxed text-purple-100 sm:text-base [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
-                  {currentSoal.pertanyaan}
-                </p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300/70">Pilih jawaban:</p>
               </div>
             }
             footerRight={
               <div className="ml-auto flex items-center gap-2 [@media(max-width:639px)]:ml-auto [@media(max-width:639px)]:w-full [@media(max-width:639px)]:flex-col [@media(max-width:639px)]:items-stretch">
-                {currentSoal.pilihan.map((pilihan, idx) => (
-                  <button
-                    key={pilihan.id_jawaban}
-                    type="button"
-                    onClick={() => handleChooseOption(pilihan.id_jawaban)}
-                    className={`group flex items-center gap-2 rounded-xl border border-purple-500/30 bg-[#140e28]/80 px-3 py-2 text-sm font-semibold text-purple-100 transition hover:border-purple-400 hover:bg-[#1e1838] active:scale-[0.98] ${
-                      idx >= 2 ? "hidden sm:flex" : ""
-                    } [@media(max-width:639px)]:w-full [@media(max-width:639px)]:justify-start [@media(max-width:639px)]:text-xs`}
-                  >
-                    <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-900/50 to-purple-700/50 text-[11px] font-black text-white">
-                      {idx + 1}
-                    </span>
-                    <span className="truncate">{pilihan.teks}</span>
-                  </button>
-                ))}
+                {/* Footer only has minimal actions if needed */}
               </div>
             }
           >
-            {/* Options for mobile stacked layout */}
-            <div className="flex flex-col gap-2 sm:hidden">
-              {currentSoal.pilihan.map((pilihan, idx) => (
-                <button
-                  key={pilihan.id_jawaban}
-                  type="button"
-                  onClick={() => handleChooseOption(pilihan.id_jawaban)}
-                  className="group flex items-center gap-3 rounded-xl border border-purple-500/30 bg-[#140e28]/80 px-3 py-2.5 text-sm font-semibold text-purple-100 transition hover:border-purple-400 hover:bg-[#1e1838] active:scale-[0.98]"
-                >
-                  <span className="shrink-0 flex h-7 w-7 items-center justify-center rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-900/50 to-purple-700/50 text-[11px] font-black text-white">
-                    {idx + 1}
-                  </span>
-                  <span className="truncate">{pilihan.teks}</span>
-                </button>
-              ))}
+            {/* Question Content - Mobile optimized layout */}
+            <div className="flex flex-col h-full">
+              {/* Case Context & Question - Compact on mobile */}
+              <div className="flex-1 min-h-0 pr-2 overflow-hidden">
+                <p className="text-sm font-semibold leading-snug text-white [@media(max-height:540px)]:text-xs">
+                  &quot;{currentSoal.kasusKlien.replace(/Aisyah|Ustadz Rayhan/gi, mentor?.name || DEFAULT_MENTOR.name)}&quot;
+                </p>
+                <p className="mt-1.5 text-sm font-medium leading-snug text-purple-100 [@media(max-height:540px)]:text-xs">
+                  {currentSoal.pertanyaan}
+                </p>
+              </div>
+
+              {/* Answer Options - Responsive Grid */}
+              <div className="mt-2.5 flex-1 min-h-0 overflow-hidden pr-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 [@media(max-height:540px)]:gap-1.5">
+                  {currentSoal.pilihan.map((pilihan, idx) => (
+                    <button
+                      key={pilihan.id_jawaban}
+                      type="button"
+                      onClick={() => handleChooseOption(pilihan.id_jawaban)}
+                      className="group flex items-center gap-2 rounded-xl border border-purple-500/30 bg-[#140e28]/80 px-3 py-2 text-sm font-semibold text-purple-100 transition hover:border-purple-400 hover:bg-[#1e1838] active:scale-[0.98] w-full justify-center [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 [@media(max-height:540px)]:text-xs"
+                    >
+                      <span className="shrink-0 flex h-6 w-6 items-center justify-center rounded-full border border-purple-400/50 bg-gradient-to-br from-purple-900/50 to-purple-700/50 text-[10px] font-black text-white [@media(max-height:540px)]:h-5 [@media(max-height:540px)]:w-5 [@media(max-height:540px)]:text-[9px]">
+                        {idx + 1}
+                      </span>
+                      <span className="truncate text-wrap [@media(max-height:540px)]:text-xs">{pilihan.teks}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </VnDialogCard>
         )}
@@ -1305,7 +1269,7 @@ export default function VisualNovelGame({
               )
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
           >
             <div className="flex flex-col gap-3">
               <p className="min-h-[3.5rem] text-sm font-semibold italic leading-relaxed text-white sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
@@ -1378,7 +1342,7 @@ export default function VisualNovelGame({
               </div>
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[35dvh] [@media(max-height:500px)]:max-h-[32dvh] lg:max-h-[27dvh] overflow-hidden"
+            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
           >
             <div className="flex flex-col items-center text-center gap-3">
               <div className={`flex h-16 w-16 items-center justify-center rounded-full mx-auto ${

@@ -70,8 +70,8 @@ export default function CharacterSelectionModal({
                   <h2 className="text-xl font-black tracking-tight text-white sm:text-2xl lg:text-3xl [@media(max-height:540px)]:text-lg">
                     Pilih Mentor Konsultasi Syariah
                   </h2>
-                    <p className="mx-auto mt-1.5 max-w-xl text-xs text-purple-200/75 sm:text-sm line-clamp-2 [@media(max-height:540px)]:hidden">
-                      Pilihlah salah satu dari 2 pengajar yang akan membimbingmu menyelesaikan misi kasus, mendampingi di ruang kelas visual novel, dan membantumu saat sesi remedial.
+                    <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-purple-200/75 sm:text-sm [@media(max-height:540px)]:hidden">
+                      Pilih salah satu pengajar untuk mendampingimu di misi kasus, visual novel, dan remedial.
                     </p>
                   </div>
               </div>
@@ -79,7 +79,7 @@ export default function CharacterSelectionModal({
                     {/* Character Cards - Satu daftar responsif tanpa duplikasi */}
                     <div className="relative min-h-0 flex-1 overflow-y-auto px-3 py-2 sm:px-6 sm:py-3">
                       <div className="mx-auto flex min-h-full w-full max-w-4xl flex-col justify-center">
-                        <div className="flex flex-row gap-3 overflow-x-auto snap-x snap-mandatory px-2 pb-2 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                        <div className="flex flex-row gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory px-2 pb-2 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                           {MENTORS.map((mentor) => {
                             const isSelected = selectedId === mentor.id;
                             return (
@@ -95,7 +95,7 @@ export default function CharacterSelectionModal({
                                   }
                                 }}
                                 aria-pressed={isSelected}
-                          className={`group relative flex w-[84%] shrink-0 snap-center cursor-pointer flex-col items-center rounded-2xl border-2 p-3.5 text-center transition-all duration-300 sm:w-full sm:p-4 lg:p-5 [@media(max-height:540px)]:flex-row [@media(max-height:540px)]:items-center [@media(max-height:540px)]:gap-3 [@media(max-height:540px)]:p-2.5 [@media(max-height:540px)]:text-left ${isSelected
+                          className={`group relative flex w-full shrink-0 snap-center cursor-pointer flex-col items-center rounded-2xl border-2 p-3.5 text-center transition-all duration-300 sm:p-4 lg:p-5 [@media(max-height:540px)]:flex-row [@media(max-height:540px)]:items-center [@media(max-height:540px)]:gap-3 [@media(max-height:540px)]:p-2.5 [@media(max-height:540px)]:text-left ${isSelected
                                 ? "border-amber-400 bg-gradient-to-b from-[#251e4b] to-[#1a143b] shadow-[0_0_25px_rgba(251,191,36,0.25)] sm:scale-[1.01]"
                                 : "border-purple-900/60 bg-[#1e1940]/70 hover:border-purple-500/50 hover:bg-[#231d4d]/85"
                             }`}

@@ -16,6 +16,16 @@ async function getAuthHeaders(): Promise<HeadersInit> {
   };
 }
 
+async function safeJson(res: Response): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    // Server returned non-JSON (e.g., HTML error page)
+    throw new Error(`Server error (${res.status}): ${text.slice(0, 200)}`);
+  }
+}
+
 export type LearningObject = {
   id_sub_topik: number;
   lo_code: string | null;
@@ -37,9 +47,9 @@ export async function generateLearningObjects(
     headers,
     body: JSON.stringify({ idModul }),
   });
-  const data = await res.json();
+  const data = await safeJson(res);
   if (!res.ok) {
-    throw new Error(data.error || "Gagal generate Learning Objects");
+    throw new Error((data.error as string) || "Gagal generate Learning Objects");
   }
   return (data.los ?? []) as LearningObject[];
 }
@@ -55,9 +65,9 @@ export async function fetchLearningObjects(
     `/api/generate-lo?idModul=${encodeURIComponent(idModul)}`,
     { headers },
   );
-  const data = await res.json();
+  const data = await safeJson(res);
   if (!res.ok) {
-    throw new Error(data.error || "Gagal mengambil Learning Objects");
+    throw new Error((data.error as string) || "Gagal mengambil Learning Objects");
   }
   return (data.los ?? []) as LearningObject[];
 }
@@ -85,9 +95,9 @@ export async function generateSoalOtomatis(
     headers,
     body: JSON.stringify({ idModul, numQuestions, saveToDb: true }),
   });
-  const data = await res.json();
+  const data = await safeJson(res);
   if (!res.ok) {
-    throw new Error(data.error || "Gagal generate soal");
+    throw new Error((data.error as string) || "Gagal generate soal");
   }
   return (data.questions ?? []) as GeneratedSoal[];
 }
@@ -114,9 +124,9 @@ export async function siapkanMateriRemedial(
     headers,
     body: JSON.stringify({ idModul, ulang }),
   });
-  const data = await res.json();
+  const data = await safeJson(res);
   if (!res.ok) {
-    throw new Error(data.error || "Gagal menyiapkan materi remedial");
+    throw new Error((data.error as string) || "Gagal menyiapkan materi remedial");
   }
   return data as HasilSiapkanMateri;
 }
