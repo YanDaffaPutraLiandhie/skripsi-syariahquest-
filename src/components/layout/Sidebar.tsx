@@ -207,7 +207,7 @@ export default function Sidebar({
         }`}
       >
         {isMobileOpen && setIsMobileOpen && (
-          <div className="flex shrink-0 justify-end px-3 pt-3 md:hidden [@media(min-width:640px)_and_(max-height:539px)]:hidden">
+          <div className="flex shrink-0 justify-end px-3 pt-3">
             <button
               type="button"
               onClick={() => setIsMobileOpen(false)}
@@ -220,11 +220,12 @@ export default function Sidebar({
         )}
 
         {/* Toggle Collapse Button */}
-        <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          aria-label={isCollapsed ? "Buka sidebar" : "Sembunyikan sidebar"}
-          className="absolute -right-3 top-7 hidden md:flex [@media(min-width:640px)_and_(max-height:539px)]:flex items-center justify-center bg-[#2f255c] border border-purple-400/40 rounded-full p-1.5 text-purple-200 hover:text-white hover:bg-purple-600 shadow-lg z-50 transition-transform hover:scale-110 cursor-pointer"
-        >
+        {!isMobileOpen && (
+          <button
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label={isCollapsed ? "Buka sidebar" : "Sembunyikan sidebar"}
+            className="absolute -right-3 top-7 hidden md:flex [@media(min-width:640px)_and_(max-height:539px)]:flex [@media(hover:none)_and_(pointer:coarse)]:hidden items-center justify-center bg-[#2f255c] border border-purple-400/40 rounded-full p-1.5 text-purple-200 hover:text-white hover:bg-purple-600 shadow-lg z-50 transition-transform hover:scale-110 cursor-pointer"
+          >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className={`h-3.5 w-3.5 transition-transform duration-300 ${
@@ -236,7 +237,8 @@ export default function Sidebar({
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
           </svg>
-        </button>
+          </button>
+        )}
 
         {/* Branding stays on desktop & mobile landscape; mobile portrait drawer starts at profile. */}
         <div

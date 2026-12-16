@@ -55,6 +55,17 @@ export default function ClientLayout({
   const lockMahasiswaScroll = isMahasiswa && !isModulOrKuisPage && !isPublicOrSpecial;
 
   useEffect(() => {
+    const touchInput = window.matchMedia("(hover: none) and (pointer: coarse)");
+    const expandSidebarForTouch = () => {
+      if (touchInput.matches) setIsCollapsed(false);
+    };
+
+    expandSidebarForTouch();
+    touchInput.addEventListener("change", expandSidebarForTouch);
+    return () => touchInput.removeEventListener("change", expandSidebarForTouch);
+  }, []);
+
+  useEffect(() => {
     if (!lockMahasiswaScroll) return;
     const prevHtmlOverflow = document.documentElement.style.overflow;
     const prevBodyOverflow = document.body.style.overflow;
@@ -77,7 +88,10 @@ export default function ClientLayout({
   }, [lockMahasiswaScroll, isGameMode]);
 
   useEffect(() => {
-    const handleOpenSidebar = () => setIsMobileMenuOpen(true);
+    const handleOpenSidebar = () => {
+      setIsCollapsed(false);
+      setIsMobileMenuOpen(true);
+    };
     window.addEventListener("sq-open-sidebar", handleOpenSidebar);
     return () => window.removeEventListener("sq-open-sidebar", handleOpenSidebar);
   }, []);
@@ -160,7 +174,10 @@ export default function ClientLayout({
       >
         {!isGameMode && (
           <Navbar
-            onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
+            onOpenMobileMenu={() => {
+              setIsCollapsed(false);
+              setIsMobileMenuOpen(true);
+            }}
             showBackButton={
               pathname !== "/dashboard" &&
               pathname !== "/mahasiswa/dashboard" &&
