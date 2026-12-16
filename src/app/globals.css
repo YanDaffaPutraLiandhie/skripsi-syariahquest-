@@ -22,6 +22,34 @@ body {
   overflow-x: hidden;
 }
 
+[data-sq-game-layout] {
+  --sq-game-left: 0px;
+}
+
+@media (min-width: 768px) {
+  [data-sq-game-layout][data-sidebar-expanded="true"] {
+    --sq-game-left: 18rem;
+  }
+}
+
+@media (max-width: 767px) {
+  [data-sq-game-layout][data-mobile-sidebar-open="true"] {
+    --sq-game-left: 18rem;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 539px) {
+  [data-sq-game-layout][data-sidebar-expanded="true"],
+  [data-sq-game-layout][data-mobile-sidebar-open="true"] {
+    --sq-game-left: 12rem;
+  }
+}
+
+.sq-sidebar-aware-game {
+  left: var(--sq-game-left, 0px);
+  transition: left 300ms ease-in-out;
+}
+
 button,
 a {
   -webkit-tap-highlight-color: transparent;

@@ -991,7 +991,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
   };
 
   return (
-    <main className="fixed inset-x-0 top-0 z-[10000] flex h-dvh flex-col overflow-hidden bg-[#090615] pt-[env(safe-area-inset-top)] text-white selection:bg-purple-500/40">
+    <main className="sq-sidebar-aware-game fixed right-0 top-0 z-[10000] flex h-dvh flex-col overflow-hidden bg-[#090615] pt-[env(safe-area-inset-top)] text-white selection:bg-purple-500/40">
       <header className="relative z-10 shrink-0 border-b border-purple-400/20 bg-[#110b22]/95 px-3 py-2.5 shadow-[0_8px_30px_rgba(0,0,0,.3)] backdrop-blur-xl sm:px-5 lg:px-7 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 sm:gap-4">
           <Link
@@ -1186,7 +1186,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
 
       {workspaceOpen && phase === "interview" && (
         <div
-          className="fixed inset-x-0 top-0 z-[10020] flex h-dvh justify-end bg-[#080512]/75 backdrop-blur-sm"
+          className="sq-sidebar-aware-game fixed right-0 top-0 z-[10020] flex h-dvh justify-end bg-[#080512]/75 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Workspace analis pembiayaan"

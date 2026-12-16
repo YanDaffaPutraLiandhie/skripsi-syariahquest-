@@ -140,6 +140,9 @@ export default function ClientLayout({
   return (
     <div
       suppressHydrationWarning
+      data-sq-game-layout={isGameMode ? "true" : undefined}
+      data-sidebar-expanded={!isCollapsed}
+      data-mobile-sidebar-open={isMobileMenuOpen}
       className={`flex ${outerLockClasses} ${isMahasiswa ? "bg-[#110b24] text-white" : "bg-background"}`}
     >
 
