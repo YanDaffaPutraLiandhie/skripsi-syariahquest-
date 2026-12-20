@@ -881,12 +881,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                     ? "max-h-[28dvh] overflow-y-auto text-purple-100 sm:max-h-[30dvh] [@media(max-height:540px)]:max-h-[26dvh]"
                     : "max-h-[36dvh] overflow-y-auto text-purple-100 sm:max-h-[38dvh] [@media(max-height:540px)]:max-h-[28dvh]"
                 }
-                footerLeft={
-                  <span className="flex items-center gap-1.5 text-[10px] font-semibold text-purple-300">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#ffc94a]" aria-hidden="true" />
-                    Simulasi edukatif · bukan persetujuan pembiayaan nyata
-                  </span>
-                }
+               
                 footerRight={
                   phase === "intro" ? (
                     <button
