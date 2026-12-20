@@ -971,7 +971,7 @@ export default function VisualNovelGame({
           return (
             <div
               key={ec.characterId + idx}
-              className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[26%] flex-col items-center justify-end transition-all duration-500 sm:w-[22%] ${extraSpotClass}`}
+              className={`vn-extra-character pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[26%] flex-col items-center justify-end transition-all duration-500 sm:w-[22%] ${extraSpotClass}`}
               aria-hidden="true"
             >
               <div className="vn-character-half-frame relative flex h-[min(38dvh,320px)] max-h-full w-[140%] items-start justify-center overflow-hidden sm:h-[min(44dvh,380px)] [@media(max-height:540px)]:h-[min(52dvh,200px)]">

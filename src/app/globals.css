@@ -7,10 +7,25 @@
  * - landscape: intentionally crop to the upper/half-body presentation
  */
 @media (orientation: portrait) {
-  /* Tetap setengah badan di portrait, tetapi panggung ditarik ke bawah
-     sehingga karakter menyatu dengan tepi atas kolom interaksi. */
+  /*
+   * Portrait tetap setengah badan, tetapi framing diperbesar agar karakter
+   * tidak tampak tenggelam di panggung dan tetap menyatu dengan dialog.
+   */
   .vn-character-stage {
-    bottom: 0 !important;
+    bottom: 22dvh !important;
+    overflow: visible !important;
+  }
+
+  .vn-character-stage .vn-character-half-frame {
+    height: 64dvh !important;
+  }
+
+  .vn-character-stage .vn-character-half-image {
+    height: 195% !important;
+  }
+
+  .vn-character-stage .vn-extra-character .vn-character-half-frame {
+    height: 52dvh !important;
   }
 }
 
