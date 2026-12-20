@@ -837,7 +837,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
             </div>
 
             {/* Panggung karakter independen — setengah badan, tetap proporsional dan tidak terdorong kotak dialog/evaluasi */}
-            <div className="pointer-events-none absolute inset-x-0 top-12 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-14 sm:bottom-[24dvh] [@media(max-height:540px)]:top-8 [@media(max-height:540px)]:bottom-[20dvh]">
+            <div className="vn-character-stage pointer-events-none absolute inset-x-0 top-12 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-14 sm:bottom-[24dvh] [@media(max-height:540px)]:top-8 [@media(max-height:540px)]:bottom-[20dvh]">
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0a0616]/80 to-transparent" aria-hidden="true" />
               <AoCustomerSprite
                 customer={customer}

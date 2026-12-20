@@ -218,7 +218,7 @@ export default function StoryBriefing({
       </div>
 
       {/* Panggung karakter independen — setengah badan, tidak terdorong kotak dialog */}
-      <div className="pointer-events-none absolute inset-x-0 top-14 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-16 sm:bottom-[24dvh] [@media(max-height:540px)]:top-10 [@media(max-height:540px)]:bottom-[20dvh]">
+      <div className="vn-character-stage pointer-events-none absolute inset-x-0 top-14 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-16 sm:bottom-[24dvh] [@media(max-height:540px)]:top-10 [@media(max-height:540px)]:bottom-[20dvh]">
         <CharacterSprite
           src={getExpressionSrc(clientId, beat.kind === "client" ? beat.expression ?? "normal" : "normal")}
           alt={clientName}

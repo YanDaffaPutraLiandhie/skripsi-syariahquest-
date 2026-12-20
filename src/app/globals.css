@@ -7,16 +7,10 @@
  * - landscape: intentionally crop to the upper/half-body presentation
  */
 @media (orientation: portrait) {
-  .vn-character-half-frame {
-    height: 100% !important;
-    max-height: 100%;
-    overflow: visible !important;
-  }
-
-  .vn-character-half-image {
-    height: 100% !important;
-    width: auto;
-    max-width: none;
+  /* Tetap setengah badan di portrait, tetapi panggung ditarik ke bawah
+     sehingga karakter menyatu dengan tepi atas kolom interaksi. */
+  .vn-character-stage {
+    bottom: 0 !important;
   }
 }
 
