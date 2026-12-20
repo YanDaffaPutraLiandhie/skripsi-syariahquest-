@@ -217,8 +217,8 @@ export default function StoryBriefing({
         </button>
       </div>
 
-      {/* Panggung karakter — setengah badan & seragam dengan semua VN */}
-      <div className="pointer-events-none relative z-10 mx-auto -mb-7 min-h-0 w-full max-w-5xl flex-1 overflow-hidden sm:-mb-9 [@media(max-height:540px)]:-mb-5">
+      {/* Panggung karakter independen — setengah badan, tidak terdorong kotak dialog */}
+      <div className="pointer-events-none absolute inset-x-0 top-14 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-16 sm:bottom-[24dvh] [@media(max-height:540px)]:top-10 [@media(max-height:540px)]:bottom-[20dvh]">
         <CharacterSprite
           src={getExpressionSrc(clientId, beat.kind === "client" ? beat.expression ?? "normal" : "normal")}
           alt={clientName}
@@ -242,6 +242,7 @@ export default function StoryBriefing({
       </div>
 
       {/* Kotak dialog */}
+      <div className="relative z-20 mt-auto shrink-0 w-full">
       <VnDialogCard
         speaker={speaker}
         speakerPortrait={speakerPortrait}
@@ -309,6 +310,7 @@ export default function StoryBriefing({
           {isTyping && <span className="ml-0.5 inline-block h-4 w-[2px] animate-pulse bg-[#ffc94a] align-middle" />}
         </p>
       </VnDialogCard>
+      </div>
     </div>,
     document.body,
   );

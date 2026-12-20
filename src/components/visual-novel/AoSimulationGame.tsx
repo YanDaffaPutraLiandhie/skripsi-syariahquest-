@@ -5,14 +5,30 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { useGameAudio } from "@/hooks/useGameAudio";
 import CharacterSprite from "@/components/visual-novel/CharacterSprite";
+import AoCustomerSprite from "@/components/visual-novel/AoCustomerSprite";
 import VnDialogCard from "@/components/visual-novel/VnDialogCard";
 import PauseMenu from "@/components/visual-novel/PauseMenu";
 import {
   getExpressionPortraitSrc,
   getExpressionSrc,
-  type CharacterId,
   type Expression,
 } from "@/lib/game/characterRegistry";
+import {
+  CUSTOMER_BANK,
+  INITIAL_CUSTOMER_ROUND,
+  createCustomerQuestions,
+  evaluateDecision,
+  formatMoney,
+  getDsr,
+  getDsrLimit,
+  getMonthlyInstallment,
+  selectRandomCustomers,
+  type Akad,
+  type Customer,
+  type Decision,
+  type Evaluation,
+  type Offer,
+} from "./aoSimulationData";
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +39,7 @@ import {
   Check,
   CheckCircle2,
   CircleHelp,
+  FileSearch,
   FileText,
   HeartHandshake,
   IdCard,
@@ -36,49 +53,10 @@ import {
   TrendingUp,
   Wallet,
   X,
-  FileSearch,
 } from "lucide-react";
 
-type Akad =
-  | "Murabahah"
-  | "Mudharabah"
-  | "Musyarakah"
-  | "Ijarah"
-  | "Qardh";
-type Decision = "approve" | "counter" | "reject";
 type Mood = "neutral" | "nervous" | "happy" | "angry";
 type WorkspaceTab = "berkas" | "slik" | "kalkulator";
-type CustomerJob = "Karyawan Tetap" | "Wiraswasta";
-
-type Customer = {
-  id: string;
-  name: string;
-  character: "klien" | "umkm" | "pedagang";
-  job: CustomerJob;
-  income: number;
-  statedPurpose: string;
-  truePurpose: string;
-  purposeIsHalal: boolean;
-  requiredAkad: Akad;
-  requestedAmount: number;
-  requestedTenor: number;
-  collateral: number;
-  kolektibilitas: 1 | 2 | 3 | 4 | 5;
-  installments: { lender: string; purpose: string; monthly: number }[];
-  questions: { id: string; label: string; answer: string; reveals: "purpose" | "cashflow" | "flexibility" | "debt" }[];
-};
-
-type Offer = { amount: number; tenor: number };
-type Evaluation = {
-  decision: Decision;
-  score: number;
-  title: string;
-  reasons: string[];
-  violations: string[];
-  metrics: { profit: number; compliance: number; reputation: number };
-  offer: Offer;
-  akad: Akad;
-};
 type SaveAward = { xp: number; eloDelta: number };
 
 type Props = {
@@ -88,281 +66,19 @@ type Props = {
   onExit: () => void;
 };
 
-const CUSTOMERS: Customer[] = [
-  {
-    id: "pratama",
-    name: "Mas Pratama",
-    character: "klien",
-    job: "Karyawan Tetap",
-    income: 12_000_000,
-    statedPurpose: "Pembelian kendaraan operasional",
-    truePurpose: "Kendaraan untuk mengirim produk makanan halal",
-    purposeIsHalal: true,
-    requiredAkad: "Murabahah",
-    requestedAmount: 120_000_000,
-    requestedTenor: 48,
-    collateral: 150_000_000,
-    kolektibilitas: 1,
-    installments: [
-      { lender: "Koperasi kantor", purpose: "Pembiayaan elektronik", monthly: 1_400_000 },
-      { lender: "Perusahaan pembiayaan", purpose: "Kendaraan", monthly: 1_000_000 },
-    ],
-    questions: [
-      {
-        id: "purpose",
-        label: "Barang apa yang akan dibeli dan untuk usaha apa?",
-        answer: "Kendaraan ini khusus untuk mengirim produk makanan halal. Saya sudah menyiapkan penawaran harga dari dealer.",
-        reveals: "purpose",
-      },
-      {
-        id: "income",
-        label: "Bagaimana kestabilan penghasilan bulanan Bapak?",
-        answer: "Saya karyawan tetap. Gaji bersih Rp12 juta dan selalu masuk setiap bulan.",
-        reveals: "cashflow",
-      },
-      {
-        id: "debt",
-        label: "Apakah ada cicilan lain yang perlu kami perhitungkan?",
-        answer: "Ada cicilan koperasi Rp1,4 juta dan kendaraan Rp1 juta per bulan. Keduanya juga tercatat di SLIK.",
-        reveals: "debt",
-      },
-      {
-        id: "flexibility",
-        label: "Apakah Bapak terbuka dengan tenor lebih panjang?",
-        answer: "Saya bersedia memperpanjang tenor sampai 60 bulan selama total angsuran tetap terjangkau.",
-        reveals: "flexibility",
-      },
-    ],
-  },
-  {
-    id: "halimah",
-    name: "Bu Halimah Nur",
-    character: "umkm",
-    job: "Wiraswasta",
-    income: 9_500_000,
-    statedPurpose: "Modal kerja dan pengembangan usaha batik",
-    truePurpose: "Penambahan mesin produksi batik; pemilik ikut menanamkan modal",
-    purposeIsHalal: true,
-    requiredAkad: "Musyarakah",
-    requestedAmount: 90_000_000,
-    requestedTenor: 48,
-    collateral: 115_000_000,
-    kolektibilitas: 1,
-    installments: [
-      { lender: "Koperasi pengrajin", purpose: "Modal bahan baku", monthly: 800_000 },
-    ],
-    questions: [
-      {
-        id: "purpose",
-        label: "Apa kegiatan usaha dan barang yang akan dibiayai?",
-        answer: "Kami akan membeli mesin batik. Saya juga menanamkan modal sendiri, jadi ingin berbagi risiko dan hasil.",
-        reveals: "purpose",
-      },
-      {
-        id: "income",
-        label: "Bagaimana arus kas usaha di musim ramai dan sepi?",
-        answer: "Usaha sudah berjalan 5 tahun. Rata-rata bersih Rp9,5 juta, tetapi omzet bisa turun saat musim sepi.",
-        reveals: "cashflow",
-      },
-      {
-        id: "debt",
-        label: "Apa saja kewajiban cicilan aktif Ibu?",
-        answer: "Saya masih mencicil modal bahan baku di koperasi Rp800 ribu per bulan.",
-        reveals: "debt",
-      },
-      {
-        id: "flexibility",
-        label: "Apakah Ibu dapat menambah modal sendiri?",
-        answer: "Saya bisa menambah porsi modal sendiri dan menerima tenor sampai 60 bulan agar arus kas aman.",
-        reveals: "flexibility",
-      },
-    ],
-  },
-  {
-    id: "hasan",
-    name: "Pak Hasan Maulana",
-    character: "pedagang",
-    job: "Wiraswasta",
-    income: 14_000_000,
-    statedPurpose: "Investasi perluasan perdagangan bahan pokok",
-    truePurpose: "Penyertaan modal pada perdagangan minuman beralkohol",
-    purposeIsHalal: false,
-    requiredAkad: "Mudharabah",
-    requestedAmount: 75_000_000,
-    requestedTenor: 36,
-    collateral: 100_000_000,
-    kolektibilitas: 3,
-    installments: [
-      { lender: "Bank konvensional", purpose: "Modal usaha", monthly: 1_900_000 },
-      { lender: "Koperasi dagang", purpose: "Pembelian stok", monthly: 1_100_000 },
-    ],
-    questions: [
-      {
-        id: "purpose",
-        label: "Produk apa yang sebenarnya akan diperdagangkan?",
-        answer: "Sejujurnya sebagian modal akan dipakai untuk memasok minuman beralkohol. Saya sengaja tidak mencantumkannya di formulir.",
-        reveals: "purpose",
-      },
-      {
-        id: "income",
-        label: "Apakah penghasilan usaha selalu stabil?",
-        answer: "Omzet cukup tinggi, tapi arus kas sering berubah dan pernah ada pembayaran yang terlambat.",
-        reveals: "cashflow",
-      },
-      {
-        id: "debt",
-        label: "Pernahkah ada tunggakan pada pembiayaan sebelumnya?",
-        answer: "Saya pernah terlambat lebih dari 90 hari. Ada cicilan aktif Rp1,9 juta dan Rp1,1 juta per bulan.",
-        reveals: "debt",
-      },
-      {
-        id: "flexibility",
-        label: "Apakah tujuan usaha dapat dialihkan ke produk halal?",
-        answer: "Saya bisa mengubah rencana dagang, tetapi tunggakan SLIK saya tetap harus diselesaikan lebih dulu.",
-        reveals: "flexibility",
-      },
-    ],
-  },
-];
 const INITIAL_STATS = { profit: 68, compliance: 84, reputation: 91 };
+const money = formatMoney;
 
 const AKAD_OPTIONS: { value: Akad; label: string; detail: string }[] = [
   { value: "Murabahah", label: "Murabahah", detail: "Jual beli barang dengan margin disepakati" },
   { value: "Mudharabah", label: "Mudharabah", detail: "Bagi hasil, modal dari bank" },
   { value: "Musyarakah", label: "Musyarakah", detail: "Bagi hasil dengan modal bersama" },
   { value: "Ijarah", label: "Ijarah", detail: "Sewa manfaat atau jasa" },
+  { value: "Ijarah Multijasa", label: "Ijarah Multijasa", detail: "Pembiayaan manfaat atau layanan" },
+  { value: "IMBT", label: "IMBT", detail: "Sewa yang diakhiri pemindahan kepemilikan" },
+  { value: "Qardh wal Ijarah", label: "Qardh wal Ijarah", detail: "Qardh untuk porsi haji dan layanan terkait" },
   { value: "Qardh", label: "Qardh", detail: "Pinjaman kebajikan tanpa margin" },
 ];
-
-const AKAD_FACTOR: Record<Akad, number> = {
-  Murabahah: 1.12,
-  Mudharabah: 1.08,
-  Musyarakah: 1.08,
-  Ijarah: 1.1,
-  Qardh: 1,
-};
-
-const money = (amount: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-
-function getDsrLimit(job: CustomerJob) {
-  return job === "Karyawan Tetap" ? 40 : 30;
-}
-
-function getMonthlyInstallment(amount: number, tenor: number, akad: Akad) {
-  return (amount * AKAD_FACTOR[akad]) / tenor;
-}
-
-function getDsr(customer: Customer, offer: Offer, akad: Akad) {
-  const existing = customer.installments.reduce((sum, item) => sum + item.monthly, 0);
-  return ((existing + getMonthlyInstallment(offer.amount, offer.tenor, akad)) / customer.income) * 100;
-}
-
-function evaluateDecision(
-  customer: Customer,
-  decision: Decision,
-  offer: Offer,
-  akad: Akad,
-  disclosedPurpose: boolean,
-): Evaluation {
-  const limit = getDsrLimit(customer.job);
-  const startingDsr = getDsr(
-    customer,
-    { amount: customer.requestedAmount, tenor: customer.requestedTenor },
-    customer.requiredAkad,
-  );
-  const dsr = getDsr(customer, offer, akad);
-  const adjusted =
-    offer.amount < customer.requestedAmount || offer.tenor > customer.requestedTenor;
-  const violations: string[] = [];
-  const reasons: string[] = [];
-  let score = 0;
-  let title = "";
-  let metrics = { profit: 0, compliance: 0, reputation: 0 };
-
-  if (!disclosedPurpose && decision !== "reject") {
-    violations.push("Tujuan penggunaan dana belum diverifikasi melalui interview.");
-  }
-  if (!customer.purposeIsHalal && decision !== "reject") {
-    violations.push("Dana tidak boleh membiayai usaha yang mengandung unsur non-halal.");
-  }
-  if (customer.kolektibilitas >= 3 && decision !== "reject") {
-    violations.push(`SLIK Kol ${customer.kolektibilitas} wajib ditolak sesuai aturan simulasi.`);
-  }
-  if (akad !== customer.requiredAkad && decision !== "reject") {
-    violations.push(`Akad ${akad} tidak sesuai tujuan; rekomendasi yang tepat adalah ${customer.requiredAkad}.`);
-  }
-
-  if (decision === "approve") {
-    if (dsr > limit) {
-      violations.push(`DSR ${dsr.toFixed(1)}% melewati batas ${limit}% untuk ${customer.job}.`);
-    }
-    if (violations.length === 0) {
-      score = 100;
-      title = "Persetujuan penuh layak";
-      reasons.push("Tujuan terverifikasi, akad sesuai, SLIK layak, dan DSR berada dalam batas.");
-      metrics = { profit: 8, compliance: 4, reputation: 5 };
-    } else {
-      score = Math.max(0, 30 - violations.length * 8);
-      title = "Persetujuan penuh melanggar kebijakan";
-      reasons.push("Jangan mencairkan pembiayaan sebelum seluruh syarat kelayakan terpenuhi.");
-      metrics = {
-        profit: -5,
-        compliance: violations.some((item) => item.includes("non-halal") || item.includes("SLIK")) ? -28 : -12,
-        reputation: -22,
-      };
-    }
-  } else if (decision === "counter") {
-    if (!customer.purposeIsHalal || customer.kolektibilitas >= 3) {
-      if (!violations.length) violations.push("Nasabah tidak memenuhi syarat dasar untuk menerima counter-offer.");
-      score = 0;
-      title = "Counter-offer tidak dapat mengatasi syarat mutlak";
-      reasons.push("Tujuan non-halal atau SLIK Kol 3 ke atas tidak dapat diperbaiki hanya dengan mengubah plafon/tenor.");
-      metrics = { profit: -4, compliance: customer.purposeIsHalal ? -18 : -28, reputation: -18 };
-    } else if (dsr > limit) {
-      score = 42;
-      title = "Counter-offer masih terlalu berat";
-      violations.push(`DSR setelah negosiasi masih ${dsr.toFixed(1)}%, di atas batas ${limit}%.`);
-      reasons.push("Turunkan plafon atau perpanjang tenor, lalu hitung kembali DSR.");
-      metrics = { profit: -2, compliance: -4, reputation: -12 };
-    } else if (!adjusted || startingDsr <= limit) {
-      score = 58;
-      title = "Negosiasi belum diperlukan";
-      reasons.push("Counter-offer seharusnya menjadi solusi saat DSR awal melampaui batas.");
-      metrics = { profit: 1, compliance: 0, reputation: -2 };
-    } else if (violations.length) {
-      score = 48;
-      title = "Counter-offer belum memenuhi seluruh pemeriksaan";
-      reasons.push("Perbaiki verifikasi tujuan dan pemilihan akad sebelum menawarkan pembiayaan.");
-      metrics = { profit: -1, compliance: -8, reputation: -8 };
-    } else {
-      score = 100;
-      title = "Counter-offer aman dan proporsional";
-      reasons.push(`DSR turun dari ${startingDsr.toFixed(1)}% menjadi ${dsr.toFixed(1)}%, di bawah batas ${limit}%.`);
-      metrics = { profit: 5, compliance: 3, reputation: 5 };
-    }
-  } else if (customer.kolektibilitas >= 3 || !customer.purposeIsHalal) {
-    score = 100;
-    title = "Penolakan melindungi bank dan prinsip syariah";
-    reasons.push(
-      customer.kolektibilitas >= 3
-        ? `SLIK Kol ${customer.kolektibilitas} melampaui batas kelayakan (maksimal Kol 2).`
-        : "Tujuan pembiayaan mengandung unsur non-halal dan tidak dapat dibiayai.",
-    );
-    metrics = { profit: 0, compliance: 5, reputation: 7 };
-  } else {
-    score = 58;
-    title = "Penolakan terlalu dini";
-    reasons.push("Nasabah masih layak dianalisis; lakukan verifikasi dan negosiasi bila DSR perlu diperbaiki.");
-    metrics = { profit: -3, compliance: 0, reputation: -5 };
-  }
-
-  return { decision, score, title, reasons, violations, metrics, offer, akad };
-}
 
 function ProgressBar({
   value,
@@ -384,6 +100,7 @@ function ProgressBar({
 }
 
 export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onExit }: Props) {
+  const [roundCustomers, setRoundCustomers] = useState<Customer[]>(INITIAL_CUSTOMER_ROUND);
   const [customerIndex, setCustomerIndex] = useState(0);
   const [phase, setPhase] = useState<"intro" | "interview" | "feedback" | "summary">("intro");
   const [tab, setTab] = useState<WorkspaceTab>("berkas");
@@ -395,10 +112,11 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
   const [askedQuestions, setAskedQuestions] = useState<string[]>([]);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [offer, setOffer] = useState<Offer>({
-    amount: CUSTOMERS[0].requestedAmount,
-    tenor: CUSTOMERS[0].requestedTenor,
+    amount: INITIAL_CUSTOMER_ROUND[0].requestedAmount,
+    tenor: INITIAL_CUSTOMER_ROUND[0].requestedTenor,
   });
-  const [akad, setAkad] = useState<Akad>("Murabahah");
+  const [akad, setAkad] = useState<Akad>(INITIAL_CUSTOMER_ROUND[0].requestedAkad);
+  const [selectedMitigation, setSelectedMitigation] = useState("");
   const [mood, setMood] = useState<Mood>("nervous");
   const [dialogue, setDialogue] = useState(
     "Assalamu’alaikum. Saya ingin mengajukan pembiayaan dan berharap bisa dibantu.",
@@ -416,30 +134,24 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
   const audio = useGameAudio({ bgmSrc: "/sounds/bgm-arena.mp3" });
   const { playSfx } = audio;
 
-  const customer = CUSTOMERS[customerIndex];
-  const dsrLimit = getDsrLimit(customer.job);
+  const customer = roundCustomers[customerIndex];
+  const questions = createCustomerQuestions(customer);
+  const dsrLimit = getDsrLimit();
   const existingInstallments = customer.installments.reduce((sum, item) => sum + item.monthly, 0);
-  const monthlyNewInstallment = getMonthlyInstallment(offer.amount, offer.tenor, akad);
-  const dsr = getDsr(customer, offer, akad);
+  const monthlyNewInstallment = getMonthlyInstallment(customer, offer);
+  const dsr = getDsr(customer, offer);
   const initialDsr = getDsr(
     customer,
     { amount: customer.requestedAmount, tenor: customer.requestedTenor },
-    customer.requiredAkad,
   );
   const purposeRevealed = revealed.has("purpose");
-  const interviewNotes = customer.questions.filter((question) => askedQuestions.includes(question.id));
+  const interviewNotes = questions.filter((question) => askedQuestions.includes(question.id));
   const portraitExpression: Record<Mood, Expression> = {
     neutral: "normal",
     nervous: "confused",
     happy: "happy",
     angry: "disappointed",
   };
-  const customerCharacterId: Record<Customer["character"], CharacterId> = {
-    klien: "npc_klien",
-    umkm: "npc_umkm",
-    pedagang: "npc_pedagang",
-  };
-  const clientCharacterId = customerCharacterId[customer.character];
   const decisionLabel: Record<Decision, string> = {
     approve: "Setujui Penuh",
     counter: "Negosiasi / Counter-offer",
@@ -452,6 +164,14 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
     return () => {
       document.body.style.overflow = previousOverflow;
     };
+  }, []);
+
+  useEffect(() => {
+    const nextRound = selectRandomCustomers();
+    setRoundCustomers(nextRound);
+    setOffer({ amount: nextRound[0].requestedAmount, tenor: nextRound[0].requestedTenor });
+    setAkad(nextRound[0].requestedAkad);
+    setDialogue(`Assalamu’alaikum, saya ${nextRound[0].name}. ${nextRound[0].statedPurpose} Mohon dibantu menganalisis pengajuan saya.`);
   }, []);
 
   useEffect(() => {
@@ -489,19 +209,17 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
     return () => workspaceTriggerRef.current?.focus();
   }, [workspaceOpen]);
 
-  const dsrColor = dsr <= dsrLimit ? "text-emerald-700" : "text-rose-700";
-  const dsrBarColor = dsr <= dsrLimit ? "bg-emerald-500" : "bg-rose-500";
-  const progress = (customerIndex / CUSTOMERS.length) * 100;
+  const dsrColor = dsr === null ? "text-slate-600" : dsr <= dsrLimit ? "text-emerald-700" : "text-rose-700";
+  const dsrBarColor = dsr === null ? "bg-slate-400" : dsr <= dsrLimit ? "bg-emerald-500" : "bg-rose-500";
+  const progress = (customerIndex / roundCustomers.length) * 100;
 
   const startInterview = () => {
     setPhase("interview");
-    setDialogue(
-      `Assalamu’alaikum, saya ${customer.name}. ${customer.job === "Wiraswasta" ? "Saya ingin mengembangkan usaha." : "Saya ingin mengajukan pembiayaan."} Boleh dibantu?`,
-    );
+    setDialogue(`Assalamu’alaikum, saya ${customer.name}. ${customer.statedPurpose} Mohon dibantu menganalisis pengajuan saya.`);
     setMood("nervous");
   };
 
-  const askQuestion = (question: Customer["questions"][number]) => {
+  const askQuestion = (question: (typeof questions)[number]) => {
     if (phase !== "interview" || actionPoints <= 0 || askedQuestions.includes(question.id)) return;
     setAskedQuestions((previous) => [...previous, question.id]);
     setRevealed((previous) => new Set(previous).add(question.reveals));
@@ -545,7 +263,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
 
   const submitDecision = (decision: Decision) => {
     if (phase !== "interview" || saving) return;
-    const result = evaluateDecision(customer, decision, offer, akad, purposeRevealed);
+    const result = evaluateDecision(customer, decision, offer, akad, purposeRevealed, selectedMitigation);
     setFeedback(result);
     setAward(null);
     setSaveError(null);
@@ -561,8 +279,8 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
     void persistEvaluation(result);
   };
 
-  const resetCustomer = (index: number) => {
-    const nextCustomer = CUSTOMERS[index];
+  const resetCustomer = (index: number, customers: Customer[] = roundCustomers) => {
+    const nextCustomer = customers[index];
     setCustomerIndex(index);
     setPhase("intro");
     setTab("berkas");
@@ -570,26 +288,27 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
     setAskedQuestions([]);
     setRevealed(new Set());
     setOffer({ amount: nextCustomer.requestedAmount, tenor: nextCustomer.requestedTenor });
-    setAkad(nextCustomer.requiredAkad);
+    setAkad(nextCustomer.requestedAkad);
+    setSelectedMitigation("");
     setMood("nervous");
     setFeedback(null);
     setAward(null);
     setSaveError(null);
-    setDialogue(
-      "Assalamu’alaikum. Saya ingin mengajukan pembiayaan dan berharap bisa dibantu.",
-    );
+    setDialogue(`Assalamu’alaikum, saya ${nextCustomer.name}. ${nextCustomer.statedPurpose} Mohon dibantu menganalisis pengajuan saya.`);
   };
 
   const restartSimulation = () => {
+    const nextRound = selectRandomCustomers();
+    setRoundCustomers(nextRound);
     setRoundScores([]);
     setRunXp(0);
     setStats(INITIAL_STATS);
-    resetCustomer(0);
+    resetCustomer(0, nextRound);
   };
 
   const continueAfterFeedback = () => {
     if (!award) return;
-    if (customerIndex + 1 >= CUSTOMERS.length) {
+    if (customerIndex + 1 >= roundCustomers.length) {
       setPhase("summary");
       return;
     }
@@ -603,19 +322,24 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">Identitas calon nasabah</p>
           <p className="mt-1 text-base font-extrabold text-slate-900">{customer.name}</p>
-          <p className="text-sm text-slate-600">No. KTP: 3273 •••• •••• 2408</p>
+          <p className="text-sm text-slate-600">Antrean #{customerIndex + 1} · {customer.age} tahun</p>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <InfoTile icon={<BriefcaseBusiness />} label="Pekerjaan" value={customer.job} />
-        <InfoTile icon={<Wallet />} label="Penghasilan bersih" value={`${money(customer.income)} / bln`} />
+        <InfoTile
+          icon={<Wallet />}
+          label="Penghasilan bersih"
+          value={customer.income === null ? "Tidak tetap / belum terverifikasi" : `${money(customer.income)} / bln`}
+        />
+        <InfoTile icon={<FileText />} label="Profil" value={customer.profile} wide />
         <InfoTile
           icon={<Banknote />}
           label="Tujuan pengajuan"
           value={purposeRevealed ? customer.truePurpose : customer.statedPurpose}
           wide
         />
-        <InfoTile icon={<Landmark />} label="Nilai agunan" value={money(customer.collateral)} />
+        <InfoTile icon={<Landmark />} label="Agunan" value={customer.collateralDescription} wide />
         <InfoTile
           icon={<TrendingUp />}
           label="Plafon diajukan"
@@ -666,13 +390,15 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
             ? "border-rose-200 bg-rose-50"
             : customer.kolektibilitas === 2
               ? "border-amber-200 bg-amber-50"
-              : "border-emerald-200 bg-emerald-50"
+              : customer.kolektibilitas === 0
+                ? "border-slate-200 bg-slate-50"
+                : "border-emerald-200 bg-emerald-50"
           }`}
       >
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Kolektibilitas SLIK OJK</p>
           <p className="mt-1 text-sm text-slate-700">
-            {customer.kolektibilitas === 1 ? "Lancar" : customer.kolektibilitas === 2 ? "Dalam perhatian khusus" : "Kredit bermasalah"}
+            {customer.kolektibilitas === 0 ? "Tidak dicantumkan" : customer.kolektibilitas === 1 ? "Lancar" : customer.kolektibilitas === 2 ? "Dalam perhatian khusus" : "Kredit bermasalah"}
           </p>
         </div>
         <span
@@ -680,10 +406,12 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
               ? "bg-rose-700 text-white"
               : customer.kolektibilitas === 2
                 ? "bg-amber-600 text-white"
-                : "bg-emerald-700 text-white"
+                : customer.kolektibilitas === 0
+                  ? "bg-slate-200 text-slate-700"
+                  : "bg-emerald-700 text-white"
             }`}
         >
-          Kol {customer.kolektibilitas}
+          {customer.kolektibilitas === 0 ? "—" : `Kol ${customer.kolektibilitas}`}
         </span>
       </div>
       <ol aria-label="Skala kolektibilitas Kol 1 sampai Kol 5" className="grid grid-cols-5 gap-1.5">
@@ -697,7 +425,9 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
               className={`rounded-lg border px-1 py-2 text-center ${isActive
                   ? customer.kolektibilitas >= 3
                     ? "border-rose-700 bg-rose-700 text-white"
-                    : "border-emerald-700 bg-emerald-700 text-white"
+                    : customer.kolektibilitas === 2
+                      ? "border-amber-600 bg-amber-600 text-white"
+                      : "border-emerald-700 bg-emerald-700 text-white"
                   : "border-slate-200 bg-white text-slate-600"
                 }`}
             >
@@ -715,19 +445,19 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
           </span>
         </div>
         <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
-          {customer.installments.map((item) => (
-            <div key={item.lender} className="flex items-center justify-between gap-3 p-3">
+          {customer.installments.length ? customer.installments.map((item) => (
+            <div key={`${item.lender}-${item.purpose}`} className="flex items-center justify-between gap-3 p-3">
               <div>
                 <p className="text-sm font-bold text-slate-900">{item.lender}</p>
                 <p className="text-xs text-slate-600">{item.purpose}</p>
               </div>
               <p className="shrink-0 text-sm font-bold text-slate-800">{money(item.monthly)}</p>
             </div>
-          ))}
+          )) : <p className="p-3 text-xs text-slate-500">Tidak ada cicilan bulanan yang dicatat.</p>}
         </div>
       </div>
       <p className="rounded-xl bg-slate-100 p-3 text-xs leading-relaxed text-slate-700">
-        Ketentuan simulasi: pengajuan dengan Kolektibilitas Kol 3–5 wajib ditolak, terlepas dari nilai agunan.
+        {customer.slikNote} Ketentuan: Kol 1 aman, Kol 2 perlu mitigasi, dan Kol 3–5 tidak layak.
       </p>
     </div>
   );
@@ -784,7 +514,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
           id="offer-tenor"
           type="range"
           min={12}
-          max={60}
+          max={240}
           step={6}
           value={offer.tenor}
           onChange={(event) => setOffer((previous) => ({ ...previous, tenor: Number(event.target.value) }))}
@@ -794,30 +524,47 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
         />
         <div className="mt-1 flex justify-between text-[11px] text-slate-600">
           <span>12 bulan</span>
-          <span>60 bulan</span>
+          <span>240 bulan</span>
         </div>
       </div>
 
-      {/* <div className={`rounded-2xl border p-4 ${dsr <= dsrLimit ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"}`}>
+      {customer.category === "yellow" && (
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-bold text-slate-800">Syarat mitigasi / counter-offer</span>
+          <select
+            value={selectedMitigation}
+            onChange={(event) => setSelectedMitigation(event.target.value)}
+            disabled={phase !== "interview"}
+            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100"
+          >
+            <option value="">Pilih mitigasi yang akan diajukan</option>
+            {customer.mitigationOptions.map((option) => (
+              <option key={option.id} value={option.id}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <div className={`rounded-2xl border p-4 ${dsr === null ? "border-slate-200 bg-slate-50" : dsr <= dsrLimit ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"}`}>
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Debt Service Ratio</p>
-            <p className={`mt-1 text-3xl font-black tabular-nums ${dsrColor}`}>{dsr.toFixed(1)}%</p>
+            <p className={`mt-1 text-3xl font-black tabular-nums ${dsrColor}`}>{dsr === null ? "—" : `${dsr.toFixed(1)}%`}</p>
           </div>
-          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dsr <= dsrLimit ? "bg-emerald-700 text-white" : "bg-rose-700 text-white"}`}>
-            {dsr <= dsrLimit ? "Dalam batas" : "Melebihi batas"} · {dsrLimit}%
+          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dsr === null ? "bg-slate-200 text-slate-700" : dsr <= dsrLimit ? "bg-emerald-700 text-white" : "bg-rose-700 text-white"}`}>
+            {dsr === null ? "Tidak dapat dihitung" : dsr <= dsrLimit ? "Dalam batas" : "Melebihi batas"} · {dsrLimit}%
           </span>
         </div>
         <div className="mt-3">
-          <ProgressBar value={dsr} color={dsrBarColor} trackColor="bg-slate-200" />
+          <ProgressBar value={dsr ?? 0} color={dsrBarColor} trackColor="bg-slate-200" />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-700">
           <p>Cicilan lama: <strong>{money(existingInstallments)}</strong></p>
           <p>Cicilan baru: <strong>{money(monthlyNewInstallment)}</strong></p>
-          <p>Penghasilan bersih: <strong>{money(customer.income)}</strong></p>
-          <p>DSR awal: <strong>{initialDsr.toFixed(1)}%</strong></p>
+          <p>Penghasilan bersih: <strong>{customer.income === null ? "Tidak terverifikasi" : money(customer.income)}</strong></p>
+          <p>DSR awal: <strong>{initialDsr === null ? "—" : `${initialDsr.toFixed(1)}%`}</strong></p>
         </div>
-      </div> */}
+      </div>
 
       <p className="text-[11px] leading-relaxed text-slate-600">
         Estimasi edukatif untuk simulasi, bukan penawaran produk bank. DSR = (cicilan lama + estimasi cicilan baru) ÷ penghasilan bersih.
@@ -851,7 +598,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
           </div>
         </div>
         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">
-          {customerIndex + 1} / {CUSTOMERS.length} nasabah
+          {customerIndex + 1} / {roundCustomers.length} nasabah
         </span>
         <button
           ref={workspaceCloseRef}
@@ -868,7 +615,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
         <WorkspaceTabButton icon={<ShieldCheck />} label="SLIK OJK" value="slik" active={tab === "slik"} onSelect={setTab} />
         <WorkspaceTabButton icon={<Calculator />} label="Hitung & putuskan" value="kalkulator" active={tab === "kalkulator"} onSelect={setTab} />
       </div>
-      <div id="workspace-tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5" role="tabpanel">
+      <div id="workspace-tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={0} className="no-scrollbar flex-1 overflow-y-auto p-4 sm:p-5" role="tabpanel">
         {tab === "berkas" ? renderBerkas() : tab === "slik" ? renderSlik() : renderCalculator()}
       </div>
       {phase !== "summary" && (
@@ -885,61 +632,56 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
   const renderFeedback = () => {
     if (!feedback) return null;
     return (
-      <div className="space-y-4">
-        <div className={`rounded-2xl border p-4 ${feedback.score >= 80 ? "border-emerald-300/30 bg-emerald-500/10" : "border-amber-300/30 bg-amber-500/10"}`}>
-          <div className="flex items-start gap-3">
+      <div className="space-y-2.5">
+        <div className={`rounded-2xl border p-2.5 sm:p-3 ${feedback.score >= 80 ? "border-emerald-300/30 bg-emerald-500/10" : "border-amber-300/30 bg-amber-500/10"}`}>
+          <div className="flex items-center gap-2.5">
             {feedback.score >= 80 ? (
-              <BadgeCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-300" aria-hidden="true" />
+              <BadgeCheck className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" />
             ) : (
-              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-amber-300" aria-hidden="true" />
+              <ShieldAlert className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-black uppercase tracking-wider text-purple-300">Evaluasi keputusan</p>
-              <h3 className="mt-1 text-lg font-black text-white">{feedback.title}</h3>
-              <p className="mt-1 text-sm font-semibold text-purple-100">
-                Pilihan: {decisionLabel[feedback.decision]} · Skor {feedback.score}/100
+              <p className="text-[10px] font-black uppercase tracking-wider text-purple-300">
+                Evaluasi keputusan · {decisionLabel[feedback.decision]} · Skor {feedback.score}/100
               </p>
+              <h3 className="text-sm font-black text-white sm:text-base">{feedback.title}</h3>
             </div>
-            <div className="rounded-xl border border-[#ffc94a]/25 bg-[#ffc94a]/10 px-3 py-2 text-center">
-              <p className="text-xl font-black text-[#ffc94a]">+{award?.xp ?? "—"}</p>
-              <p className="text-[10px] font-bold text-purple-200">XP tersimpan</p>
+            <div className="shrink-0 rounded-xl border border-[#ffc94a]/25 bg-[#ffc94a]/10 px-2.5 py-1.5 text-center">
+              <p className="text-sm font-black text-[#ffc94a] sm:text-base">+{award?.xp ?? "—"}</p>
+              <p className="text-[9px] font-bold text-purple-200">XP</p>
             </div>
           </div>
         </div>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {feedback.reasons.map((reason) => (
-            <p key={reason} className="flex gap-2 text-sm leading-relaxed text-purple-100">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" /> {reason}
+            <p key={reason} className="flex gap-2 text-xs leading-relaxed text-purple-100 sm:text-sm">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" /> {reason}
             </p>
           ))}
           {feedback.violations.map((violation) => (
-            <p key={violation} className="flex gap-2 rounded-xl border border-rose-300/30 bg-rose-500/10 p-3 text-sm font-semibold leading-relaxed text-rose-100">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {violation}
+            <p key={violation} className="flex gap-2 rounded-xl border border-rose-300/30 bg-rose-500/10 p-2 text-xs font-semibold leading-relaxed text-rose-100 sm:text-sm">
+              <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {violation}
             </p>
           ))}
         </div>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <MetricMini label="Profitabilitas" value={feedback.metrics.profit} />
           <MetricMini label="Kepatuhan" value={feedback.metrics.compliance} />
           <MetricMini label="Reputasi" value={feedback.metrics.reputation} />
         </div>
         {saving && (
-          <p role="status" className="rounded-xl bg-purple-900/70 p-3 text-sm font-semibold text-purple-100">
+          <p role="status" className="rounded-xl bg-purple-900/70 px-3 py-2 text-xs font-semibold text-purple-100">
             Menyimpan nilai dan XP simulasi…
           </p>
         )}
         {saveError && (
-          <div className="space-y-2 rounded-xl border border-rose-300/30 bg-rose-500/10 p-3">
-            <p role="alert" className="text-sm font-semibold text-rose-100">{saveError}</p>
-            <button type="button" onClick={() => void persistEvaluation(feedback)} className="min-h-11 rounded-lg bg-rose-700 px-4 text-sm font-bold text-white hover:bg-rose-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-300/30 bg-rose-500/10 p-2.5">
+            <p role="alert" className="text-xs font-semibold text-rose-100">{saveError}</p>
+            <button type="button" onClick={() => void persistEvaluation(feedback)} className="min-h-9 rounded-lg bg-rose-700 px-3 text-xs font-bold text-white hover:bg-rose-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700">
               Coba simpan lagi
             </button>
           </div>
         )}
-        <button type="button" onClick={continueAfterFeedback} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#f0b429] px-4 text-sm font-black text-[#251a3d] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-          {customerIndex + 1 === CUSTOMERS.length ? "Lihat hasil simulasi" : "Lanjut ke nasabah berikutnya"}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
       </div>
     );
   };
@@ -956,7 +698,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
           </div>
           <p className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-[#ffc94a]">Simulasi selesai</p>
           <h2 className="mt-1 text-2xl font-black text-white">Catatan Analis Pembiayaan</h2>
-          <p className="mt-2 text-sm text-purple-200">{moduleName} · {CUSTOMERS.length} nasabah ditangani</p>
+          <p className="mt-2 text-sm text-purple-200">{moduleName} · {roundCustomers.length} nasabah acak dari {CUSTOMER_BANK.length} skenario</p>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <SummaryTile label="Skor rata-rata" value={`${finalScore}`} suffix="/100" />
@@ -967,7 +709,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
         <div className="rounded-2xl border border-purple-400/20 bg-[#0f0a20] p-4">
           <h3 className="text-sm font-extrabold text-white">Hasil per nasabah</h3>
           <div className="mt-2 divide-y divide-purple-400/20">
-            {CUSTOMERS.map((item, index) => (
+            {roundCustomers.map((item, index) => (
               <div key={item.id} className="flex items-center justify-between py-2 text-sm">
                 <span className="font-semibold text-purple-100">{item.name}</span>
                 <span className="font-black text-[#ffc94a]">{roundScores[index] ?? 0}/100</span>
@@ -1003,9 +745,16 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
             <span className="hidden sm:inline">Peta kota</span>
           </Link>
           <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <Landmark className="h-4 w-4 text-[#ffc94a]" aria-hidden="true" />
+              <h1 className="truncate text-sm font-black sm:text-base [@media(max-height:540px)]:text-xs">AO Syariah · {moduleName}</h1>
+              <span className="hidden rounded-full border border-purple-300/25 bg-purple-500/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-purple-200 sm:inline">
+                Simulasi
+              </span>
+            </div>
             <div className="mt-1.5 flex items-center gap-2">
               <ProgressBar value={phase === "summary" ? 100 : progress} color="bg-[#ffc94a]" />
-              <span className="shrink-0 text-[11px] font-bold text-purple-200">{customerIndex + 1}/{CUSTOMERS.length}</span>
+              <span className="shrink-0 text-[11px] font-bold text-purple-200">{customerIndex + 1}/{roundCustomers.length}</span>
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -1050,37 +799,39 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
         </div>
       </header>
 
-      <div className={`flex min-h-0 w-full flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain p-2 sm:p-3 lg:p-4 [@media(max-height:540px)]:p-1 ${phase === "summary" ? "items-center justify-center" : ""}`}>
+      <div className={`no-scrollbar flex min-h-0 w-full flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain p-2 sm:p-3 lg:p-4 [@media(max-height:540px)]:p-1 ${phase === "summary" ? "items-center justify-center" : ""}`}>
         {phase === "summary" ? (
           renderSummary()
         ) : (
-          <section className="relative mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain rounded-[1.75rem] border border-purple-400/25 bg-[#100a21] shadow-[0_24px_70px_rgba(0,0,0,.5)]" aria-label="Panggung visual novel">
+          <section className="relative mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-purple-400/25 bg-[#100a21] shadow-[0_24px_70px_rgba(0,0,0,.5)]" aria-label="Panggung visual novel">
             <img src="/game/scene-1.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#100a21]/55 via-[#100a21]/15 to-[#0a0616]/90" aria-hidden="true" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(120,88,202,.13),transparent_60%)]" aria-hidden="true" />
 
-            <div className="relative z-10 flex shrink-0 items-start justify-between gap-3 p-3 sm:p-5 [@media(max-height:540px)]:gap-2 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
-              <div className="rounded-2xl border border-[#ffc94a]/35 bg-[#130c26]/80 px-3 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:rounded-xl [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#ffc94a]">Bank Syariah Amanah</p>
-                <p className="mt-0.5 text-xs font-bold text-purple-100 [@media(max-height:540px)]:hidden">Ruang konsultasi pembiayaan</p>
+            <div className="relative z-20 flex shrink-0 items-start justify-between gap-3 p-3 sm:p-5 [@media(max-height:540px)]:gap-2 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
+              <div className="flex flex-col gap-1.5">
+                <div className="rounded-2xl border border-[#ffc94a]/35 bg-[#130c26]/80 px-3 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:rounded-xl [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#ffc94a]">Bank Syariah Amanah</p>
+                  <p className="mt-0.5 text-xs font-bold text-purple-100 [@media(max-height:540px)]:hidden">Ruang konsultasi pembiayaan</p>
+                </div>
+                <div className="hidden rounded-xl border border-white/10 bg-[#120c25]/75 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md sm:block [@media(max-height:540px)]:!hidden">
+                  <p className="font-black text-white">{customer.name}</p>
+                  <p className="text-[11px] text-purple-200">{customer.job}</p>
+                </div>
               </div>
               <div className="rounded-xl border border-purple-300/20 bg-[#100a21]/80 px-3 py-2 text-right shadow-lg backdrop-blur-xl [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-300 [@media(max-height:540px)]:hidden">Kasus aktif</p>
-                <p className="text-xs font-black text-white [@media(max-height:540px)]:text-[10px]">{customerIndex + 1} dari {CUSTOMERS.length}</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-300 [@media(max-height:540px)]:hidden">Nasabah aktif</p>
+                <p className="text-xs font-black text-white [@media(max-height:540px)]:text-[10px]">Antrean #{customerIndex + 1} · {customerIndex + 1}/{roundCustomers.length}</p>
               </div>
             </div>
 
-            <div className="relative z-10 min-h-[180px] flex-1 sm:min-h-[230px] lg:min-h-0 [@media(max-height:540px)]:min-h-[100px] [@media(max-height:540px)]:max-h-[36dvh]">
+            {/* Panggung karakter independen — setengah badan, tetap proporsional dan tidak terdorong kotak dialog/evaluasi */}
+            <div className="pointer-events-none absolute inset-x-0 top-12 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-14 sm:bottom-[24dvh] [@media(max-height:540px)]:top-8 [@media(max-height:540px)]:bottom-[20dvh]">
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0a0616]/80 to-transparent" aria-hidden="true" />
-              <CharacterSprite
-                src={getExpressionSrc(clientCharacterId, portraitExpression[mood])}
-                portraitSrc={getExpressionPortraitSrc(clientCharacterId, portraitExpression[mood])}
-                name={customer.name}
-                alt={`${customer.name}, nasabah ${customer.job}`}
+              <AoCustomerSprite
+                customer={customer}
                 expression={portraitExpression[mood]}
-                position="left"
                 spotlight="active"
-                framing="half"
               />
               <CharacterSprite
                 src={getExpressionSrc("teacher_female", "normal")}
@@ -1092,13 +843,9 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                 spotlight="dim"
                 framing="half"
               />
-              <div className="absolute bottom-2 left-3 z-20 hidden rounded-xl border border-white/10 bg-[#120c25]/75 px-3 py-2 text-xs shadow-lg backdrop-blur-md sm:block lg:left-8">
-                <p className="font-black text-white">{customer.name}</p>
-                <p className="mt-0.5 text-purple-200">{customer.job}</p>
-              </div>
             </div>
 
-            <div className="relative z-20 shrink-0">
+            <div className="relative z-20 mt-auto shrink-0 w-full">
               <VnDialogCard
                 speaker={phase === "intro" ? customer.name : "Nasabah"}
                 speakerClassName="[@media(max-height:540px)]:text-[10px]"
@@ -1115,11 +862,20 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                     </span>
                   ) : undefined
                 }
-                stepCount={CUSTOMERS.length}
+                stepCount={roundCustomers.length}
                 activeStep={customerIndex}
                 maxWidthClass="max-w-5xl"
-                bodyClassName="max-h-[50dvh] overflow-y-auto text-purple-100 pr-2 sm:max-h-[45dvh] lg:max-h-[50dvh] [@media(max-height:540px)]:max-h-[30dvh]"
-              
+                bodyClassName={
+                  phase === "feedback"
+                    ? "max-h-[28dvh] overflow-y-auto text-purple-100 sm:max-h-[30dvh] [@media(max-height:540px)]:max-h-[26dvh]"
+                    : "max-h-[36dvh] overflow-y-auto text-purple-100 sm:max-h-[38dvh] [@media(max-height:540px)]:max-h-[28dvh]"
+                }
+                footerLeft={
+                  <span className="flex items-center gap-1.5 text-[10px] font-semibold text-purple-300">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#ffc94a]" aria-hidden="true" />
+                    Simulasi edukatif · bukan persetujuan pembiayaan nyata
+                  </span>
+                }
                 footerRight={
                   phase === "intro" ? (
                     <button
@@ -1138,6 +894,16 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                     >
                       <FileSearch className="h-4 w-4" aria-hidden="true" /> Buka workspace analis
                     </button>
+                  ) : phase === "feedback" ? (
+                    <button
+                      type="button"
+                      onClick={continueAfterFeedback}
+                      disabled={!award}
+                      className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#f0b429] px-4 text-xs font-black text-[#251a3d] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50 sm:text-sm"
+                    >
+                      {customerIndex + 1 === roundCustomers.length ? "Lihat hasil simulasi" : "Lanjut ke nasabah berikutnya"}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   ) : null
                 }
                 hintText={phase === "interview" ? "Pilih jawaban untuk menggali informasi nasabah" : undefined}
@@ -1150,13 +916,13 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
 
                 {phase === "intro" && (
                   <p className="mt-3 text-xs leading-relaxed text-purple-300">
-                    Dengarkan kebutuhan nasabah, lalu telaah berkas, riwayat SLIK, akad, dan kemampuan bayarnya sebelum mengambil keputusan.
+                    Enam nasabah datang dengan karakter berbeda dan skenario kasus yang diacak dari 30 studi kasus—selalu mencakup pengajuan yang layak disetujui, perlu counter-offer, dan harus ditolak. Telaah berkas, SLIK, akad, serta kemampuan bayar sebelum mengambil keputusan.
                   </p>
                 )}
 
                 {phase === "interview" && (
                   <div className="mt-3 grid gap-2 sm:grid-cols-2 [@media(max-height:540px)]:mt-2 [@media(max-height:540px)]:gap-1.5 [@media(min-width:768px)_and_(max-height:540px)]:grid-cols-4">
-                    {customer.questions.map((question, index) => {
+                    {questions.map((question, index) => {
                       const asked = askedQuestions.includes(question.id);
                       return (
                         <button
@@ -1173,7 +939,10 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                         </button>
                       );
                     })}
-                  
+                    <p className="flex items-center gap-1.5 text-[11px] text-purple-300 sm:col-span-2 [@media(max-height:540px)]:hidden">
+                      <CircleHelp className="h-3.5 w-3.5 shrink-0 text-[#ffc94a]" aria-hidden="true" />
+                      Kamu memiliki maksimal 3 Action Points. Buka workspace untuk melihat berkas dan mengambil keputusan.
+                    </p>
                   </div>
                 )}
 
@@ -1218,9 +987,9 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
 
       <PauseMenu
         open={isPaused}
-
+        chapterLabel="AO Syariah"
         missionLabel={moduleName}
-        progress={{ current: customerIndex + 1, total: CUSTOMERS.length }}
+        progress={{ current: customerIndex + 1, total: roundCustomers.length }}
         showLives={false}
         showCombo={false}
         keyboardHint="Esc untuk melanjutkan permainan"
@@ -1300,9 +1069,9 @@ function HeaderMetric({ label, value, color }: { label: string; value: number; c
 
 function MetricMini({ label, value }: { label: string; value: number }) {
   return (
-    <div className={`rounded-xl border p-3 ${value >= 0 ? "border-emerald-300/20 bg-emerald-500/10 text-emerald-100" : "border-rose-300/20 bg-rose-500/10 text-rose-100"}`}>
+    <div className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 ${value >= 0 ? "border-emerald-300/20 bg-emerald-500/10 text-emerald-100" : "border-rose-300/20 bg-rose-500/10 text-rose-100"}`}>
       <p className="truncate text-[10px] font-bold uppercase">{label}</p>
-      <p className="mt-0.5 text-lg font-black">{value > 0 ? `+${value}` : value}</p>
+      <p className="shrink-0 text-sm font-black tabular-nums">{value > 0 ? `+${value}` : value}</p>
     </div>
   );
 }

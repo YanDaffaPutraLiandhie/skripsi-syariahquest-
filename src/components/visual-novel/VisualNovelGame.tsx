@@ -959,26 +959,26 @@ export default function VisualNovelGame({
       </div>
 
       {/* ========================================================
-          2. PANGGUNG KARAKTER — diperbesar, menutupi lebih banyak area viewport
+          2. PANGGUNG KARAKTER INDEPENDEN — setengah badan, tidak terdorong kotak dialog/evaluasi
       ======================================================== */}
       <div
-        className={`pointer-events-none relative z-10 mx-auto -mb-10 min-h-0 w-full max-w-6xl flex-1 overflow-hidden sm:-mb-12 [@media(max-height:540px)]:-mb-6 ${flash === "wrong" ? "animate-hit" : ""}`}
+        className={`pointer-events-none absolute inset-x-0 top-14 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-16 sm:bottom-[24dvh] [@media(max-height:540px)]:top-10 [@media(max-height:540px)]:bottom-[20dvh] ${flash === "wrong" ? "animate-hit" : ""}`}
       >
-        {/* Karakter Tambahan — figuran latar (kelas, masjid, keramaian) — diperbesar */}
+        {/* Karakter Tambahan — figuran latar (kelas, masjid, keramaian) */}
         {showClient && extraChars.map((ec, idx) => {
           const ecSrc = AVATAR_MAP_EXTRA[ec.characterId] ?? "/game/student-1.png";
           const ecPos = EXTRA_POSITIONS[idx] ?? "left-[42%]";
           return (
             <div
               key={ec.characterId + idx}
-              className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[28%] flex-col items-center justify-end transition-all duration-500 sm:w-[24%] [@media(orientation:portrait)]:h-[78%] ${extraSpotClass}`}
+              className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[26%] flex-col items-center justify-end transition-all duration-500 sm:w-[22%] ${extraSpotClass}`}
               aria-hidden="true"
             >
-              <div className="relative flex h-full w-[150%] items-start justify-center overflow-hidden">
+              <div className="relative flex h-[min(38dvh,320px)] max-h-full w-[140%] items-start justify-center overflow-hidden sm:h-[min(44dvh,380px)] [@media(max-height:540px)]:h-[min(52dvh,200px)]">
                 <img
                   src={ecSrc}
                   alt={ec.name}
-                  className="h-[260%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[280%]"
+                  className="h-[195%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[205%]"
                   style={{ imageRendering: "auto" }}
                 />
               </div>
@@ -986,7 +986,7 @@ export default function VisualNovelGame({
           );
         })}
 
-        {/* Klien (kiri) — karakter sesuai arc modul — diperbesar via className */}
+        {/* Klien (kiri) — karakter sesuai arc modul */}
         {showClient && (
           <CharacterSprite
             src={clientAvatarSrc}
@@ -997,11 +997,11 @@ export default function VisualNovelGame({
             spotlight={clientSpotlight}
             expression={clientExpression}
             portraitSrc={getExpressionPortraitSrc(clientCharacterId, clientExpression)}
-            className="origin-bottom [@media(orientation:portrait)]:h-[78%]"
+            className="origin-bottom"
           />
         )}
 
-        {/* Mentor (kanan) — diperbesar via className */}
+        {/* Mentor (kanan) */}
         <CharacterSprite
           src={mentor?.avatar || DEFAULT_MENTOR.avatar}
           alt={mentor?.name || DEFAULT_MENTOR.name}
@@ -1011,14 +1011,14 @@ export default function VisualNovelGame({
           spotlight={mentorSpotlight}
           expression={mentorExpression}
           portraitSrc={getExpressionPortraitSrc(mentorCharacterId, mentorExpression)}
-          className="origin-bottom [@media(orientation:portrait)]:h-[78%]"
+          className="origin-bottom"
         />
       </div>
 
       {/* ========================================================
-          3. KOMPAK DIALOG BOX (Bottom HUD) - Responsive height
+          3. KOMPAK DIALOG BOX (Bottom HUD) - Tidak mendorong panggung karakter
       ======================================================== */}
-      <div className="relative z-20 shrink-0 w-full">
+      <div className="relative z-20 mt-auto shrink-0 w-full">
         {/* TAHAP 1: DIALOG INTRO PENGAJAR */}
         {dialogStage === "intro" && (
           <VnDialogCard
@@ -1066,7 +1066,7 @@ export default function VisualNovelGame({
               )
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
+            bodyClassName="max-h-[30dvh] overflow-y-auto [@media(max-height:540px)]:max-h-[28dvh]"
           >
             {introPhase === "mentor" ? (
               <>
@@ -1156,7 +1156,7 @@ export default function VisualNovelGame({
               </button>
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
+            bodyClassName="max-h-[30dvh] overflow-y-auto [@media(max-height:540px)]:max-h-[28dvh]"
           >
             <p className="min-h-[4.5rem] text-sm italic leading-relaxed text-purple-200/90 sm:min-h-[4rem] sm:text-base [@media(max-height:540px)]:min-h-[2.5rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
               {narDisplayed}
@@ -1178,7 +1178,7 @@ export default function VisualNovelGame({
             stepCount={soalList.length}
             activeStep={currentIndex}
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[55dvh] [@media(max-height:500px)]:max-h-[48dvh] lg:max-h-[38dvh] overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
+            bodyClassName="max-h-[40dvh] sm:max-h-[38dvh] [@media(max-height:540px)]:max-h-[34dvh] overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]"
             footerLeft={
               <div className="min-w-0 [@media(max-width:639px)]:w-full">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-amber-300/70">Pilih jawaban:</p>
@@ -1269,7 +1269,7 @@ export default function VisualNovelGame({
               )
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
+            bodyClassName="max-h-[30dvh] overflow-y-auto [@media(max-height:540px)]:max-h-[28dvh]"
           >
             <div className="flex flex-col gap-3">
               <p className="min-h-[3.5rem] text-sm font-semibold italic leading-relaxed text-white sm:text-base [@media(max-height:540px)]:min-h-[2.25rem] [@media(max-height:540px)]:text-xs [@media(max-height:540px)]:leading-snug">
@@ -1333,16 +1333,16 @@ export default function VisualNovelGame({
               </div>
             }
             maxWidthClass="max-w-5xl"
-            bodyClassName="max-h-[30dvh] [@media(max-height:500px)]:max-h-[27dvh] lg:max-h-[22dvh] overflow-hidden"
+            bodyClassName="max-h-[32dvh] overflow-y-auto [@media(max-height:540px)]:max-h-[28dvh]"
           >
-            <div className="flex flex-col items-center text-center gap-3">
-              <div className={`flex h-16 w-16 items-center justify-center rounded-full mx-auto ${
+            <div className="flex flex-col items-center text-center gap-2">
+              <div className={`flex h-12 w-12 items-center justify-center rounded-full mx-auto ${
                 isPassed ? "bg-emerald-500/20 text-emerald-400" : "bg-rose-500/20 text-rose-400"
               }`}>
                 {isPassed ? (
-                  <CheckCircle2 className="h-8 w-8" />
+                  <CheckCircle2 className="h-6 w-6" />
                 ) : (
-                  <XCircle className="h-8 w-8" />
+                  <XCircle className="h-6 w-6" />
                 )}
               </div>
               <p className={`text-lg font-black ${

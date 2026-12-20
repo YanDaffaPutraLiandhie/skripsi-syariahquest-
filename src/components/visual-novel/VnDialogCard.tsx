@@ -95,7 +95,7 @@ export default function VnDialogCard({
 
         {/* Isi dialog / pertanyaan */}
         <div
-          className={`px-3 pt-3 sm:px-5 sm:pt-3.5 [@media(max-height:540px)]:pt-2 ${hasFooter ? "" : "pb-3 sm:pb-4 [@media(max-height:540px)]:pb-2"} ${bodyClassName}`}
+          className={`no-scrollbar px-3 pt-3 sm:px-5 sm:pt-3.5 [@media(max-height:540px)]:pt-2 ${hasFooter ? "" : "pb-3 sm:pb-4 [@media(max-height:540px)]:pb-2"} ${bodyClassName}`}
         >
           {children}
         </div>
