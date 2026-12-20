@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* VN character framing:
- * - portrait: show the complete supplied character artwork
+ * - portrait: keep a proportional half-body framing
  * - landscape: intentionally crop to the upper/half-body presentation
  */
 @media (orientation: portrait) {
@@ -17,15 +17,23 @@
   }
 
   .vn-character-stage .vn-character-half-frame {
-    height: 64dvh !important;
+    height: 48dvh !important;
   }
 
   .vn-character-stage .vn-character-half-image {
-    height: 195% !important;
+    height: 185% !important;
   }
 
   .vn-character-stage .vn-extra-character .vn-character-half-frame {
-    height: 52dvh !important;
+    height: 42dvh !important;
+  }
+
+  .vn-module-character-stage {
+    bottom: 22dvh !important;
+  }
+
+  .vn-module-character-stage .vn-character-half-frame {
+    height: 48dvh !important;
   }
 }
 

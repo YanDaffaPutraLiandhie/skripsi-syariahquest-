@@ -962,7 +962,7 @@ export default function VisualNovelGame({
           2. PANGGUNG KARAKTER INDEPENDEN — setengah badan, tidak terdorong kotak dialog/evaluasi
       ======================================================== */}
       <div
-        className={`vn-character-stage pointer-events-none absolute inset-x-0 top-14 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-16 sm:bottom-[24dvh] [@media(max-height:540px)]:top-10 [@media(max-height:540px)]:bottom-[20dvh] ${flash === "wrong" ? "animate-hit" : ""}`}
+        className={`vn-character-stage vn-module-character-stage pointer-events-none absolute inset-x-0 top-14 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-16 sm:bottom-[24dvh] [@media(max-height:540px)]:top-10 [@media(max-height:540px)]:bottom-[20dvh] ${flash === "wrong" ? "animate-hit" : ""}`}
       >
         {/* Karakter Tambahan — figuran latar (kelas, masjid, keramaian) */}
         {showClient && extraChars.map((ec, idx) => {
