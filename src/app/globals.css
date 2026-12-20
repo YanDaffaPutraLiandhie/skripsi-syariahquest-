@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* VN character framing:
+ * - portrait: show the complete supplied character artwork
+ * - landscape: intentionally crop to the upper/half-body presentation
+ */
+@media (orientation: portrait) {
+  .vn-character-half-frame {
+    height: 100% !important;
+    max-height: 100%;
+    overflow: visible !important;
+  }
+
+  .vn-character-half-image {
+    height: 100% !important;
+    width: auto;
+    max-width: none;
+  }
+}
+
 :root {
   --primary: #50427E;
   --secondary: #C1BAD8;

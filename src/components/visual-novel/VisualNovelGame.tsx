@@ -974,11 +974,11 @@ export default function VisualNovelGame({
               className={`pointer-events-none absolute bottom-0 ${ecPos} z-0 flex h-full w-[26%] flex-col items-center justify-end transition-all duration-500 sm:w-[22%] ${extraSpotClass}`}
               aria-hidden="true"
             >
-              <div className="relative flex h-[min(38dvh,320px)] max-h-full w-[140%] items-start justify-center overflow-hidden sm:h-[min(44dvh,380px)] [@media(max-height:540px)]:h-[min(52dvh,200px)]">
+              <div className="vn-character-half-frame relative flex h-[min(38dvh,320px)] max-h-full w-[140%] items-start justify-center overflow-hidden sm:h-[min(44dvh,380px)] [@media(max-height:540px)]:h-[min(52dvh,200px)]">
                 <img
                   src={ecSrc}
                   alt={ec.name}
-                  className="h-[195%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[205%]"
+                  className="vn-character-half-image h-[195%] w-auto max-w-none drop-shadow-[0_4px_12px_rgba(10,5,25,0.50)] [@media(max-height:540px)]:h-[205%]"
                   style={{ imageRendering: "auto" }}
                 />
               </div>
