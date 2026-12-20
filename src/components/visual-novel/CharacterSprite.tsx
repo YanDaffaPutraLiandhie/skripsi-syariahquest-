@@ -44,7 +44,7 @@ export default function CharacterSprite({
     spotlight === "active"
       ? "z-20 opacity-100 scale-[1.04] sm:scale-[1.05]"
       : spotlight === "dim"
-        ? "z-10 opacity-60 scale-[0.94]"
+        ? "z-10 opacity-100 scale-[0.94]"
         : "z-10 opacity-100 scale-100";
 
   const spotlightFilterClasses =
