@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Body tidak valid." }, { status: 400 });
   }
 
-  const { email, password, name, role: requestedRole } = body;
+  const { email, password, name, role: requestedRole, mentorId, avatarUrl } = body;
 
   if (!email || !password || !name) {
     return NextResponse.json({ message: "Data registrasi tidak lengkap." }, { status: 400 });
@@ -50,6 +50,21 @@ export async function POST(request: NextRequest) {
   }
 
   const cfg = ROLE_CONFIG[role];
+  const allowedMentorAvatars =
+    role === "Mahasiswa" ? ["/game/npc-1.png", "/game/npc-2.png"] : [];
+  if (
+    role === "Mahasiswa" &&
+    (!avatarUrl ||
+      !allowedMentorAvatars.includes(avatarUrl) ||
+      (mentorId === "ustadz_rayhan" && avatarUrl !== "/game/npc-1.png") ||
+      (mentorId === "aisyah" && avatarUrl !== "/game/npc-2.png") ||
+      (mentorId !== "ustadz_rayhan" && mentorId !== "aisyah"))
+  ) {
+    return NextResponse.json(
+      { message: "Pilihan karakter wajib dipilih saat pendaftaran." },
+      { status: 400 }
+    );
+  }
 
   // 1. Akun Auth
   const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
@@ -67,9 +82,11 @@ export async function POST(request: NextRequest) {
   const authUserId = authData.user.id;
 
   // 2. Baris profil sesuai role
+  const roleInsert: Record<string, string> = { [cfg.nameCol]: name.trim() };
+  if (role === "Mahasiswa") roleInsert.avatar_url = avatarUrl;
   const { data: roleRow, error: roleError } = await supabaseAdmin
     .from(cfg.table)
-    .insert({ [cfg.nameCol]: name.trim() } as Record<string, string>)
+    .insert(roleInsert)
     .select(cfg.idCol)
     .single();
 

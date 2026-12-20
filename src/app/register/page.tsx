@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import Swal from 'sweetalert2'
+import CharacterSelectionModal from '@/components/visual-novel/CharacterSelectionModal'
+import type { MentorCharacter } from '@/constants/mentors'
 import '../login/login.css'
 
 export default function RegisterPage() {
@@ -18,9 +20,9 @@ export default function RegisterPage() {
     const [loading, setLoading] = useState(false)
     const [showPassword, setShowPassword] = useState(false)
     const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+    const [characterModalOpen, setCharacterModalOpen] = useState(false)
 
-    async function handleRegister(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault()
+    async function handleRegister(mentor?: MentorCharacter) {
         if (loading) return
 
         setError('')
@@ -41,6 +43,10 @@ export default function RegisterPage() {
             setError('Konfirmasi password tidak sama.')
             return
         }
+        if (!mentor) {
+            setCharacterModalOpen(true)
+            return
+        }
 
         setLoading(true)
 
@@ -53,20 +59,22 @@ export default function RegisterPage() {
                     password,
                     name: nama.trim(),
                     role: 'Mahasiswa',
+                    mentorId: mentor.id,
+                    avatarUrl: mentor.avatar,
                 }),
             })
             const result = await response.json()
 
             if (!response.ok) {
-                setError(result.message || 'Gagal membuat akun. Silakan coba lagi.')
                 setLoading(false)
-                return
+                throw new Error(result.message || 'Gagal membuat akun. Silakan coba lagi.')
             }
 
             setNama('')
             setEmail('')
             setPassword('')
             setConfirmPassword('')
+            setCharacterModalOpen(false)
 
             await Swal.fire({
                 icon: 'success',
@@ -78,9 +86,19 @@ export default function RegisterPage() {
             router.push('/login')
         } catch (registrationError) {
             console.error('REGISTER EXCEPTION:', registrationError)
-            setError('Terjadi kesalahan saat proses registrasi.')
+            setError(
+                registrationError instanceof Error
+                    ? registrationError.message
+                    : 'Terjadi kesalahan saat proses registrasi.',
+            )
             setLoading(false)
+            throw registrationError
         }
+    }
+
+    function handleRegisterFormSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault()
+        void handleRegister()
     }
 
     return (
@@ -96,7 +114,7 @@ export default function RegisterPage() {
 
                 <div className="login-form-side">
                     <h1 className="login-title">Daftar</h1>
-                    <form onSubmit={handleRegister} className="login-form">
+                    <form onSubmit={handleRegisterFormSubmit} className="login-form">
                         <div className="login-field">
                             <label htmlFor="nama">Nama Lengkap</label>
                             <input
@@ -189,6 +207,14 @@ export default function RegisterPage() {
                     </form>
                 </div>
             </div>
+            <CharacterSelectionModal
+                isOpen={characterModalOpen}
+                canDismiss={true}
+                onClose={() => setCharacterModalOpen(false)}
+                confirmLabel="Konfirmasi & Daftar"
+                isSubmitting={loading}
+                onSelect={(mentor) => handleRegister(mentor)}
+            />
         </main>
     )
 }

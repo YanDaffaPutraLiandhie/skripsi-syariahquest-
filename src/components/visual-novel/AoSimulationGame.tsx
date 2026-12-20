@@ -14,6 +14,11 @@ import {
   type Expression,
 } from "@/lib/game/characterRegistry";
 import {
+  getMentorCharacterId,
+  getSelectedMentor,
+  type MentorCharacter,
+} from "@/constants/mentors";
+import {
   CUSTOMER_BANK,
   INITIAL_CUSTOMER_ROUND,
   createCustomerQuestions,
@@ -100,6 +105,7 @@ function ProgressBar({
 }
 
 export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onExit }: Props) {
+  const [selectedMentor, setSelectedMentor] = useState<MentorCharacter>(getSelectedMentor);
   const [roundCustomers, setRoundCustomers] = useState<Customer[]>(INITIAL_CUSTOMER_ROUND);
   const [customerIndex, setCustomerIndex] = useState(0);
   const [phase, setPhase] = useState<"intro" | "interview" | "feedback" | "summary">("intro");
@@ -133,6 +139,11 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
   const saveLock = useRef(false);
   const audio = useGameAudio({ bgmSrc: "/sounds/bgm-arena.mp3" });
   const { playSfx } = audio;
+  const selectedCharacterId = getMentorCharacterId(selectedMentor.id);
+
+  useEffect(() => {
+    setSelectedMentor(getSelectedMentor());
+  }, []);
 
   const customer = roundCustomers[customerIndex];
   const questions = createCustomerQuestions(customer);
@@ -804,9 +815,9 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
           renderSummary()
         ) : (
           <section className="relative mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-purple-400/25 bg-[#100a21] shadow-[0_24px_70px_rgba(0,0,0,.5)]" aria-label="Panggung visual novel">
-            <img src="/game/scene-1.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#100a21]/55 via-[#100a21]/15 to-[#0a0616]/90" aria-hidden="true" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(120,88,202,.13),transparent_60%)]" aria-hidden="true" />
+            <img src="/game/scene-1.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-[50%_center] opacity-90 sm:object-[50%_35%]" />
+            <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#100a21]/35 via-[#100a21]/5 to-[#0a0616]/78" aria-hidden="true" />
+            <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(120,88,202,.13),transparent_60%)]" aria-hidden="true" />
 
             <div className="relative z-20 flex shrink-0 items-start justify-between gap-3 p-3 sm:p-5 [@media(max-height:540px)]:gap-2 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
               <div className="flex flex-col gap-1.5">
@@ -834,10 +845,10 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                 spotlight="active"
               />
               <CharacterSprite
-                src={getExpressionSrc("teacher_female", "normal")}
-                portraitSrc={getExpressionPortraitSrc("teacher_female", "normal")}
-                name="Aisyah"
-                alt="Aisyah, mentor analis pembiayaan"
+                src={getExpressionSrc(selectedCharacterId, "normal")}
+                portraitSrc={getExpressionPortraitSrc(selectedCharacterId, "normal")}
+                name={selectedMentor.name}
+                alt={`${selectedMentor.name}, mentor analis pembiayaan`}
                 expression="normal"
                 position="right"
                 spotlight="dim"

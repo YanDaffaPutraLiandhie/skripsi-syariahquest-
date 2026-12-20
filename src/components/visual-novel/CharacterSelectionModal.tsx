@@ -43,11 +43,15 @@ export default function CharacterSelectionModal({
   const handleConfirm = async () => {
     if (isSubmitting) return;
     const chosen = MENTORS.find((m) => m.id === selectedId) || DEFAULT_MENTOR;
-    saveSelectedMentor(chosen.id);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("syariah_mentor_chosen", "true");
+    try {
+      await onSelect(chosen);
+      saveSelectedMentor(chosen.id);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("syariah_mentor_chosen", "true");
+      }
+    } catch (error) {
+      console.error("Gagal menyimpan pilihan karakter:", error);
     }
-    await onSelect(chosen);
   };
 
       return createPortal(
