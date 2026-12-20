@@ -366,8 +366,8 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
       {purposeRevealed && (
         <div
           className={`flex gap-2 rounded-xl border p-3 text-xs font-semibold ${customer.purposeIsHalal
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : "border-rose-200 bg-rose-50 text-rose-900"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+            : "border-rose-200 bg-rose-50 text-rose-900"
             }`}
         >
           {customer.purposeIsHalal ? (
@@ -398,12 +398,12 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
     <div className="space-y-4">
       <div
         className={`flex items-center justify-between rounded-2xl border p-4 ${customer.kolektibilitas >= 3
-            ? "border-rose-200 bg-rose-50"
-            : customer.kolektibilitas === 2
-              ? "border-amber-200 bg-amber-50"
-              : customer.kolektibilitas === 0
-                ? "border-slate-200 bg-slate-50"
-                : "border-emerald-200 bg-emerald-50"
+          ? "border-rose-200 bg-rose-50"
+          : customer.kolektibilitas === 2
+            ? "border-amber-200 bg-amber-50"
+            : customer.kolektibilitas === 0
+              ? "border-slate-200 bg-slate-50"
+              : "border-emerald-200 bg-emerald-50"
           }`}
       >
         <div>
@@ -414,12 +414,12 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
         </div>
         <span
           className={`rounded-xl px-3 py-2 text-lg font-black ${customer.kolektibilitas >= 3
-              ? "bg-rose-700 text-white"
-              : customer.kolektibilitas === 2
-                ? "bg-amber-600 text-white"
-                : customer.kolektibilitas === 0
-                  ? "bg-slate-200 text-slate-700"
-                  : "bg-emerald-700 text-white"
+            ? "bg-rose-700 text-white"
+            : customer.kolektibilitas === 2
+              ? "bg-amber-600 text-white"
+              : customer.kolektibilitas === 0
+                ? "bg-slate-200 text-slate-700"
+                : "bg-emerald-700 text-white"
             }`}
         >
           {customer.kolektibilitas === 0 ? "—" : `Kol ${customer.kolektibilitas}`}
@@ -434,12 +434,12 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
               key={label}
               aria-current={isActive ? "step" : undefined}
               className={`rounded-lg border px-1 py-2 text-center ${isActive
-                  ? customer.kolektibilitas >= 3
-                    ? "border-rose-700 bg-rose-700 text-white"
-                    : customer.kolektibilitas === 2
-                      ? "border-amber-600 bg-amber-600 text-white"
-                      : "border-emerald-700 bg-emerald-700 text-white"
-                  : "border-slate-200 bg-white text-slate-600"
+                ? customer.kolektibilitas >= 3
+                  ? "border-rose-700 bg-rose-700 text-white"
+                  : customer.kolektibilitas === 2
+                    ? "border-amber-600 bg-amber-600 text-white"
+                    : "border-emerald-700 bg-emerald-700 text-white"
+                : "border-slate-200 bg-white text-slate-600"
                 }`}
             >
               <span className="block text-[10px] font-black">Kol {kol}</span>
@@ -555,31 +555,6 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
           </select>
         </label>
       )}
-
-      <div className={`rounded-2xl border p-4 ${dsr === null ? "border-slate-200 bg-slate-50" : dsr <= dsrLimit ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"}`}>
-        <div className="flex items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-700">Debt Service Ratio</p>
-            <p className={`mt-1 text-3xl font-black tabular-nums ${dsrColor}`}>{dsr === null ? "—" : `${dsr.toFixed(1)}%`}</p>
-          </div>
-          <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${dsr === null ? "bg-slate-200 text-slate-700" : dsr <= dsrLimit ? "bg-emerald-700 text-white" : "bg-rose-700 text-white"}`}>
-            {dsr === null ? "Tidak dapat dihitung" : dsr <= dsrLimit ? "Dalam batas" : "Melebihi batas"} · {dsrLimit}%
-          </span>
-        </div>
-        <div className="mt-3">
-          <ProgressBar value={dsr ?? 0} color={dsrBarColor} trackColor="bg-slate-200" />
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-700">
-          <p>Cicilan lama: <strong>{money(existingInstallments)}</strong></p>
-          <p>Cicilan baru: <strong>{money(monthlyNewInstallment)}</strong></p>
-          <p>Penghasilan bersih: <strong>{customer.income === null ? "Tidak terverifikasi" : money(customer.income)}</strong></p>
-          <p>DSR awal: <strong>{initialDsr === null ? "—" : `${initialDsr.toFixed(1)}%`}</strong></p>
-        </div>
-      </div>
-
-      <p className="text-[11px] leading-relaxed text-slate-600">
-        Estimasi edukatif untuk simulasi, bukan penawaran produk bank. DSR = (cicilan lama + estimasi cicilan baru) ÷ penghasilan bersih.
-      </p>
       {phase === "interview" && (
         <div className="grid gap-2 sm:grid-cols-3">
           <button type="button" onClick={() => submitDecision("approve")} className="flex min-h-12 items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-black text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 active:brightness-90 sm:gap-1.5 sm:text-sm bg-emerald-700">
@@ -881,7 +856,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                     ? "max-h-[28dvh] overflow-y-auto text-purple-100 sm:max-h-[30dvh] [@media(max-height:540px)]:max-h-[26dvh]"
                     : "max-h-[36dvh] overflow-y-auto text-purple-100 sm:max-h-[38dvh] [@media(max-height:540px)]:max-h-[28dvh]"
                 }
-               
+
                 footerRight={
                   phase === "intro" ? (
                     <button
