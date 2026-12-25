@@ -125,6 +125,7 @@ function GamePageContent() {
       key={`${profile.idMahasiswa ?? profile.authUserId}-${activeModul.id_modul}`}
       moduleName={activeModul.nama_modul}
       totalXp={profile.totalXp || 0}
+      mentorAvatarUrl={profile.avatarUrl}
       onSaveScore={async (score) => {
         if (!profile.idMahasiswa) {
           throw new Error("Profil mahasiswa diperlukan untuk menyimpan skor dan XP.");

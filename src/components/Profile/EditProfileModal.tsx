@@ -71,7 +71,7 @@ export default function EditProfileModal({ mahasiswaId, initialName, initialDesc
             <div className="min-w-0">
               <p className="text-sm font-black text-white">Foto Profil Karakter</p>
               <p className="mt-0.5 text-xs text-purple-300/80">
-                Foto profil otomatis mengikuti karakter pengajar yang kamu pilih saat login.
+                Foto profil otomatis mengikuti karakter pengajar yang kamu pilih saat pendaftaran (bersifat permanen).
               </p>
             </div>
           </div>

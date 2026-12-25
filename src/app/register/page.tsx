@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import Swal from 'sweetalert2'
 import CharacterSelectionModal from '@/components/visual-novel/CharacterSelectionModal'
-import type { MentorCharacter } from '@/constants/mentors'
+import { saveSelectedMentor, type MentorCharacter } from '@/constants/mentors'
 import '../login/login.css'
 
 export default function RegisterPage() {
@@ -68,6 +68,11 @@ export default function RegisterPage() {
             if (!response.ok) {
                 setLoading(false)
                 throw new Error(result.message || 'Gagal membuat akun. Silakan coba lagi.')
+            }
+
+            saveSelectedMentor(mentor.id)
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('syariah_mentor_chosen', 'true')
             }
 
             setNama('')

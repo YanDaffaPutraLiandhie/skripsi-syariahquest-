@@ -69,7 +69,7 @@ export default function CharacterSprite({
   return (
     <div
       className={`absolute bottom-0 ${posClasses[position]} h-full ${
-        isHalfBody ? "pt-2 sm:pt-3" : "max-h-[760px] max-w-[95%] sm:max-w-[60%]"
+        isHalfBody ? "pt-2 sm:pt-3 [@media(max-height:540px)]:pt-0" : "max-h-[760px] max-w-[95%] sm:max-w-[60%]"
       } pointer-events-none flex origin-bottom flex-col items-center justify-end transition-all duration-300 ${spotlightContainerClasses} ${className}`}
     >
       {/* Sorotan lembut di belakang karakter yang sedang berbicara */}

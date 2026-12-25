@@ -16,6 +16,7 @@ import { supabase } from '../../lib/supabase'
 import { logActivity } from '../../lib/logActivity'
 import { writeSessionActivityCookie } from '@/lib/sessionActivity'
 import {
+  DEFAULT_MENTOR,
   getMentorByAvatar,
   getMentorCharacterId,
   saveSelectedMentor,
@@ -426,19 +427,17 @@ function LoginContent() {
           '================================'
         )
 
-        const matchedMentor = getMentorByAvatar(existingAvatarUrl)
+        const activeMentor = getMentorByAvatar(existingAvatarUrl) ?? DEFAULT_MENTOR
 
-        // Pemilihan karakter dilakukan saat signup. Login hanya memuat preferensi
-        // yang sudah tersimpan dan tidak menampilkan pilihan karakter lagi.
-        if (matchedMentor) {
-          saveSelectedMentor(matchedMentor.id)
-          if (typeof window !== 'undefined') {
-            localStorage.setItem(
-              `sq_game_avatar_${data.user.id}`,
-              getMentorCharacterId(matchedMentor.id),
-            )
-            localStorage.setItem('syariah_mentor_chosen', 'true')
-          }
+        // Pemilihan karakter dilakukan satu kali saat pendaftaran.
+        // Login memuat karakter dari profil dan tidak meminta pemilihan ulang.
+        saveSelectedMentor(activeMentor.id)
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(
+            `sq_game_avatar_${data.user.id}`,
+            getMentorCharacterId(activeMentor.id),
+          )
+          localStorage.setItem('syariah_mentor_chosen', 'true')
         }
         try {
           await logActivity({

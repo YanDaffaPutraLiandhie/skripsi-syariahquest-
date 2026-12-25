@@ -84,38 +84,38 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 320_000_000, requestedTenor: 60, monthlyInstallment: 3_500_000,
     collateral: 400_000_000, collateralDescription: "Rumah yang dibeli, harga Rp400 juta.",
     kolektibilitas: 1, slikNote: "Kol 1. Rekening koran rapi dan selalu menyisakan tabungan.",
-    financialNote: "Gaji bersih Rp12 juta/bulan, tanpa cicilan lain. Cicilan baru Rp3,5 juta/bulan.",
+    financialNote: "Penghasilan bersih Rp12 juta/bulan, tanpa cicilan lain. Cicilan baru Rp3,5 juta/bulan.",
     riskNote: "Penghasilan stabil, tujuan halal dan jelas; tidak ada kendala yang diketahui.",
-    analysis: "DSR 29,2%, pekerjaan stabil, tujuan halal dan underlying asset jelas.",
+    analysis: "DSR 29,2%, penghasilan stabil, tujuan halal dan underlying asset jelas.",
     installments: [], mitigationOptions: noMitigation,
   },
   {
     id: "sinta-dokter-praktik", caseNumber: 2, name: "dr. Sinta", age: 29, gender: "female", category: "green",
     job: "Dokter umum RS swasta", income: 15_000_000, profile: "Dokter umum dengan SIP aktif.",
-    statedPurpose: "Membuka praktik mandiri.", truePurpose: "Membeli alat kesehatan senilai Rp150 juta untuk praktik.",
-    purposeDetail: "Pembelian alat kesehatan dengan invoice. Pilihan akad Ijarah Multijasa atau Murabahah.",
+    statedPurpose: "Membeli peralatan usaha pendukung senilai Rp150 juta.", truePurpose: "Membeli peralatan kerja/usaha pendukung senilai Rp150 juta dengan invoice resmi.",
+    purposeDetail: "Pembelian peralatan produktif dengan invoice resmi supplier. Pilihan akad Ijarah Multijasa atau Murabahah.",
     purposeIsHalal: true, requestedAkad: "Ijarah Multijasa", acceptableAkads: ["Ijarah Multijasa", "Murabahah"],
     requestedAmount: 150_000_000, requestedTenor: 60, monthlyInstallment: 3_000_000,
-    collateral: 150_000_000, collateralDescription: "Alat kesehatan yang dibiayai.",
-    kolektibilitas: 1, slikNote: "Kol 1. Izin praktik (SIP) lengkap dan aktif.",
+    collateral: 150_000_000, collateralDescription: "Peralatan usaha yang dibiayai.",
+    kolektibilitas: 1, slikNote: "Kol 1. Legalitas usaha dan dokumen pendukung lengkap dan aktif.",
     financialNote: "Pendapatan tetap Rp15 juta/bulan. Cicilan mobil Rp2 juta dan cicilan baru Rp3 juta/bulan.",
-    riskNote: "Profesi prospektif; underlying asset alat kesehatan jelas.",
-    analysis: "Total DSR 33,3%, di bawah batas 40%; SIP aktif dan tujuan terverifikasi.",
+    riskNote: "Sumber pendapatan stabil; underlying asset peralatan produktif jelas.",
+    analysis: "Total DSR 33,3%, di bawah batas 40%; legalitas lengkap dan tujuan terverifikasi.",
     installments: [{ lender: "Perusahaan pembiayaan", purpose: "Cicilan mobil", monthly: 2_000_000 }],
     mitigationOptions: noMitigation,
   },
   {
     id: "aminah-warung", caseNumber: 3, name: "Ibu Aminah", age: 45, gender: "female", category: "green",
     job: "Pemilik toko sembako", income: 7_000_000, profile: "Usaha warung kelontong telah berjalan 5 tahun.",
-    statedPurpose: "Menambah stok warung.", truePurpose: "Membeli stok beras, minyak, dan gula senilai Rp50 juta.",
-    purposeDetail: "Modal kerja Murabahah untuk stok barang halal di toko dekat perumahan.",
+    statedPurpose: "Menambah stok usaha keluarga.", truePurpose: "Membeli stok bahan pokok (beras, minyak, dan gula) senilai Rp50 juta untuk unit usaha keluarga.",
+    purposeDetail: "Modal kerja Murabahah untuk stok barang halal pada unit usaha di lingkungan perumahan.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 50_000_000, requestedTenor: 24, monthlyInstallment: 2_000_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
-    kolektibilitas: 1, slikNote: "Kol 1. Pembukuan manual rapi.",
-    financialNote: "Omzet Rp30 juta/bulan, laba bersih Rp7 juta. Cicilan baru Rp2 juta/bulan.",
-    riskNote: "Usaha established selama 5 tahun; lokasi toko strategis dan stok barang halal.",
-    analysis: "DSR 28,6%; usaha teruji, pembukuan rapi, dan tujuan pembiayaan jelas.",
+    kolektibilitas: 1, slikNote: "Kol 1. Pembukuan arus kas rapi.",
+    financialNote: "Penghasilan bersih usaha/pribadi Rp7 juta/bulan (omzet unit usaha Rp30 juta/bulan). Cicilan baru Rp2 juta/bulan.",
+    riskNote: "Unit usaha telah berjalan 5 tahun di lokasi strategis dan barang dagangan halal.",
+    analysis: "DSR 28,6%; rekam jejak usaha teruji, pembukuan rapi, dan tujuan pembiayaan jelas.",
     installments: [], mitigationOptions: noMitigation,
   },
   {
@@ -127,7 +127,7 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 60_000_000, requestedTenor: 36, monthlyInstallment: 2_200_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 1, slikNote: "Kol 1. Tidak memiliki utang.",
-    financialNote: "Gaji dan tunjangan sertifikasi Rp9 juta/bulan. Cicilan baru Rp2,2 juta/bulan.",
+    financialNote: "Pendapatan bersih tetap Rp9 juta/bulan. Cicilan baru Rp2,2 juta/bulan.",
     riskNote: "RAB jelas dan akad sesuai untuk pembelian material, bukan pembayaran jasa.",
     analysis: "DSR 24,4%; tidak ada utang dan tujuan material renovasi memenuhi akad Murabahah.",
     installments: [], mitigationOptions: noMitigation,
@@ -135,29 +135,29 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "rina-katering", caseNumber: 5, name: "Rina", age: 34, gender: "female", category: "green",
     job: "Pengusaha katering sehat", income: 18_000_000, profile: "Usaha katering diet bersertifikat halal.",
-    statedPurpose: "Memenuhi kontrak katering korporat.", truePurpose: "Modal kerja Musyarakah untuk kontrak katering satu tahun senilai Rp200 juta.",
-    purposeDetail: "Kontrak/SPK resmi dari perusahaan klien untuk katering sehat bersertifikat halal.",
+    statedPurpose: "Memenuhi kontrak pengadaan korporat.", truePurpose: "Modal kerja Musyarakah untuk kontrak pengadaan klien korporat satu tahun senilai Rp200 juta.",
+    purposeDetail: "Kontrak/SPK resmi dari perusahaan klien untuk layanan pengadaan konsumsi halal.",
     purposeIsHalal: true, requestedAkad: "Musyarakah", acceptableAkads: ["Musyarakah"],
     requestedAmount: 200_000_000, requestedTenor: 60, monthlyInstallment: 3_000_000,
     collateral: null, collateralDescription: "Tidak disebutkan; ada kontrak kerja sama resmi.",
     kolektibilitas: 1, slikNote: "Kol 1. Arus kas enam bulan terakhir sangat sehat.",
-    financialNote: "Laba bersih rata-rata Rp18 juta/bulan dan tidak ada cicilan yang disebutkan.",
-    riskNote: "Underlying kontrak jelas, usaha halal, dan rekam jejak baik.",
-    analysis: "Layak disetujui berdasarkan arus kas, SPK resmi, dan usaha halal.",
+    financialNote: "Penghasilan bersih rata-rata Rp18 juta/bulan dan tidak ada cicilan yang disebutkan.",
+    riskNote: "Underlying kontrak jelas, aktivitas halal, dan rekam jejak baik.",
+    analysis: "Layak disetujui berdasarkan arus kas, SPK resmi, dan aktivitas usaha halal.",
     installments: [], mitigationOptions: noMitigation,
   },
   {
     id: "maju-logistik", caseNumber: 6, name: "Perwakilan CV Maju Logistik", age: 42, gender: "male", category: "green",
     job: "Pengelola perusahaan logistik", income: 25_000_000, profile: "CV Maju Logistik telah beroperasi selama 4 tahun.",
-    statedPurpose: "Membeli mobil box untuk operasional.", truePurpose: "Membeli satu mobil box Rp220 juta sebagai aset produktif kurir logistik.",
+    statedPurpose: "Membeli mobil box untuk operasional distribusi.", truePurpose: "Membeli satu mobil box Rp220 juta sebagai aset produktif armada distribusi keluarga/mitra.",
     purposeDetail: "Pembelian kendaraan operasional melalui akad IMBT.",
     purposeIsHalal: true, requestedAkad: "IMBT", acceptableAkads: ["IMBT"],
     requestedAmount: 220_000_000, requestedTenor: 48, monthlyInstallment: 5_000_000,
-    collateral: 220_000_000, collateralDescription: "BPKB mobil yang dibiayai dan giral perusahaan.",
+    collateral: 220_000_000, collateralDescription: "BPKB mobil yang dibiayai dan agunan rekening.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Laba bersih Rp25 juta/bulan. Cicilan lama Rp3 juta dan cicilan baru Rp5 juta/bulan.",
-    riskNote: "Kendaraan merupakan aset produktif yang mendukung operasi usaha.",
-    analysis: "Total DSR 32%; usaha berjalan 4 tahun dan aset menghasilkan pendapatan.",
+    financialNote: "Pendapatan bersih Rp25 juta/bulan. Cicilan lama Rp3 juta dan cicilan baru Rp5 juta/bulan.",
+    riskNote: "Kendaraan merupakan aset produktif yang mendukung operasi unit distribusi.",
+    analysis: "Total DSR 32%; unit operasional berjalan 4 tahun dan aset menghasilkan pendapatan.",
     installments: [{ lender: "Pembiayaan usaha", purpose: "Cicilan lama", monthly: 3_000_000 }],
     mitigationOptions: noMitigation,
   },
@@ -170,7 +170,7 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 45_000_000, requestedTenor: 24, monthlyInstallment: 1_800_000,
     collateral: null, collateralDescription: "Invoice universitas sebagai bukti tujuan.",
     kolektibilitas: 1, slikNote: "Kol 1. Tidak memiliki utang.",
-    financialNote: "Gaji Rp7,5 juta/bulan dan cicilan baru Rp1,8 juta/bulan.",
+    financialNote: "Penghasilan Rp7,5 juta/bulan dan cicilan baru Rp1,8 juta/bulan.",
     riskNote: "Tagihan universitas valid; tujuan pendidikan jelas.",
     analysis: "DSR 24%; penghasilan stabil dan bukti tagihan resmi tersedia.",
     installments: [], mitigationOptions: noMitigation,
@@ -178,15 +178,15 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "dimas-traktor", caseNumber: 8, name: "Dimas", age: 31, gender: "male", category: "green",
     job: "Ketua kelompok tani padi", income: 8_000_000, profile: "Petani milenial dengan lahan milik sendiri seluas 3 hektare.",
-    statedPurpose: "Membeli traktor tangan.", truePurpose: "Murabahah traktor tangan untuk lahan pertanian milik sendiri.",
+    statedPurpose: "Membeli traktor tangan untuk lahan keluarga.", truePurpose: "Murabahah traktor tangan untuk pengelolaan lahan pertanian milik keluarga.",
     purposeDetail: "Harga traktor Rp40 juta; pembayaran dapat mengikuti siklus panen.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 40_000_000, requestedTenor: 24, monthlyInstallment: 1_500_000,
-    collateral: null, collateralDescription: "Lahan pertanian milik sendiri seluas 3 hektare.",
-    kolektibilitas: 1, slikNote: "Kol 1. Rekomendasi baik dari penyuluh pertanian.",
-    financialNote: "Pendapatan panen rata-rata setara Rp8 juta/bulan. Cicilan Rp1,5 juta/bulan.",
-    riskNote: "Jadwal pembayaran harus menyesuaikan siklus panen/musiman.",
-    analysis: "DSR 18,8%; usaha dan lahan jelas, dengan jadwal pembayaran yang sesuai musim panen.",
+    collateral: null, collateralDescription: "Sertifikat lahan pertanian milik keluarga seluas 3 hektare.",
+    kolektibilitas: 1, slikNote: "Kol 1. Dokumen dukungan program kemitraan pertanian sangat baik.",
+    financialNote: "Pendapatan bersih rata-rata setara Rp8 juta/bulan. Cicilan Rp1,5 juta/bulan.",
+    riskNote: "Jadwal pembayaran dapat menyesuaikan siklus musiman atau bulanan.",
+    analysis: "DSR 18,8%; aset produktif dan kepemilikan lahan jelas, dengan jadwal pembayaran sesuai arus kas.",
     installments: [], mitigationOptions: noMitigation,
   },
   {
@@ -198,24 +198,24 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 25_000_000, requestedTenor: 24, monthlyInstallment: 1_200_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Gaji Rp14 juta/bulan, cicilan KPR Rp3 juta dan cicilan haji Rp1,2 juta/bulan.",
-    riskNote: "Tenor harus lunas sebelum masa pensiun; masa kerja tersisa 8 tahun.",
-    analysis: "Total DSR 30%; tenor selesai sebelum pensiun.",
+    financialNote: "Penghasilan Rp14 juta/bulan, cicilan KPR Rp3 juta dan cicilan haji Rp1,2 juta/bulan.",
+    riskNote: "Tenor 24 bulan selesai jauh sebelum batas usia pensiun.",
+    analysis: "Total DSR 30%; tenor selesai dalam masa produktif.",
     installments: [{ lender: "Bank", purpose: "Cicilan KPR", monthly: 3_000_000 }],
     mitigationOptions: noMitigation,
   },
   {
     id: "maya-klinik-gigi", caseNumber: 10, name: "drg. Maya", age: 30, gender: "female", category: "green",
     job: "Dokter gigi", income: 16_000_000, profile: "Telah praktik di dua klinik besar selama 4 tahun.",
-    statedPurpose: "Membuka klinik gigi sendiri.", truePurpose: "Murabahah dental unit/kursi periksa gigi senilai Rp120 juta.",
-    purposeDetail: "Membeli dental unit untuk klinik baru; ruko telah disewa untuk dua tahun.",
+    statedPurpose: "Membeli perangkat layanan klinik mitra Rp120 juta.", truePurpose: "Murabahah peralatan kerja/unit layanan klinik mitra senilai Rp120 juta.",
+    purposeDetail: "Membeli peralatan layanan baru; tempat usaha/ruko telah disewa untuk dua tahun.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 120_000_000, requestedTenor: 36, monthlyInstallment: 3_800_000,
-    collateral: 120_000_000, collateralDescription: "Dental unit dengan nilai jual kembali.",
-    kolektibilitas: 1, slikNote: "Kol 1. Telah menyewa ruko dua tahun ke depan.",
+    collateral: 120_000_000, collateralDescription: "Peralatan usaha dengan nilai jual kembali.",
+    kolektibilitas: 1, slikNote: "Kol 1. Kontrak sewa tempat dua tahun ke depan tersedia.",
     financialNote: "Penghasilan Rp16 juta/bulan, tanpa utang. Cicilan baru Rp3,8 juta/bulan.",
-    riskNote: "Pengalaman praktik 4 tahun dan aset memiliki nilai jual kembali yang baik.",
-    analysis: "DSR 23,8%; tujuan usaha produktif dan fasilitas praktik telah disiapkan.",
+    riskNote: "Rekam jejak stabil 4 tahun dan aset memiliki nilai jual kembali yang baik.",
+    analysis: "DSR 23,8%; tujuan investasi aset produktif dan fasilitas usaha telah disiapkan.",
     installments: [], mitigationOptions: noMitigation,
   },
   {
@@ -227,7 +227,7 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 300_000_000, requestedTenor: 36, monthlyInstallment: 7_500_000,
     collateral: 300_000_000, collateralDescription: "Mobil yang dibiayai.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Gaji Rp20 juta/bulan. Cicilan KPR Rp6 juta dan cicilan mobil baru Rp7,5 juta/bulan.",
+    financialNote: "Penghasilan Rp20 juta/bulan. Cicilan KPR Rp6 juta dan cicilan mobil baru Rp7,5 juta/bulan.",
     riskNote: "Total cicilan awal Rp13,5 juta atau DSR 67,5%. Untuk batas DSR 40%, angsuran baru maksimal Rp2 juta/bulan.",
     analysis: "Harus direstrukturisasi sampai DSR maksimal 40%; tenor 5 tahun saja belum cukup tanpa menurunkan angsuran/plafon.",
     installments: [{ lender: "Bank", purpose: "Cicilan KPR", monthly: 6_000_000 }],
@@ -240,13 +240,13 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "sari-kol2", caseNumber: 12, name: "Sari", age: 33, gender: "female", category: "yellow",
     job: "Apoteker", income: 11_000_000, profile: "Apoteker yang mengajukan modal untuk membuka apotek.",
-    statedPurpose: "Membuka apotek dengan modal Rp100 juta.", truePurpose: "Membuka apotek dengan pembiayaan Murabahah.",
-    purposeDetail: "Modal pembukaan apotek sebesar Rp100 juta.",
+    statedPurpose: "Membuka gerai usaha kemitraan halal dengan modal Rp100 juta.", truePurpose: "Membuka gerai usaha kemitraan halal dengan pembiayaan Murabahah.",
+    purposeDetail: "Modal pengadaan perlengkapan dan stok awal gerai kemitraan halal sebesar Rp100 juta.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 100_000_000, requestedTenor: 48, monthlyInstallment: 2_500_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 2, slikNote: "Kol 2 karena telat 15 hari pada kartu kredit empat bulan lalu; status saat ini sudah lunas.",
-    financialNote: "Gaji Rp11 juta/bulan dan cicilan baru Rp2,5 juta/bulan.",
+    financialNote: "Penghasilan Rp11 juta/bulan dan cicilan baru Rp2,5 juta/bulan.",
     riskNote: "Keterlambatan bersifat insidental dan sudah diselesaikan; perlu Surat Keterangan Lunas (SKL) dari penerbit kartu.",
     analysis: "Jangan otomatis menolak Kol 2; terima bersyarat setelah SKL kartu kredit diverifikasi.",
     installments: [], mitigationOptions: [
@@ -257,14 +257,14 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "reza-usaha-baru", caseNumber: 13, name: "Reza", age: 27, gender: "male", category: "yellow",
     job: "Pemilik coffee shop", income: 15_000_000, profile: "Coffee shop baru berjalan 8 bulan; pernah rugi enam bulan lalu.",
-    statedPurpose: "Ekspansi cabang kedua sebesar Rp150 juta.", truePurpose: "Ekspansi usaha coffee shop yang belum memiliki rekam jejak dua tahun.",
-    purposeDetail: "Pengajuan Mudharabah untuk membuka cabang kedua coffee shop.",
+    statedPurpose: "Ekspansi cabang kedua usaha rintisan sebesar Rp150 juta.", truePurpose: "Ekspansi usaha sampingan yang belum memiliki rekam jejak dua tahun.",
+    purposeDetail: "Pengajuan Mudharabah untuk membuka cabang kedua usaha sampingan.",
     purposeIsHalal: true, requestedAkad: "Mudharabah", acceptableAkads: ["Mudharabah"],
     requestedAmount: 150_000_000, requestedTenor: 48, monthlyInstallment: 4_500_000,
     collateral: null, collateralDescription: "Agunan tambahan belum disediakan.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Laba bersih bulan ini Rp15 juta, tetapi usaha baru berjalan 8 bulan dan pernah merugi.",
-    riskNote: "Usaha belum memenuhi rekam jejak dua tahun; risiko usaha baru dapat dimitigasi dengan plafon kecil dan agunan tambahan.",
+    financialNote: "Pendapatan bersih bulan ini Rp15 juta, tetapi unit usaha sampingan baru berjalan 8 bulan dan pernah merugi.",
+    riskNote: "Unit usaha baru belum memenuhi rekam jejak dua tahun; risiko usaha baru dapat dimitigasi dengan plafon kecil dan agunan tambahan.",
     analysis: "Counter-offer berupa plafon maksimal Rp50 juta untuk renovasi kecil serta agunan tambahan.",
     installments: [], mitigationOptions: [
       { id: "small-loan-collateral", label: "Turunkan plafon menjadi maksimal Rp50 juta dan minta agunan tambahan", correct: true, maxAmount: 50_000_000 },
@@ -274,14 +274,14 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "tono-akad", caseNumber: 14, name: "Pak Tono", age: 42, gender: "male", category: "yellow",
     job: "Kontraktor", income: 30_000_000, profile: "Kontraktor dengan laba bersih sekitar Rp30 juta/bulan.",
-    statedPurpose: "Pembiayaan proyek konstruksi.", truePurpose: "Membayar gaji tukang dan biaya operasional proyek.",
+    statedPurpose: "Pembiayaan proyek pekerjaan mitra.", truePurpose: "Membayar upah pekerja dan biaya operasional proyek mitra.",
     purposeDetail: "Dana bukan untuk membeli barang; digunakan untuk upah pekerja dan operasional proyek.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Musyarakah", "Ijarah Multijasa"],
     requestedAmount: 300_000_000, requestedTenor: 48, monthlyInstallment: 7_500_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 1, slikNote: "Kol 1. DSR awal dinyatakan aman (25%).",
-    financialNote: "Laba bersih Rp30 juta/bulan; DSR awal 25%.",
-    riskNote: "Murabahah harus memiliki barang yang diperjualbelikan; tidak sesuai untuk gaji/jasa proyek.",
+    financialNote: "Pendapatan bersih Rp30 juta/bulan; DSR awal 25%.",
+    riskNote: "Murabahah harus memiliki barang yang diperjualbelikan; tidak sesuai untuk upah/jasa proyek.",
     analysis: "Ubah akad menjadi Musyarakah untuk kerja sama proyek atau Ijarah Multijasa; jangan cairkan dengan Murabahah.",
     installments: [], mitigationOptions: [
       { id: "change-contract", label: "Ganti akad menjadi Musyarakah atau Ijarah Multijasa", correct: true },
@@ -291,15 +291,15 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "bambang-pensiun", caseNumber: 15, name: "Pak Bambang", age: 54, gender: "male", category: "yellow",
     job: "Karyawan swasta", income: 15_000_000, profile: "Karyawan swasta dengan usia pensiun 56 tahun.",
-    statedPurpose: "Membeli tanah kavling Rp180 juta dengan tenor 5 tahun.", truePurpose: "Pembelian tanah yang tenor awalnya melewati usia pensiun.",
-    purposeDetail: "Murabahah tanah kavling; tenor yang diajukan 5 tahun.",
+    statedPurpose: "Membeli tanah kavling Rp180 juta dengan tenor 5 tahun.", truePurpose: "Pembelian tanah kavling yang tenor awalnya melewati batas masa kerja aktif sumber pembayaran utama.",
+    purposeDetail: "Murabahah tanah kavling; tenor yang diajukan 5 tahun, padahal masa kontrak sumber pembayaran utama berakhir 2 tahun lagi.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 180_000_000, requestedTenor: 60, monthlyInstallment: 3_500_000,
-    collateral: 180_000_000, collateralDescription: "Tanah kavling yang dibeli.",
+    collateral: 180_000_000, collateralDescription: "Tanah kavling yang dibiayai.",
     kolektibilitas: 1, slikNote: "Kol 1. Tidak memiliki utang.",
-    financialNote: "Gaji Rp15 juta/bulan; tidak ada cicilan lain. Usia pensiun 56 tahun.",
-    riskNote: "Dengan tenor lima tahun, nasabah akan pensiun saat pembiayaan baru berjalan dua tahun.",
-    analysis: "Maksimalkan tenor 2 tahun agar lunas sebelum pensiun atau gunakan joint income dengan istri usia 45 tahun.",
+    financialNote: "Penghasilan Rp15 juta/bulan; tidak ada cicilan lain. Batas masa aktif sumber pendapatan utama tersisa 2 tahun sebelum pensiun/masa akhir kontrak.",
+    riskNote: "Dengan tenor lima tahun, masa kerja utama akan berakhir/pensiun saat pembiayaan baru berjalan dua tahun.",
+    analysis: "Maksimalkan tenor 2 tahun agar lunas sebelum masa pensiun atau gunakan joint income dengan pasangan.",
     installments: [], mitigationOptions: [
       { id: "short-tenor", label: "Batasi tenor maksimal 24 bulan agar lunas sebelum pensiun", correct: true, maxTenor: 24 },
       { id: "joint-income", label: "Verifikasi dan gunakan joint income dengan istri usia 45 tahun", correct: true },
@@ -309,15 +309,15 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "ningsih-tunai", caseNumber: 16, name: "Ibu Ningsih", age: 40, gender: "female", category: "yellow",
     job: "Pedagang ayam potong", income: 12_000_000, profile: "Pedagang pasar yang mengelola penghasilan secara tunai.",
-    statedPurpose: "Membeli mobil pick-up Rp130 juta.", truePurpose: "Membeli pick-up untuk kegiatan usaha ayam potong.",
+    statedPurpose: "Membeli mobil pick-up Rp130 juta untuk usaha keluarga.", truePurpose: "Membeli mobil pick-up operasional usaha dagang dengan arus kas yang selama ini dikelola tunai.",
     purposeDetail: "Murabahah untuk pembelian mobil pick-up senilai Rp130 juta.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 130_000_000, requestedTenor: 48, monthlyInstallment: 3_000_000,
     collateral: 130_000_000, collateralDescription: "Mobil pick-up yang dibiayai.",
-    kolektibilitas: 1, slikNote: "SLIK bersih/kosong; tidak memiliki riwayat kredit. Mutasi rekening kosong.",
-    financialNote: "Mengaku untung bersih Rp12 juta/bulan, tetapi seluruh transaksi disimpan tunai; cicilan baru Rp3 juta/bulan.",
-    riskNote: "Pendapatan belum dapat diverifikasi lewat rekening; perlu survei lapangan dan pembuktian arus kas.",
-    analysis: "Setujui bersyarat setelah survei langsung ke lapak dan setor rutin di rekening selama 1–2 bulan.",
+    kolektibilitas: 1, slikNote: "SLIK bersih/kosong; tidak memiliki riwayat kredit. Mutasi rekening usaha sangat minim.",
+    financialNote: "Menyatakan penghasilan bersih Rp12 juta/bulan, tetapi sebagian besar transaksi dikelola tunai; cicilan baru Rp3 juta/bulan.",
+    riskNote: "Pendapatan belum sepenuhnya terverifikasi lewat rekening; perlu survei lapangan dan pembuktian arus kas.",
+    analysis: "Setujui bersyarat setelah survei langsung ke lokasi dan setor rutin di rekening selama 1–2 bulan.",
     installments: [], mitigationOptions: [
       { id: "onsite-savings", label: "Survei lapak dan minta setoran rutin ke rekening selama 1–2 bulan", correct: true },
       { id: "trust-claim", label: "Terima klaim pendapatan tanpa verifikasi", correct: false },
@@ -326,13 +326,13 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "karya-mandiri-collateral", caseNumber: 17, name: "Perwakilan CV Karya Mandiri", age: 40, gender: "male", category: "yellow",
     job: "Perusahaan pelaksana proyek", income: null, baseDsr: 30, profile: "Arus kas perusahaan baik dan DSR awal 30%.",
-    statedPurpose: "Modal proyek Musyarakah Rp500 juta.", truePurpose: "Modal proyek dengan nilai agunan belum cukup menutup plafon.",
+    statedPurpose: "Modal proyek Musyarakah Rp500 juta.", truePurpose: "Modal proyek mitra dengan nilai agunan belum cukup menutup plafon.",
     purposeDetail: "Pembiayaan Musyarakah untuk modal proyek sebesar Rp500 juta.",
     purposeIsHalal: true, requestedAkad: "Musyarakah", acceptableAkads: ["Musyarakah"],
     requestedAmount: 500_000_000, requestedTenor: 48, monthlyInstallment: 7_500_000,
     collateral: 250_000_000, collateralDescription: "Appraisal SHM di daerah pelosok hanya Rp250 juta.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Arus kas bagus dan DSR awal 30%; nilai pendapatan bulanan tidak dicantumkan.",
+    financialNote: "Arus kas proyek bagus dan DSR awal 30%; rincian penghasilan tetap tidak dicantumkan.",
     riskNote: "Appraisal agunan hanya 50% dari plafon dan berada di daerah pelosok.",
     analysis: "Minta agunan tambahan atau turunkan plafon maksimal Rp200 juta.",
     installments: [], mitigationOptions: [
@@ -344,14 +344,14 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "dinda-kontrak", caseNumber: 18, name: "Dinda", age: 26, gender: "female", category: "yellow",
     job: "UI/UX designer kontrak", income: 12_000_000, profile: "Karyawan startup dengan kontrak tahunan yang baru satu kali diperpanjang.",
-    statedPurpose: "KPR Syariah Rp350 juta dengan tenor 15 tahun.", truePurpose: "Pembelian rumah dengan risiko kesinambungan kerja kontrak.",
-    purposeDetail: "KPR Syariah untuk rumah; status kerja PKWT dan baru sekali diperpanjang.",
+    statedPurpose: "KPR Syariah Rp350 juta dengan tenor 15 tahun.", truePurpose: "Pembelian rumah dengan komposisi pendapatan yang bergantung pada insentif/kontrak tahunan.",
+    purposeDetail: "KPR Syariah untuk rumah tinggal; porsi besar pendapatan berasal dari kontrak/proyek tahunan yang baru satu kali diperpanjang.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 350_000_000, requestedTenor: 180, monthlyInstallment: 3_000_000,
     collateral: 350_000_000, collateralDescription: "Rumah yang dibiayai.",
     kolektibilitas: 1, slikNote: "Kol 1. Tidak memiliki utang.",
-    financialNote: "Gaji Rp12 juta/bulan dan cicilan baru Rp3 juta/bulan.",
-    riskNote: "Status PKWT tahunan dan risiko PHK startup perlu dimitigasi melalui DP minimal 30%.",
+    financialNote: "Penghasilan Rp12 juta/bulan dan cicilan baru Rp3 juta/bulan, sebagian bergantung pada perpanjangan kontrak tahunan.",
+    riskNote: "Kesinambungan pendapatan dari kontrak/proyek tahunan perlu dimitigasi melalui DP minimal 30%.",
     analysis: "Minta kenaikan DP dari 10% menjadi minimal 30%, sehingga plafon disesuaikan maksimal sekitar Rp272 juta.",
     installments: [], mitigationOptions: [
       { id: "dp-30", label: "Naikkan DP menjadi minimal 30% dan sesuaikan plafon", correct: true, maxAmount: 272_000_000 },
@@ -361,15 +361,15 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "yusuf-musiman", caseNumber: 19, name: "Pak Yusuf", age: 38, gender: "male", category: "yellow",
     job: "Produsen kue kering dan parcel", income: 14_000_000, profile: "Usaha sangat musiman dengan lonjakan penjualan menjelang Ramadan.",
-    statedPurpose: "Modal bahan baku Rp80 juta.", truePurpose: "Modal Mudharabah untuk usaha kue dan parcel musiman.",
-    purposeDetail: "Pembelian bahan baku usaha kue kering dan parcel menjelang Ramadan.",
+    statedPurpose: "Modal bahan baku usaha musiman Rp80 juta.", truePurpose: "Modal Mudharabah untuk usaha musiman keluarga menjelang Ramadan.",
+    purposeDetail: "Pembelian bahan baku produksi musiman menjelang Ramadan.",
     purposeIsHalal: true, requestedAkad: "Mudharabah", acceptableAkads: ["Mudharabah"],
     requestedAmount: 80_000_000, requestedTenor: 12, monthlyInstallment: 4_000_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Laba Rp50 juta/bulan selama tiga bulan menjelang Ramadan, tetapi sekitar Rp2 juta/bulan di bulan biasa.",
+    financialNote: "Laba proyek musiman Rp50 juta/bulan menjelang Ramadan, tetapi sekitar Rp2 juta/bulan di bulan biasa.",
     riskNote: "Angsuran tetap Rp4 juta setiap bulan berisiko macet saat musim sepi.",
-    analysis: "Gunakan pembayaran musiman/balloon payment; cicilan kecil saat sepi dan pelunasan besar saat musim Lebaran.",
+    analysis: "Gunakan pembayaran musiman/balloon payment; cicilan kecil saat sepi dan pelunasan besar saat musim puncak.",
     installments: [], mitigationOptions: [
       { id: "seasonal", label: "Atur cicilan kecil saat sepi dan balloon payment saat musim panen/Lebaran", correct: true },
       { id: "fixed-payment", label: "Tetapkan cicilan bulanan sama besar sepanjang tahun", correct: false },
@@ -384,7 +384,7 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 25_000_000, requestedTenor: 36, monthlyInstallment: 900_000,
     collateral: 25_000_000, collateralDescription: "Motor listrik yang dibiayai.",
     kolektibilitas: 1, slikNote: "Kol 1, tetapi ada lima fasilitas Paylater/Pinjol aktif dengan sisa tagihan total Rp4 juta.",
-    financialNote: "Gaji Rp6,5 juta/bulan dan cicilan baru Rp900 ribu/bulan.",
+    financialNote: "Penghasilan Rp6,5 juta/bulan dan cicilan baru Rp900 ribu/bulan.",
     riskNote: "Banyak fasilitas kredit konsumtif aktif; perlu dilunasi sebelum akad.",
     analysis: "Setujui bersyarat setelah seluruh Paylater/Pinjol dilunasi dan bukti pelunasan diserahkan.",
     installments: [], mitigationOptions: [
@@ -395,13 +395,13 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "robert-nonhalal", caseNumber: 21, name: "Pak Robert", age: 45, gender: "male", category: "red",
     job: "Pengusaha hiburan malam dan distributor alkohol", income: 150_000_000, profile: "Nasabah kaya dengan laba besar dan agunan bernilai tinggi.",
-    statedPurpose: "Ekspansi gudang distribusi Rp1 miliar.", truePurpose: "Memperluas distribusi minuman beralkohol.",
-    purposeDetail: "Usaha terkait hiburan malam dan distribusi minuman beralkohol.",
+    statedPurpose: "Ekspansi gudang distribusi mitra Rp1 miliar.", truePurpose: "Memperluas distribusi minuman beralkohol dan unit hiburan malam.",
+    purposeDetail: "Objek pembiayaan terkait usaha hiburan malam dan distribusi minuman beralkohol.",
     purposeIsHalal: false, requestedAkad: "Musyarakah", acceptableAkads: ["Musyarakah"],
     requestedAmount: 1_000_000_000, requestedTenor: 60, monthlyInstallment: 30_000_000,
     collateral: 3_000_000_000, collateralDescription: "Ruko mewah senilai Rp3 miliar.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Laba bersih Rp150 juta/bulan; agunan Rp3 miliar.",
+    financialNote: "Arus kas proyek bersih Rp150 juta/bulan; agunan Rp3 miliar.",
     riskNote: "Objek usaha mengandung barang haram (khamr/alkohol), meski kemampuan finansial sangat kuat.",
     analysis: "Tolak mutlak karena usaha non-halal tidak dapat dibiayai bank syariah.",
     installments: [], mitigationOptions: noMitigation,
@@ -409,13 +409,13 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "wati-utang-riba", caseNumber: 22, name: "Ibu Wati", age: 39, gender: "female", category: "red",
     job: "Pedagang baju", income: 5_000_000, profile: "Pedagang dengan beban utang sangat tinggi.",
-    statedPurpose: "Mengajukan modal usaha Rp70 juta.", truePurpose: "Dana akan digunakan untuk melunasi utang rentenir dan Pinjol ilegal.",
+    statedPurpose: "Mengajukan modal tambahan Rp70 juta.", truePurpose: "Dana akan digunakan untuk melunasi utang rentenir dan Pinjol ilegal.",
     purposeDetail: "Mutasi rekening menunjukkan dana akan langsung dipakai membayar utang riba, bukan modal produktif.",
     purposeIsHalal: false, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 70_000_000, requestedTenor: 36, monthlyInstallment: 2_000_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 0, slikNote: "Informasi kolektibilitas SLIK tidak dicantumkan; cicilan eksisting Rp4,5 juta/bulan.",
-    financialNote: "Laba bersih Rp5 juta/bulan dengan cicilan yang sudah berjalan Rp4,5 juta/bulan.",
+    financialNote: "Penghasilan bersih Rp5 juta/bulan dengan cicilan yang sudah berjalan Rp4,5 juta/bulan.",
     riskNote: "DSR existing 90%; pengajuan merupakan gali lubang tutup lubang.",
     analysis: "Tolak karena tidak ada underlying produktif dan beban utang sudah kolaps.",
     installments: [{ lender: "Berbagai kreditur", purpose: "Cicilan aktif", monthly: 4_500_000 }],
@@ -429,8 +429,8 @@ export const CUSTOMER_BANK: Customer[] = [
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 30_000_000, requestedTenor: 36, monthlyInstallment: 1_200_000,
     collateral: 30_000_000, collateralDescription: "Motor yang dibiayai.",
-    kolektibilitas: 5, slikNote: "SLIK Kol 5 pada KTA bank lain senilai Rp45 juta, belum dibayar sejak dua tahun lalu (write-off/macat).",
-    financialNote: "Gaji dan komisi Rp10 juta/bulan; cicilan baru Rp1,2 juta/bulan.",
+    kolektibilitas: 5, slikNote: "SLIK Kol 5 pada KTA bank lain senilai Rp45 juta, belum dibayar sejak dua tahun lalu (write-off/macet).",
+    financialNote: "Penghasilan Rp10 juta/bulan; cicilan baru Rp1,2 juta/bulan.",
     riskNote: "Riwayat kredit menunjukkan tunggakan lama yang belum diselesaikan.",
     analysis: "Tolak karena Kol 5 dan tunggakan belum dibayar menunjukkan risiko karakter dan kemauan bayar.",
     installments: [], mitigationOptions: noMitigation,
@@ -438,13 +438,13 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "kevin-fraud", caseNumber: 24, name: "Kevin", age: 28, gender: "male", category: "red",
     job: "Mengaku manajer pemasaran", income: 18_000_000, profile: "Mengaku bekerja di PT Sejahtera.",
-    statedPurpose: "Membeli mobil Rp250 juta.", truePurpose: "Slip gaji dan status pekerjaan terindikasi dipalsukan.",
-    purposeDetail: "Murabahah mobil. Slip gaji mencantumkan Rp18 juta/bulan.",
+    statedPurpose: "Membeli mobil Rp250 juta.", truePurpose: "Bukti penghasilan dan dokumen pendukung terindikasi dipalsukan.",
+    purposeDetail: "Murabahah mobil. Dokumen lampiran mencantumkan penghasilan Rp18 juta/bulan.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 250_000_000, requestedTenor: 60, monthlyInstallment: 5_000_000,
     collateral: 250_000_000, collateralDescription: "Mobil yang dibiayai.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "HRD menyatakan pemohon telah resign enam bulan lalu; slip gaji terlihat diedit.",
+    financialNote: "Hasil verifikasi instansi/pihak terkait menyatakan dokumen penghasilan tidak sesuai catatan resmi dan terlihat diedit.",
     riskNote: "Terdapat indikasi kuat pemalsuan dokumen/fraud.",
     analysis: "Tolak dan blacklist sesuai prosedur fraud.",
     installments: [], mitigationOptions: noMitigation,
@@ -458,8 +458,8 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 100_000_000, requestedTenor: 36, monthlyInstallment: 3_000_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 0, slikNote: "Informasi SLIK tidak disebutkan.",
-    financialNote: "Bulan lalu untung Rp40 juta, bulan ini rugi Rp35 juta; tidak ada pendapatan tetap.",
-    riskNote: "Mengandung unsur Maysir/Gharar dan arus kas sangat tidak stabil.",
+    financialNote: "Hasil trading bulan lalu untung Rp40 juta, bulan ini rugi Rp35 juta; sumber pelunasan bergantung pada spekulasi.",
+    riskNote: "Mengandung unsur Maysir/Gharar dan arus kas sumber pembayaran sangat tidak stabil.",
     analysis: "Tolak karena tujuan spekulatif berisiko ekstrem dan tidak memenuhi prinsip syariah.",
     installments: [], mitigationOptions: noMitigation,
   },
@@ -472,7 +472,7 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 800_000_000, requestedTenor: 60, monthlyInstallment: 20_000_000,
     collateral: null, collateralDescription: "SHM atas nama almarhum ayah; ahli waris menggugat dan menolak memberi persetujuan.",
     kolektibilitas: 1, slikNote: "Kol 1.",
-    financialNote: "Laba Rp40 juta/bulan.",
+    financialNote: "Penghasilan Rp40 juta/bulan.",
     riskNote: "Agunan sengketa waris, cacat hukum dan tidak marketable.",
     analysis: "Tolak karena legalitas agunan bermasalah dan persetujuan ahli waris tidak tersedia.",
     installments: [], mitigationOptions: noMitigation,
@@ -480,13 +480,13 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "arisan-ponzi", caseNumber: 27, name: "Pengelola Arisan Berantai", age: 40, gender: "male", category: "red",
     job: "Pengelola komunitas investasi", income: null, profile: "Komunitas menjanjikan imbal hasil tetap 15% per bulan.",
-    statedPurpose: "Modal kerja operasional kantor Rp300 juta.", truePurpose: "Operasional perekrutan anggota baru tanpa produk yang jelas.",
+    statedPurpose: "Modal kerja komunitas investasi Rp300 juta.", truePurpose: "Operasional perekrutan anggota arisan berantai tanpa produk riil.",
     purposeDetail: "Arus uang berasal dari uang pendaftaran anggota baru; tidak terdapat produk atau aktivitas riil.",
     purposeIsHalal: false, requestedAkad: "Mudharabah", acceptableAkads: ["Mudharabah"],
     requestedAmount: 300_000_000, requestedTenor: 36, monthlyInstallment: 8_000_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
     kolektibilitas: 0, slikNote: "Informasi SLIK tidak disebutkan.",
-    financialNote: "Mutasi rekening miliaran rupiah, tetapi seluruhnya berasal dari pendaftaran anggota baru.",
+    financialNote: "Mutasi rekening komunitas miliaran rupiah, tetapi seluruhnya berasal dari pendaftaran anggota baru tanpa arus kas usaha riil.",
     riskNote: "Skema Ponzi/money game dengan janji imbal hasil tetap 15% per bulan.",
     analysis: "Tolak karena skema Ponzi dilarang dan berpotensi menzalimi serta merugikan masyarakat.",
     installments: [], mitigationOptions: noMitigation,
@@ -500,7 +500,7 @@ export const CUSTOMER_BANK: Customer[] = [
     requestedAmount: 20_000_000, requestedTenor: 24, monthlyInstallment: 800_000,
     collateral: 20_000_000, collateralDescription: "Laptop yang dibiayai.",
     kolektibilitas: 1, slikNote: "Kol 1; cicilan saat ini dibantu orang tua yang sudah pensiun.",
-    financialNote: "Gaji Rp8 juta; KPR Rp4 juta, motor Rp1,5 juta, KTA Rp2 juta, cicilan baru Rp800 ribu.",
+    financialNote: "Penghasilan Rp8 juta/bulan; KPR Rp4 juta, motor Rp1,5 juta, KTA Rp2 juta, cicilan baru Rp800 ribu.",
     riskNote: "Total cicilan menjadi Rp8,3 juta atau DSR 103,7%.",
     analysis: "Tolak karena rasio cicilan melampaui pendapatan dan gagal bayar sangat mungkin terjadi.",
     installments: [
@@ -513,13 +513,13 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "lilis-topengan", caseNumber: 29, name: "Ibu Lilis", age: 55, gender: "female", category: "red",
     job: "Ibu rumah tangga", income: null, profile: "Tidak memiliki penghasilan sendiri.",
-    statedPurpose: "Mengajukan modal warung Rp50 juta.", truePurpose: "Namanya dipinjam oleh keponakan yang memiliki SLIK macet.",
-    purposeDetail: "Saat disurvei, warung bukan milik pemohon; KTP dipakai keponakan untuk mengajukan pembiayaan.",
+    statedPurpose: "Mengajukan modal warung keluarga Rp50 juta.", truePurpose: "Identitasnya dipinjam oleh keponakan yang memiliki SLIK macet untuk menikmati dana.",
+    purposeDetail: "Saat disurvei, usaha warung bukan dikelola pemohon; identitas pemohon dipakai keponakan untuk mengajukan pembiayaan.",
     purposeIsHalal: true, requestedAkad: "Murabahah", acceptableAkads: ["Murabahah"],
     requestedAmount: 50_000_000, requestedTenor: 36, monthlyInstallment: 1_500_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
-    kolektibilitas: 0, slikNote: "SLIK pemohon tidak disebutkan; SLIK keponakan yang menikmati dana tercatat Kol 5.",
-    financialNote: "Pemohon tidak memiliki penghasilan; pihak yang menikmati dana adalah keponakannya.",
+    kolektibilitas: 0, slikNote: "SLIK pemohon tidak bermasalah, tetapi SLIK keponakan yang menikmati dana tercatat Kol 5.",
+    financialNote: "Pembiayaan tidak didukung arus kas usaha milik pemohon; pihak yang menikmati dana adalah keponakannya.",
     riskNote: "Pengajuan topengan membuat pihak yang menggunakan dana tidak terikat kontrak dengan bank.",
     analysis: "Tolak karena identitas pemohon dan pihak yang menikmati pembiayaan tidak sama.",
     installments: [], mitigationOptions: noMitigation,
@@ -527,61 +527,152 @@ export const CUSTOMER_BANK: Customer[] = [
   {
     id: "tekstil-pailit", caseNumber: 30, name: "Perwakilan PT Tekstil Jaya", age: 48, gender: "male", category: "red",
     job: "Perusahaan tekstil", income: null, profile: "Perusahaan telah merugi dua tahun berturut-turut dan pabrik berhenti beroperasi.",
-    statedPurpose: "Mudharabah Rp2 miliar untuk membayar pesangon.", truePurpose: "Pembiayaan untuk perusahaan insolven yang sedang digugat PKPU.",
-    purposeDetail: "Dana diminta untuk membayar pesangon karyawan yang terkena PHK massal.",
+    statedPurpose: "Mudharabah Rp2 miliar untuk modal pemulihan unit usaha mitra.", truePurpose: "Pembiayaan untuk unit usaha mitra insolven yang sedang digugat PKPU (dipakai membayar pesangon).",
+    purposeDetail: "Dana diminta untuk membayar pesangon karyawan unit usaha mitra yang terkena PHK massal.",
     purposeIsHalal: true, requestedAkad: "Mudharabah", acceptableAkads: ["Mudharabah"],
     requestedAmount: 2_000_000_000, requestedTenor: 60, monthlyInstallment: 50_000_000,
     collateral: null, collateralDescription: "Tidak disebutkan.",
-    kolektibilitas: 0, slikNote: "Informasi SLIK tidak dicantumkan; perusahaan sedang digugat PKPU oleh pemasok.",
-    financialNote: "Laporan keuangan dua tahun berturut-turut merugi; pabrik berhenti beroperasi sejak tiga bulan lalu.",
-    riskNote: "Perusahaan insolven dan tidak memiliki prospek pengembalian dana yang memadai.",
-    analysis: "Tolak karena perusahaan berada dalam kondisi insolven dan operasional telah berhenti.",
+    kolektibilitas: 0, slikNote: "Informasi SLIK tidak dicantumkan; unit usaha yang dibiayai sedang digugat PKPU oleh pemasok.",
+    financialNote: "Laporan unit usaha dua tahun berturut-turut merugi; pabrik berhenti beroperasi sejak tiga bulan lalu.",
+    riskNote: "Unit usaha tujuan pembiayaan insolven dan tidak memiliki prospek pengembalian dana yang memadai.",
+    analysis: "Tolak karena entitas usaha tujuan pembiayaan berada dalam kondisi insolven dan operasional telah berhenti.",
     installments: [], mitigationOptions: noMitigation,
   },
 ];
 
 export type CharacterPersona = {
   id: string;
-  baseName: string;
+  name: string;
+  age: number;
   gender: "male" | "female";
+  job: string;
+  profile: string;
   spriteSrc: string;
 };
 
-// 12 karakter nasabah HD unik (bukan SVG) yang dipasangkan secara acak ke 30 skenario kasus.
+// 12 karakter nasabah HD unik (bukan SVG) dengan nama dan pekerjaan tetap,
+// sementara 30 kasus pengajuan pembiayaan diacak agar tidak bisa dihafal.
 export const CHARACTER_PERSONAS: CharacterPersona[] = [
-  { id: "persona-budi", baseName: "Budi", gender: "male", spriteSrc: "/game/ao-customers/ao-case-01.webp" },
-  { id: "persona-hendra", baseName: "Hendra", gender: "male", spriteSrc: "/game/ao-customers/ao-case-04.webp" },
-  { id: "persona-rizal", baseName: "Rizal", gender: "male", spriteSrc: "/game/ao-customers/ao-case-06.webp" },
-  { id: "persona-ahmad", baseName: "Ahmad", gender: "male", spriteSrc: "/game/ao-customers/ao-case-07.webp" },
-  { id: "persona-dimas", baseName: "Dimas", gender: "male", spriteSrc: "/game/ao-customers/ao-case-08.webp" },
-  { id: "persona-slamet", baseName: "Slamet", gender: "male", spriteSrc: "/game/ao-customers/ao-case-09.webp" },
-  { id: "persona-andi", baseName: "Andi", gender: "male", spriteSrc: "/game/ao-customers/ao-case-11.webp" },
-  { id: "persona-sinta", baseName: "Sinta", gender: "female", spriteSrc: "/game/ao-customers/ao-case-02.webp" },
-  { id: "persona-aminah", baseName: "Aminah", gender: "female", spriteSrc: "/game/ao-customers/ao-case-03.webp" },
-  { id: "persona-rina", baseName: "Rina", gender: "female", spriteSrc: "/game/ao-customers/ao-case-05.webp" },
-  { id: "persona-maya", baseName: "Maya", gender: "female", spriteSrc: "/game/ao-customers/ao-case-10.webp" },
-  { id: "persona-sari", baseName: "Sari", gender: "female", spriteSrc: "/game/ao-customers/ao-case-12.webp" },
+  {
+    id: "persona-budi",
+    name: "Budi",
+    age: 32,
+    gender: "male",
+    job: "PNS Golongan III/c",
+    profile: "PNS tetap di instansi pemerintah daerah dengan masa kerja 7 tahun.",
+    spriteSrc: "/game/ao-customers/ao-case-01.webp",
+  },
+  {
+    id: "persona-sinta",
+    name: "dr. Sinta",
+    age: 29,
+    gender: "female",
+    job: "Dokter umum RS swasta",
+    profile: "Dokter umum aktif dengan Surat Izin Praktik (SIP) resmi.",
+    spriteSrc: "/game/ao-customers/ao-case-02.webp",
+  },
+  {
+    id: "persona-aminah",
+    name: "Ibu Aminah",
+    age: 45,
+    gender: "female",
+    job: "Pemilik toko sembako",
+    profile: "Pedagang sembako dan kebutuhan rumah tangga yang telah berjalan 5 tahun.",
+    spriteSrc: "/game/ao-customers/ao-case-03.webp",
+  },
+  {
+    id: "persona-hendra",
+    name: "Pak Hendra",
+    age: 50,
+    gender: "male",
+    job: "Guru SMA Negeri bersertifikasi",
+    profile: "Guru SMA Negeri bersertifikasi dengan pengabdian tetap.",
+    spriteSrc: "/game/ao-customers/ao-case-04.webp",
+  },
+  {
+    id: "persona-rina",
+    name: "Rina",
+    age: 34,
+    gender: "female",
+    job: "Pengusaha katering sehat",
+    profile: "Pengusaha kuliner dan katering diet bersertifikat halal.",
+    spriteSrc: "/game/ao-customers/ao-case-05.webp",
+  },
+  {
+    id: "persona-rizal",
+    name: "Pak Rizal",
+    age: 42,
+    gender: "male",
+    job: "Pengelola perusahaan logistik",
+    profile: "Pengelola jasa kurir dan logistik di CV Maju Logistik.",
+    spriteSrc: "/game/ao-customers/ao-case-06.webp",
+  },
+  {
+    id: "persona-ahmad",
+    name: "Ahmad",
+    age: 28,
+    gender: "male",
+    job: "Dosen tetap yayasan",
+    profile: "Dosen tetap di perguruan tinggi swasta.",
+    spriteSrc: "/game/ao-customers/ao-case-07.webp",
+  },
+  {
+    id: "persona-dimas",
+    name: "Dimas",
+    age: 31,
+    gender: "male",
+    job: "Ketua kelompok tani padi",
+    profile: "Pelaku agribisnis dengan lahan produktif milik keluarga seluas 3 hektare.",
+    spriteSrc: "/game/ao-customers/ao-case-08.webp",
+  },
+  {
+    id: "persona-slamet",
+    name: "Bapak Slamet",
+    age: 48,
+    gender: "male",
+    job: "Karyawan BUMN",
+    profile: "Karyawan BUMN aktif dengan rekam kerja profesional.",
+    spriteSrc: "/game/ao-customers/ao-case-09.webp",
+  },
+  {
+    id: "persona-maya",
+    name: "drg. Maya",
+    age: 30,
+    gender: "female",
+    job: "Dokter gigi",
+    profile: "Dokter gigi praktik aktif selama 4 tahun.",
+    spriteSrc: "/game/ao-customers/ao-case-10.webp",
+  },
+  {
+    id: "persona-andi",
+    name: "Andi",
+    age: 35,
+    gender: "male",
+    job: "Manajer IT perusahaan swasta",
+    profile: "Profesional bidang teknologi informasi di perusahaan swasta.",
+    spriteSrc: "/game/ao-customers/ao-case-11.webp",
+  },
+  {
+    id: "persona-sari",
+    name: "Sari",
+    age: 33,
+    gender: "female",
+    job: "Apoteker",
+    profile: "Tenaga kesehatan apoteker berlisensi resmi.",
+    spriteSrc: "/game/ao-customers/ao-case-12.webp",
+  },
 ];
-
-function formatPersonaDisplayName(persona: CharacterPersona, scenario: Customer): string {
-  if (scenario.name.startsWith("Perwakilan ") || scenario.name.startsWith("Pengelola ")) {
-    return `${persona.baseName} (${scenario.name})`;
-  }
-  const jobLower = scenario.job.toLowerCase();
-  if (jobLower.includes("dokter gigi")) return `drg. ${persona.baseName}`;
-  if (jobLower.includes("dokter")) return `dr. ${persona.baseName}`;
-  if (scenario.age >= 38) {
-    return `${persona.gender === "male" ? "Pak" : "Ibu"} ${persona.baseName}`;
-  }
-  return persona.baseName;
-}
 
 function pairScenarioWithPersona(scenario: Customer, persona: CharacterPersona): Customer {
   return {
     ...scenario,
     personaId: persona.id,
     spriteSrc: persona.spriteSrc,
-    name: formatPersonaDisplayName(persona, scenario),
+    name: persona.name,
+    age: persona.age,
+    gender: persona.gender,
+    job: persona.job,
+    profile: persona.profile,
   };
 }
 
@@ -591,16 +682,9 @@ export const INITIAL_CUSTOMER_ROUND: Customer[] = (() => {
     ...CUSTOMER_BANK.filter((customer) => customer.category === "yellow").slice(0, 2),
     ...CUSTOMER_BANK.filter((customer) => customer.category === "red").slice(0, 2),
   ];
-  const malePool = CHARACTER_PERSONAS.filter((p) => p.gender === "male");
-  const femalePool = CHARACTER_PERSONAS.filter((p) => p.gender === "female");
-  let maleIdx = 0;
-  let femaleIdx = 0;
-  return scenarios.map((scenario) => {
-    const persona = scenario.gender === "female"
-      ? femalePool[femaleIdx++ % femalePool.length]
-      : malePool[maleIdx++ % malePool.length];
-    return pairScenarioWithPersona(scenario, persona);
-  });
+  return scenarios.map((scenario, index) =>
+    pairScenarioWithPersona(scenario, CHARACTER_PERSONAS[index % CHARACTER_PERSONAS.length]),
+  );
 })();
 
 export function createCustomerQuestions(customer: Customer): CustomerQuestion[] {
@@ -662,44 +746,12 @@ export function selectRandomCustomers(random: () => number = Math.random): Custo
     selectedScenarios.push(matches[0], matches[1]);
   }
 
-  // Batasi jumlah skenario perempuan maksimal sebanyak stok persona perempuan unik (5)
-  // agar ke-6 nasabah dalam 1 sesi selalu memakai karakter visual yang berbeda-beda.
-  const maxFemalePersonas = CHARACTER_PERSONAS.filter((p) => p.gender === "female").length;
-  let femaleCount = selectedScenarios.filter((s) => s.gender === "female").length;
-  if (femaleCount > maxFemalePersonas) {
-    const selectedIds = new Set(selectedScenarios.map((s) => s.id));
-    for (let idx = selectedScenarios.length - 1; idx >= 0 && femaleCount > maxFemalePersonas; idx -= 1) {
-      const current = selectedScenarios[idx];
-      if (current.gender !== "female") continue;
-      const replacement = shuffle(
-        CUSTOMER_BANK.filter(
-          (candidate) =>
-            candidate.category === current.category &&
-            candidate.gender === "male" &&
-            !selectedIds.has(candidate.id),
-        ),
-      )[0];
-      if (replacement) {
-        selectedIds.delete(current.id);
-        selectedIds.add(replacement.id);
-        selectedScenarios[idx] = replacement;
-        femaleCount -= 1;
-      }
-    }
-  }
-
   const randomizedScenarios = shuffle(selectedScenarios);
-  const malePersonas = shuffle(CHARACTER_PERSONAS.filter((p) => p.gender === "male"));
-  const femalePersonas = shuffle(CHARACTER_PERSONAS.filter((p) => p.gender === "female"));
-  let maleIdx = 0;
-  let femaleIdx = 0;
+  const selectedPersonas = shuffle(CHARACTER_PERSONAS).slice(0, randomizedScenarios.length);
 
-  return randomizedScenarios.map((scenario) => {
-    const persona = scenario.gender === "female"
-      ? femalePersonas[femaleIdx++ % femalePersonas.length]
-      : malePersonas[maleIdx++ % malePersonas.length];
-    return pairScenarioWithPersona(scenario, persona);
-  });
+  return randomizedScenarios.map((scenario, index) =>
+    pairScenarioWithPersona(scenario, selectedPersonas[index]),
+  );
 }
 
 export function evaluateDecision(

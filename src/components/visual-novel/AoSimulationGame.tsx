@@ -14,8 +14,11 @@ import {
   type Expression,
 } from "@/lib/game/characterRegistry";
 import {
+  DEFAULT_MENTOR,
+  getMentorByAvatar,
   getMentorCharacterId,
   getSelectedMentor,
+  saveSelectedMentor,
   type MentorCharacter,
 } from "@/constants/mentors";
 import {
@@ -43,6 +46,7 @@ import {
   Calculator,
   Check,
   CheckCircle2,
+  ChevronDown,
   CircleHelp,
   FileSearch,
   FileText,
@@ -67,6 +71,7 @@ type SaveAward = { xp: number; eloDelta: number };
 type Props = {
   moduleName: string;
   totalXp: number;
+  mentorAvatarUrl?: string | null;
   onSaveScore: (score: number) => Promise<SaveAward>;
   onExit: () => void;
 };
@@ -104,8 +109,10 @@ function ProgressBar({
   );
 }
 
-export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onExit }: Props) {
-  const [selectedMentor, setSelectedMentor] = useState<MentorCharacter>(getSelectedMentor);
+export default function AoSimulationGame({ moduleName, totalXp, mentorAvatarUrl, onSaveScore, onExit }: Props) {
+  const [selectedMentor, setSelectedMentor] = useState<MentorCharacter>(
+    () => getMentorByAvatar(mentorAvatarUrl) ?? getSelectedMentor() ?? DEFAULT_MENTOR,
+  );
   const [roundCustomers, setRoundCustomers] = useState<Customer[]>(INITIAL_CUSTOMER_ROUND);
   const [customerIndex, setCustomerIndex] = useState(0);
   const [phase, setPhase] = useState<"intro" | "interview" | "feedback" | "summary">("intro");
@@ -142,8 +149,14 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
   const selectedCharacterId = getMentorCharacterId(selectedMentor.id);
 
   useEffect(() => {
+    const fromProfile = getMentorByAvatar(mentorAvatarUrl);
+    if (fromProfile) {
+      saveSelectedMentor(fromProfile.id);
+      setSelectedMentor(fromProfile);
+      return;
+    }
     setSelectedMentor(getSelectedMentor());
-  }, []);
+  }, [mentorAvatarUrl]);
 
   const customer = roundCustomers[customerIndex];
   const questions = createCustomerQuestions(customer);
@@ -475,21 +488,20 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
 
   const renderCalculator = () => (
     <div className="space-y-4">
-      <label className="block">
-        <span className="mb-1.5 block text-sm font-bold text-slate-800">Pilih akad syariah</span>
-        <select
-          value={akad}
-          onChange={(event) => setAkad(event.target.value as Akad)}
-          disabled={phase !== "interview"}
-          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100"
-        >
-          {AKAD_OPTIONS.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label} — {item.detail}
-            </option>
-          ))}
-        </select>
-      </label>
+      <WorkspaceDropdown
+        id="workspace-akad-select"
+        label="Pilih akad syariah"
+        value={akad}
+        options={AKAD_OPTIONS.map((item) => ({
+          value: item.value,
+          label: item.label,
+          description: item.detail,
+        }))}
+        onChange={(nextAkad) => setAkad(nextAkad)}
+        disabled={phase !== "interview"}
+        placement="bottom"
+        icon={<Landmark className="h-4 w-4" aria-hidden="true" />}
+      />
 
       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
@@ -540,20 +552,21 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
       </div>
 
       {customer.category === "yellow" && (
-        <label className="block">
-          <span className="mb-1.5 block text-sm font-bold text-slate-800">Syarat mitigasi / counter-offer</span>
-          <select
-            value={selectedMitigation}
-            onChange={(event) => setSelectedMitigation(event.target.value)}
-            disabled={phase !== "interview"}
-            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100"
-          >
-            <option value="">Pilih mitigasi yang akan diajukan</option>
-            {customer.mitigationOptions.map((option) => (
-              <option key={option.id} value={option.id}>{option.label}</option>
-            ))}
-          </select>
-        </label>
+        <WorkspaceDropdown
+          id="workspace-mitigation-select"
+          label="Syarat mitigasi / counter-offer"
+          value={selectedMitigation}
+          placeholder="Pilih mitigasi yang akan diajukan"
+          emptyOptionLabel="Kosongkan pilihan mitigasi"
+          options={customer.mitigationOptions.map((option) => ({
+            value: option.id,
+            label: option.label,
+          }))}
+          onChange={(nextMitigation) => setSelectedMitigation(nextMitigation)}
+          disabled={phase !== "interview"}
+          placement="top"
+          icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
+        />
       )}
       {phase === "interview" && (
         <div className="grid gap-2 sm:grid-cols-3">
@@ -720,11 +733,11 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
 
   return (
     <main className="sq-sidebar-aware-game fixed right-0 top-0 z-[10000] flex h-dvh flex-col overflow-hidden bg-[#090615] pt-[env(safe-area-inset-top)] text-white selection:bg-purple-500/40">
-      <header className="relative z-10 shrink-0 border-b border-purple-400/20 bg-[#110b22]/95 px-3 py-2.5 shadow-[0_8px_30px_rgba(0,0,0,.3)] backdrop-blur-xl sm:px-5 lg:px-7 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 sm:gap-4">
+      <header className="relative z-10 shrink-0 border-b border-purple-400/20 bg-[#110b22]/95 px-3 py-2.5 shadow-[0_8px_30px_rgba(0,0,0,.3)] backdrop-blur-xl sm:px-5 lg:px-7 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-0.5">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 sm:gap-4 [@media(max-height:540px)]:gap-2">
           <Link
             href="/game/map"
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-2 text-sm font-bold text-purple-100 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a]"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-2 text-sm font-bold text-purple-100 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a] [@media(max-height:540px)]:min-h-8 [@media(max-height:540px)]:px-1.5 [@media(max-height:540px)]:text-xs"
             aria-label="Kembali ke peta kota"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -732,18 +745,18 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
           </Link>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <Landmark className="h-4 w-4 text-[#ffc94a]" aria-hidden="true" />
+              <Landmark className="h-4 w-4 text-[#ffc94a] [@media(max-height:540px)]:h-3.5 [@media(max-height:540px)]:w-3.5" aria-hidden="true" />
               <h1 className="truncate text-sm font-black sm:text-base [@media(max-height:540px)]:text-xs">AO Syariah · {moduleName}</h1>
               <span className="hidden rounded-full border border-purple-300/25 bg-purple-500/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-purple-200 sm:inline">
                 Simulasi
               </span>
             </div>
-            <div className="mt-1.5 flex items-center gap-2">
+            <div className="mt-1.5 flex items-center gap-2 [@media(max-height:540px)]:mt-0.5">
               <ProgressBar value={phase === "summary" ? 100 : progress} color="bg-[#ffc94a]" />
-              <span className="shrink-0 text-[11px] font-bold text-purple-200">{customerIndex + 1}/{roundCustomers.length}</span>
+              <span className="shrink-0 text-[11px] font-bold text-purple-200 [@media(max-height:540px)]:text-[10px]">{customerIndex + 1}/{roundCustomers.length}</span>
             </div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 [@media(max-height:540px)]:gap-1.5">
             <div className="hidden min-w-24 sm:block [@media(max-height:540px)]:hidden">
               <div className="mb-1 flex items-center justify-between text-[10px] font-bold text-purple-100">
                 <span>Profitabilitas</span><span>{stats.profit}</span>
@@ -762,18 +775,18 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
               </div>
               <ProgressBar value={stats.reputation} color="bg-sky-400" />
             </div>
-            <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#ffc94a]/25 bg-[#ffc94a]/10 px-2.5 py-2 text-xs font-black text-[#ffe49b]" aria-label={`Total XP ${totalXp + earnedXp}`}>
-              <Sparkles className="h-4 w-4 text-[#ffc94a]" aria-hidden="true" />
+            <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-[#ffc94a]/25 bg-[#ffc94a]/10 px-2.5 py-2 text-xs font-black text-[#ffe49b] [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:text-[11px]" aria-label={`Total XP ${totalXp + earnedXp}`}>
+              <Sparkles className="h-4 w-4 text-[#ffc94a] [@media(max-height:540px)]:h-3.5 [@media(max-height:540px)]:w-3.5" aria-hidden="true" />
               {totalXp + earnedXp} XP
             </div>
             {phase !== "summary" && (
               <button
                 type="button"
                 onClick={() => setIsPaused(true)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-purple-300/25 bg-white/5 text-purple-100 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a]"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-purple-300/25 bg-white/5 text-purple-100 transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a] [@media(max-height:540px)]:h-8 [@media(max-height:540px)]:w-8 [@media(max-height:540px)]:rounded-lg"
                 aria-label="Jeda permainan"
               >
-                <Pause className="h-4 w-4" aria-hidden="true" />
+                <Pause className="h-4 w-4 [@media(max-height:540px)]:h-3.5 [@media(max-height:540px)]:w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -789,15 +802,15 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
         {phase === "summary" ? (
           renderSummary()
         ) : (
-          <section className="relative mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-purple-400/25 bg-[#100a21] shadow-[0_24px_70px_rgba(0,0,0,.5)]" aria-label="Panggung visual novel">
+          <section className="relative mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-purple-400/25 bg-[#100a21] shadow-[0_24px_70px_rgba(0,0,0,.5)] [@media(max-height:540px)]:rounded-2xl" aria-label="Panggung visual novel">
             <img src="/game/scene-1.jpg" alt="" aria-hidden="true" className="absolute inset-0 z-0 h-full w-full object-cover object-[50%_center] opacity-90 sm:object-[50%_35%]" />
             <div className="absolute inset-0 z-0 bg-gradient-to-b from-[#100a21]/35 via-[#100a21]/5 to-[#0a0616]/78" aria-hidden="true" />
             <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_50%_42%,rgba(120,88,202,.13),transparent_60%)]" aria-hidden="true" />
 
             <div className="relative z-20 flex shrink-0 items-start justify-between gap-3 p-3 sm:p-5 [@media(max-height:540px)]:gap-2 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
               <div className="flex flex-col gap-1.5">
-                <div className="rounded-2xl border border-[#ffc94a]/35 bg-[#130c26]/80 px-3 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:rounded-xl [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
-                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#ffc94a]">Bank Syariah Amanah</p>
+                <div className="rounded-2xl border border-[#ffc94a]/35 bg-[#130c26]/80 px-3 py-2 shadow-lg backdrop-blur-xl [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-0.5">
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#ffc94a] [@media(max-height:540px)]:text-[9px]">Bank Syariah Amanah</p>
                   <p className="mt-0.5 text-xs font-bold text-purple-100 [@media(max-height:540px)]:hidden">Ruang konsultasi pembiayaan</p>
                 </div>
                 <div className="hidden rounded-xl border border-white/10 bg-[#120c25]/75 px-3 py-1.5 text-xs shadow-lg backdrop-blur-md sm:block [@media(max-height:540px)]:!hidden">
@@ -805,15 +818,15 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                   <p className="text-[11px] text-purple-200">{customer.job}</p>
                 </div>
               </div>
-              <div className="rounded-xl border border-purple-300/20 bg-[#100a21]/80 px-3 py-2 text-right shadow-lg backdrop-blur-xl [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1">
+              <div className="rounded-xl border border-purple-300/20 bg-[#100a21]/80 px-3 py-2 text-right shadow-lg backdrop-blur-xl [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-0.5">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-purple-300 [@media(max-height:540px)]:hidden">Nasabah aktif</p>
-                <p className="text-xs font-black text-white [@media(max-height:540px)]:text-[10px]">Antrean #{customerIndex + 1} · {customerIndex + 1}/{roundCustomers.length}</p>
+                <p className="text-xs font-black text-white [@media(max-height:540px)]:text-[9px]">Antrean #{customerIndex + 1} · {customerIndex + 1}/{roundCustomers.length}</p>
               </div>
             </div>
 
             {/* Panggung karakter independen — setengah badan, tetap proporsional dan tidak terdorong kotak dialog/evaluasi */}
-            <div className="vn-character-stage pointer-events-none absolute inset-x-0 top-12 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-14 sm:bottom-[24dvh] [@media(max-height:540px)]:top-8 [@media(max-height:540px)]:bottom-[20dvh]">
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0a0616]/80 to-transparent" aria-hidden="true" />
+            <div className="vn-character-stage pointer-events-none absolute inset-x-0 top-12 bottom-[22dvh] z-10 mx-auto w-full max-w-6xl overflow-hidden sm:top-14 sm:bottom-[24dvh] [@media(max-height:540px)]:top-2 [@media(max-height:540px)]:bottom-[40dvh]">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0a0616]/80 to-transparent [@media(max-height:540px)]:h-10" aria-hidden="true" />
               <AoCustomerSprite
                 customer={customer}
                 expression={portraitExpression[mood]}
@@ -833,7 +846,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
 
             <div className="relative z-20 mt-auto shrink-0 w-full">
               <VnDialogCard
-                speaker={phase === "intro" ? customer.name : "Nasabah"}
+                speaker={`${customer.name} · ${customer.job}`}
                 speakerClassName="[@media(max-height:540px)]:text-[10px]"
                 headerIcon={<MessageCircle className="h-4 w-4 text-[#ffc94a]" aria-hidden="true" />}
                 headerBadge={
@@ -843,7 +856,7 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                 }
                 headerRight={
                   phase === "interview" ? (
-                    <span className="rounded-full border border-[#ffc94a]/35 bg-[#ffc94a]/10 px-2.5 py-1 text-[10px] font-black text-[#ffe49b]">
+                    <span className="rounded-full border border-[#ffc94a]/35 bg-[#ffc94a]/10 px-2.5 py-1 text-[10px] font-black text-[#ffe49b] [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-0.5 [@media(max-height:540px)]:text-[9px]">
                       AP {actionPoints}/3
                     </span>
                   ) : undefined
@@ -853,8 +866,8 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                 maxWidthClass="max-w-5xl"
                 bodyClassName={
                   phase === "feedback"
-                    ? "max-h-[28dvh] overflow-y-auto text-purple-100 sm:max-h-[30dvh] [@media(max-height:540px)]:max-h-[26dvh]"
-                    : "max-h-[36dvh] overflow-y-auto text-purple-100 sm:max-h-[38dvh] [@media(max-height:540px)]:max-h-[28dvh]"
+                    ? "max-h-[28dvh] overflow-y-auto text-purple-100 sm:max-h-[30dvh] [@media(max-height:540px)]:max-h-[24dvh]"
+                    : "max-h-[36dvh] overflow-y-auto text-purple-100 sm:max-h-[38dvh] [@media(max-height:540px)]:max-h-[25dvh]"
                 }
 
                 footerRight={
@@ -863,27 +876,27 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                       ref={workspaceTriggerRef}
                       type="button"
                       onClick={startInterview}
-                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#f0b429] px-4 text-sm font-black text-[#251a3d] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#f0b429] px-4 text-sm font-black text-[#251a3d] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white [@media(max-height:540px)]:min-h-8 [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:text-[11px]"
                     >
-                      Mulai interview <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      Mulai interview <ArrowRight className="h-4 w-4 [@media(max-height:540px)]:h-3.5 [@media(max-height:540px)]:w-3.5" aria-hidden="true" />
                     </button>
                   ) : phase === "interview" ? (
                     <button
                       type="button"
                       onClick={() => setWorkspaceOpen(true)}
-                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ffc94a]/50 bg-[#ffc94a]/10 px-4 text-xs font-black text-[#ffe49b] transition hover:bg-[#ffc94a]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a]"
+                      className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ffc94a]/50 bg-[#ffc94a]/10 px-4 text-xs font-black text-[#ffe49b] transition hover:bg-[#ffc94a]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a] [@media(max-height:540px)]:min-h-8 [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:text-[11px]"
                     >
-                      <FileSearch className="h-4 w-4" aria-hidden="true" /> Buka workspace analis
+                      <FileSearch className="h-4 w-4 [@media(max-height:540px)]:h-3.5 [@media(max-height:540px)]:w-3.5" aria-hidden="true" /> Buka workspace analis
                     </button>
                   ) : phase === "feedback" ? (
                     <button
                       type="button"
                       onClick={continueAfterFeedback}
                       disabled={!award}
-                      className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#f0b429] px-4 text-xs font-black text-[#251a3d] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50 sm:text-sm"
+                      className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#ffc94a] to-[#f0b429] px-4 text-xs font-black text-[#251a3d] transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50 sm:text-sm [@media(max-height:540px)]:min-h-8 [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:text-[11px]"
                     >
                       {customerIndex + 1 === roundCustomers.length ? "Lihat hasil simulasi" : "Lanjut ke nasabah berikutnya"}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4 [@media(max-height:540px)]:h-3.5 [@media(max-height:540px)]:w-3.5" aria-hidden="true" />
                     </button>
                   ) : null
                 }
@@ -896,13 +909,13 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                 <p className="sr-only" aria-live="polite">{dialogue}</p>
 
                 {phase === "intro" && (
-                  <p className="mt-3 text-xs leading-relaxed text-purple-300">
+                  <p className="mt-3 text-xs leading-relaxed text-purple-300 [@media(max-height:540px)]:mt-1 [@media(max-height:540px)]:text-[10px] [@media(max-height:540px)]:leading-snug">
                     Enam nasabah datang dengan karakter berbeda dan skenario kasus yang diacak dari 30 studi kasus—selalu mencakup pengajuan yang layak disetujui, perlu counter-offer, dan harus ditolak. Telaah berkas, SLIK, akad, serta kemampuan bayar sebelum mengambil keputusan.
                   </p>
                 )}
 
                 {phase === "interview" && (
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2 [@media(max-height:540px)]:mt-2 [@media(max-height:540px)]:gap-1.5 [@media(min-width:768px)_and_(max-height:540px)]:grid-cols-4">
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2 [@media(max-height:540px)]:mt-1.5 [@media(max-height:540px)]:grid-cols-2 [@media(max-height:540px)]:gap-1">
                     {questions.map((question, index) => {
                       const asked = askedQuestions.includes(question.id);
                       return (
@@ -911,12 +924,12 @@ export default function AoSimulationGame({ moduleName, totalXp, onSaveScore, onE
                           type="button"
                           disabled={asked || actionPoints <= 0}
                           onClick={() => askQuestion(question)}
-                          className="group flex min-h-11 items-start gap-2.5 rounded-xl border border-purple-300/20 bg-white/[0.045] px-3 py-2.5 text-left text-xs font-bold leading-relaxed text-purple-50 transition hover:border-[#ffc94a]/60 hover:bg-purple-500/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a] disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-black/20 disabled:text-purple-300/50 sm:text-sm [@media(max-height:540px)]:gap-1.5 [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:text-[10px] [@media(max-height:540px)]:leading-tight"
+                          className="group flex min-h-11 items-start gap-2.5 rounded-xl border border-purple-300/20 bg-white/[0.045] px-3 py-2.5 text-left text-xs font-bold leading-relaxed text-purple-50 transition hover:border-[#ffc94a]/60 hover:bg-purple-500/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffc94a] disabled:cursor-not-allowed disabled:border-white/10 disabled:bg-black/20 disabled:text-purple-300/50 sm:text-sm [@media(max-height:540px)]:min-h-0 [@media(max-height:540px)]:items-center [@media(max-height:540px)]:gap-1.5 [@media(max-height:540px)]:rounded-lg [@media(max-height:540px)]:px-2 [@media(max-height:540px)]:py-1 [@media(max-height:540px)]:text-[10px] [@media(max-height:540px)]:leading-tight"
                         >
-                          <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${asked ? "bg-emerald-400/20 text-emerald-200" : "bg-purple-400/20 text-[#ffc94a]"}`}>
-                            {asked ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
+                          <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black [@media(max-height:540px)]:mt-0 [@media(max-height:540px)]:h-4 [@media(max-height:540px)]:w-4 [@media(max-height:540px)]:text-[9px] ${asked ? "bg-emerald-400/20 text-emerald-200" : "bg-purple-400/20 text-[#ffc94a]"}`}>
+                            {asked ? <Check className="h-3.5 w-3.5 [@media(max-height:540px)]:h-2.5 [@media(max-height:540px)]:w-2.5" aria-hidden="true" /> : index + 1}
                           </span>
-                          {question.label}
+                          <span className="min-w-0 flex-1">{question.label}</span>
                         </button>
                       );
                     })}
@@ -1062,6 +1075,227 @@ function SummaryTile({ label, value, suffix }: { label: string; value: string; s
     <div className="rounded-2xl border border-purple-300/20 bg-white/[0.04] p-3 text-center">
       <p className="text-[10px] font-bold uppercase tracking-wide text-purple-300">{label}</p>
       <p className="mt-1 text-xl font-black text-[#ffc94a]">{value}<span className="ml-1 text-xs font-bold text-purple-200">{suffix}</span></p>
+    </div>
+  );
+}
+
+type WorkspaceDropdownOption<T extends string> = {
+  value: T;
+  label: string;
+  description?: string;
+};
+
+/**
+ * Dropdown kustom aksesibel untuk panel kalkulator Workspace Analis,
+ * menggantikan <select> bawaan browser dengan dukungan keyboard dan scroll halus.
+ */
+function WorkspaceDropdown<T extends string>({
+  id,
+  label,
+  value,
+  placeholder = "Pilih opsi",
+  emptyOptionLabel,
+  options,
+  onChange,
+  disabled = false,
+  placement = "bottom",
+  icon,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  placeholder?: string;
+  emptyOptionLabel?: string;
+  options: WorkspaceDropdownOption<T>[];
+  onChange: (value: T) => void;
+  disabled?: boolean;
+  placement?: "bottom" | "top";
+  icon?: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const selected = options.find((option) => option.value === value);
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape, true);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape, true);
+    };
+  }, [open]);
+
+  const handleListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]:not([disabled])'),
+    );
+    if (!items.length) return;
+    const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      items[(currentIndex + 1) % items.length]?.focus();
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      items[(currentIndex - 1 + items.length) % items.length]?.focus();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      items[0]?.focus();
+    } else if (event.key === "End") {
+      event.preventDefault();
+      items[items.length - 1]?.focus();
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <label id={`${id}-label`} htmlFor={id} className="mb-1.5 block text-sm font-bold text-slate-800">
+        {label}
+      </label>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={`${id}-listbox`}
+        onClick={() => setOpen((previous) => !previous)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+            window.requestAnimationFrame(() => {
+              const firstOption = containerRef.current?.querySelector<HTMLButtonElement>('[role="option"]');
+              firstOption?.focus();
+            });
+          }
+        }}
+        className={`group flex min-h-12 w-full items-center gap-3 rounded-2xl border bg-white px-3.5 py-2.5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.04)] transition focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-70 ${
+          open
+            ? "border-indigo-600 ring-4 ring-indigo-500/15"
+            : "border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/25 focus-visible:border-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-500/15"
+        }`}
+      >
+        {icon && (
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+              selected
+                ? "bg-indigo-100 text-indigo-700"
+                : "bg-slate-100 text-slate-500 group-hover:bg-indigo-50 group-hover:text-indigo-600"
+            }`}
+          >
+            {icon}
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate text-sm font-extrabold ${selected ? "text-slate-900" : "font-semibold text-slate-500"}`}>
+            {selected ? selected.label : placeholder}
+          </span>
+          {selected?.description && (
+            <span className="mt-0.5 block truncate text-[11px] font-medium text-slate-500">
+              {selected.description}
+            </span>
+          )}
+        </span>
+        <span
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition ${
+            open ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-600 group-hover:bg-indigo-50 group-hover:text-indigo-700"
+          }`}
+        >
+          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        </span>
+      </button>
+
+      {open && (
+        <div
+          id={`${id}-listbox`}
+          role="listbox"
+          aria-labelledby={`${id}-label`}
+          onKeyDown={handleListKeyDown}
+          className={`absolute inset-x-0 z-30 overflow-hidden rounded-2xl border border-indigo-100 bg-white p-1.5 shadow-[0_18px_45px_rgba(15,23,42,0.18)] ring-1 ring-slate-900/5 ${
+            placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
+          }`}
+        >
+          <div className="no-scrollbar max-h-[min(15.5rem,42dvh)] space-y-1 overflow-y-auto">
+            {emptyOptionLabel && value !== "" && (
+              <button
+                type="button"
+                role="option"
+                aria-selected={false}
+                onClick={() => {
+                  onChange("" as T);
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }}
+                className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:bg-slate-100 focus-visible:outline-none"
+              >
+                <span>{emptyOptionLabel}</span>
+              </button>
+            )}
+            {options.map((option) => {
+              const isSelected = option.value === value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition focus-visible:outline-none ${
+                    isSelected
+                      ? "bg-indigo-50 text-indigo-950 ring-1 ring-inset ring-indigo-200"
+                      : "text-slate-700 hover:bg-slate-50 focus-visible:bg-indigo-50/70"
+                  }`}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className={`block text-xs font-extrabold leading-snug sm:text-sm ${isSelected ? "text-indigo-900" : "text-slate-900"}`}>
+                      {option.label}
+                    </span>
+                    {option.description && (
+                      <span className={`mt-0.5 block text-[11px] leading-snug ${isSelected ? "text-indigo-700/90" : "text-slate-500"}`}>
+                        {option.description}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition ${
+                      isSelected ? "bg-indigo-600 text-white" : "border border-slate-200 bg-white text-transparent"
+                    }`}
+                  >
+                    <Check className="h-3 w-3" aria-hidden="true" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
